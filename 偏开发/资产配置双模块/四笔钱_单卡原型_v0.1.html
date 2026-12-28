@@ -3,15 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>四笔钱 · 单卡原型 v0.1</title>
+<title>四笔钱 · 单卡原型 v0.2</title>
 <style>
 :root{
-  --navy-900:#0E1E38; --navy-800:#162C4E; --navy-700:#1E3A66;
-  --bg:#EEF2F8; --surface:#FFFFFF; --soft:#F7FAFD;
-  --text:#1A2436; --text2:#4A5568; --text3:#8494AB;
+  --navy-900:#0E1E38; --navy-800:#162C4E;
+  --bg:#EEF2F8; --text:#1A2436; --text2:#4A5568; --text3:#8494AB;
   --border:#E3E8F0; --blue:#2456A6; --blue-soft:#EDF3FE;
-  --teal:#0F766E; --amber:#B45309; --danger:#DC2626; --ok:#15803D;
-  --radius:14px; --shadow:0 6px 24px rgba(15,30,56,.07);
+  --teal:#0F766E; --amber:#B45309; --danger:#DC2626;
+  --radius:14px;
 }
 *{box-sizing:border-box;}
 body{
@@ -22,54 +21,33 @@ body{
 button{font-family:inherit;cursor:pointer;border:0;background:none;}
 b,strong{font-weight:700;}
 
-/* ---------- 顶部条 ---------- */
-.topbar{
-  position:sticky; top:0; z-index:50; background:rgba(255,255,255,.95); backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--border);
-}
-.topbar-in{
-  max-width:1340px; margin:0 auto; padding:10px 22px; display:flex; align-items:center;
-  justify-content:space-between; gap:14px; flex-wrap:wrap;
-}
+.topbar{position:sticky; top:0; z-index:50; background:rgba(255,255,255,.95); backdrop-filter:blur(10px); border-bottom:1px solid var(--border);}
+.topbar-in{max-width:1340px; margin:0 auto; padding:10px 22px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;}
 .brand{display:flex; align-items:center; gap:10px; font-weight:700; color:var(--navy-800); font-size:15px;}
 .brand-dot{width:10px;height:10px;border-radius:3px;background:var(--teal);box-shadow:14px 0 0 var(--blue);margin-right:14px;}
 .tag{font-size:12px; color:var(--text3);}
 .tag b{color:var(--amber);}
 .top-right{display:flex; align-items:center; gap:8px; flex-wrap:wrap;}
-.seg{display:inline-flex; background:var(--soft); border:1px solid var(--border); border-radius:999px; padding:2px;}
+.seg{display:inline-flex; background:#F7FAFD; border:1px solid var(--border); border-radius:999px; padding:2px;}
 .seg button{font-size:12.5px; font-weight:600; color:var(--text3); padding:4px 12px; border-radius:999px;}
 .seg button.on{background:#fff; color:var(--blue); box-shadow:0 1px 3px rgba(0,0,0,.1);}
 
-/* ---------- 布局 ---------- */
-.app{
-  max-width:1340px; margin:0 auto; padding:20px 22px 60px;
-  display:grid; grid-template-columns:392px minmax(0,1fr); gap:26px; align-items:start;
-}
-/* ---------- 手机 ---------- */
+.app{max-width:1340px; margin:0 auto; padding:20px 22px 60px; display:grid; grid-template-columns:392px minmax(0,1fr); gap:26px; align-items:start;}
+
+/* 手机 */
 .stage{position:sticky; top:76px;}
-.phone{
-  width:375px; max-width:100%; margin:0 auto; background:#0F172A; border-radius:40px; padding:11px;
-  box-shadow:0 18px 46px rgba(14,30,56,.24);
-}
-.screen{
-  background:#F4F6FA; border-radius:30px; height:min(80vh,760px); overflow-y:auto; position:relative;
-  scrollbar-width:thin;
-}
+.phone{width:375px; max-width:100%; margin:0 auto; background:#0F172A; border-radius:40px; padding:11px; box-shadow:0 18px 46px rgba(14,30,56,.24);}
+.screen{background:#F4F6FA; border-radius:30px; height:min(80vh,760px); overflow-y:auto; position:relative; scrollbar-width:thin;}
 .screen::-webkit-scrollbar{width:5px;}
 .screen::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:4px;}
 .statusbar{display:flex; justify-content:space-between; align-items:center; padding:10px 20px 4px; font-size:11px; font-weight:600; color:#1E293B; background:#fff;}
 .island{width:74px;height:18px;background:#0F172A;border-radius:999px;}
-.navbar{
-  background:#fff; position:sticky; top:0; z-index:6; padding:8px 16px 12px; text-align:center;
-  font-size:15px; font-weight:700; color:#0F172A; border-bottom:1px solid #EEF2F7;
-}
+.navbar{background:#fff; position:sticky; top:0; z-index:6; padding:8px 16px 12px; text-align:center; font-size:15px; font-weight:700; color:#0F172A; border-bottom:1px solid #EEF2F7;}
 .navbar .back{position:absolute; left:14px; top:6px; font-size:20px; color:#334155; font-weight:400;}
 .phone-body{padding:12px 13px 0;}
 
-/* 封面 */
 .cover{background:#fff; border-radius:16px; padding:15px 15px 14px; margin-bottom:11px; box-shadow:0 1px 3px rgba(15,23,42,.05); border-top:3px solid var(--teal);}
 .badge{display:inline-block; font-size:11px; font-weight:700; padding:2px 9px; border-radius:999px; background:#E8F7EF; color:#15803D; border:1px solid #BBE9CE;}
-.badge.gray{background:#F1F5F9;color:#475569;border-color:#DCE3EC;}
 .cover h1{margin:8px 0 2px; font-size:24px; line-height:1.3; color:#0F172A; letter-spacing:.5px;}
 .cover .sub{font-size:12px; color:#64748B; margin:0;}
 .oneline{margin:11px 0 0; font-size:13px; color:#334155; line-height:1.7; background:#F8FAFC; border-left:3px solid var(--teal); border-radius:9px; padding:9px 11px;}
@@ -77,13 +55,11 @@ b,strong{font-weight:700;}
 .chip{font-size:11.5px; padding:2px 8px; border-radius:6px; background:#F0F5FF; border:1px solid #DCE8FC; color:#2A4B8C;}
 .chip.t{background:#EEF9F7;border-color:#D2EFE9;color:#0F766E;}
 
-/* 通用区块 */
 .block{background:#fff; border-radius:16px; padding:14px; margin-bottom:11px; box-shadow:0 1px 3px rgba(15,23,42,.05);}
 .bt{font-size:13px; font-weight:700; color:#0F172A; margin:0 0 10px; display:flex; align-items:center; gap:7px;}
 .bt::before{content:""; width:4px; height:13px; border-radius:2px; background:var(--teal);}
 .bt small{margin-left:auto; font-size:11px; font-weight:500; color:var(--text3);}
 
-/* 四宫格 */
 .quad{display:grid; grid-template-columns:1fr 1fr; gap:8px;}
 .qc{border:1px solid #E8EDF5; border-radius:12px; padding:10px 11px 11px; background:#FCFDFF; position:relative; overflow:hidden;}
 .qc::before{content:""; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--c);}
@@ -94,20 +70,11 @@ b,strong{font-weight:700;}
 .stack{display:flex; height:9px; border-radius:999px; overflow:hidden; margin-top:11px;}
 .stack i{display:block;}
 
-/* 结论 */
 .concl{background:#0E1E38; color:#E2E8F0; border-radius:16px; padding:13px 14px; margin-bottom:11px;}
 .concl .ct{font-size:11px; color:#9FB6DE; letter-spacing:1px; font-weight:600; margin-bottom:6px;}
-.concl p{margin:0; font-size:13px; line-height:1.75;}
+.concl p{margin:0; font-size:13px; line-height:1.78;}
 .concl b{color:#7DD3C7;}
 
-/* 提示条 */
-.tip{border-radius:12px; padding:10px 12px; font-size:12px; line-height:1.65; margin-bottom:11px; display:flex; gap:9px; align-items:flex-start;}
-.tip.warn{background:#FFF7ED; border:1px solid #FDE0BC; color:#9A3412;}
-.tip.info{background:#F3F8FF; border:1px solid #DCE8FC; color:#1D4ED8;}
-.tip .ico{font-size:13px; line-height:1.4;}
-.tip .act{margin-left:auto; flex-shrink:0; border:1px solid currentColor; color:inherit; border-radius:7px; padding:2px 8px; font-size:11.5px; font-weight:600; background:rgba(255,255,255,.7);}
-
-/* 四笔明细手风琴 */
 .bk{border:1px solid #E8EDF5; border-radius:12px; margin-bottom:8px; overflow:hidden; background:#fff;}
 .bk:last-child{margin-bottom:0;}
 .bk-head{display:flex; align-items:center; gap:9px; padding:10px 11px; cursor:pointer;}
@@ -127,28 +94,21 @@ b,strong{font-weight:700;}
 .tags span{font-size:11px; background:#F5F8FD; border:1px solid #E4EBF5; border-radius:5px; padding:1px 7px; color:#3D5A80;}
 .misuse{margin-top:9px; background:#FFFBF5; border:1px dashed #F3DCBE; border-radius:8px; padding:7px 9px; font-size:11.5px; color:#9A3412; line-height:1.6;}
 
-/* KPI */
+/* 回测 */
 .kpis{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:10px;}
 .kpi{background:#F8FAFD; border:1px solid #EDF1F8; border-radius:10px; padding:8px 9px;}
-.kpi b{display:block; font-size:16px; color:#0F172A; font-variant-numeric:tabular-nums;}
+.kpi b{display:block; font-size:16px; color:#0F172A; font-variant-numeric:tabular-nums; line-height:1.3;}
+.kpi b.up{color:#15803D;} .kpi b.dn{color:var(--danger);}
 .kpi span{display:block; font-size:10.5px; color:#94A3B8; margin-top:1px; line-height:1.4;}
+.chartbox{border:1px solid #EDF1F8; border-radius:11px; background:#FCFDFF; padding:6px 6px 2px;}
+.legend{display:flex; gap:10px; flex-wrap:wrap; margin-top:7px; font-size:10.5px; color:#64748B;}
+.legend i{display:inline-block; width:12px; height:3px; border-radius:2px; vertical-align:middle; margin-right:4px;}
+.legend b{color:#0F172A; font-variant-numeric:tabular-nums;}
+.chart-note{font-size:10.5px; color:#94A3B8; line-height:1.6; margin-top:7px;}
 
-/* 压力测试 */
-.stress-btns{display:grid; grid-template-columns:1fr 1fr; gap:7px;}
-.sb{border:1px solid #E3E8F0; border-radius:9px; padding:8px 9px; font-size:11.5px; color:#334155; text-align:left; background:#fff; line-height:1.45;}
-.sb:hover{border-color:#9BBBF0; background:#F7FAFF;}
-.sb.on{border-color:var(--blue); background:var(--blue-soft); color:#1D4ED8; font-weight:600;}
-.sres{margin-top:9px; border-radius:10px; padding:10px 11px; font-size:12px; line-height:1.7;}
-.sres.good{background:#F0FBF4; border:1px solid #C9F0D8; color:#14532D;}
-.sres.warn{background:#FFFBEB; border:1px solid #FDE8B8; color:#92400E;}
-.sres.bad{background:#FEF2F2; border:1px solid #FBD5D5; color:#991B1B;}
-.sres .h{font-weight:700; margin-bottom:3px;}
-
-/* 合规 */
 .legal{background:#F8FAFD; border:1px solid #EDF1F8; border-radius:12px; padding:11px 12px; font-size:11px; color:#64748B; line-height:1.75; margin-bottom:11px;}
 .legal b{color:#475569;}
 
-/* 底部操作 */
 .actions{position:sticky; bottom:0; background:linear-gradient(to top,#F4F6FA 62%,rgba(244,246,250,0)); padding:14px 0 12px; display:flex; gap:8px; margin-top:4px;}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:5px; border:1px solid var(--border); background:#fff; color:var(--text); border-radius:9px; padding:8px 12px; font-size:13px; font-weight:600;}
 .btn:hover{border-color:#B8C4D8; background:#F8FAFD;}
@@ -157,9 +117,8 @@ b,strong{font-weight:700;}
 .btn.teal{background:var(--teal); border-color:var(--teal); color:#fff;}
 .btn.teal:hover{background:#0B5D57;}
 .btn.grow{flex:1;}
-.btn.sm{padding:6px 10px; font-size:12px;}
 
-/* ---------- 右侧面板 ---------- */
+/* 右侧面板 */
 .panel{display:flex; flex-direction:column; gap:14px; min-width:0;}
 .card{background:#fff; border:1px solid var(--border); border-radius:var(--radius); box-shadow:0 1px 3px rgba(15,30,56,.04); padding:16px 18px;}
 .card h2{margin:0 0 3px; font-size:15px; color:var(--navy-800); display:flex; align-items:center; gap:8px;}
@@ -171,16 +130,10 @@ b,strong{font-weight:700;}
 .field label small{font-weight:400; color:var(--text3); font-size:11.5px;}
 .inp{width:100%; border:1px solid var(--border); border-radius:9px; padding:8px 11px; font-size:13.5px; color:var(--text); background:#fff; font-family:inherit; font-variant-numeric:tabular-nums;}
 .inp:focus{outline:2px solid var(--blue-soft); border-color:var(--blue);}
-select.inp{appearance:none; background-image:linear-gradient(45deg,transparent 50%,#94A3B8 50%),linear-gradient(135deg,#94A3B8 50%,transparent 50%); background-position:calc(100% - 15px) 16px,calc(100% - 10px) 16px; background-size:5px 5px,5px 5px; background-repeat:no-repeat;}
 .quick{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px;}
 .quick button{font-size:11.5px; border:1px solid var(--border); border-radius:7px; padding:3px 9px; color:var(--text2); background:#fff;}
 .quick button:hover{border-color:var(--blue); color:var(--blue); background:var(--blue-soft);}
-.risk-row{display:grid; grid-template-columns:repeat(5,1fr); gap:5px;}
-.risk-row button{border:1px solid var(--border); border-radius:8px; padding:7px 0; font-size:11.5px; color:var(--text2); background:#fff; line-height:1.3;}
-.risk-row button b{display:block; font-size:12.5px;}
-.risk-row button.on{background:var(--blue); border-color:var(--blue); color:#fff;}
 
-/* 比例滑杆 */
 .sl{margin-bottom:10px;}
 .sl:last-child{margin-bottom:0;}
 .sl-top{display:flex; align-items:baseline; justify-content:space-between; gap:8px; font-size:12.5px; margin-bottom:2px;}
@@ -195,7 +148,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
 .sumline b.bad{color:var(--danger);}
 .hint{font-size:11.5px; color:var(--text3); line-height:1.6; margin-top:8px;}
 
-/* 清单 */
 .todo-list{margin:0; padding:0; list-style:none;}
 .todo-list li{display:flex; gap:9px; padding:9px 0; border-bottom:1px dashed #EEF2F7; font-size:12.5px; line-height:1.6; color:var(--text2);}
 .todo-list li:last-child{border-bottom:0;}
@@ -203,11 +155,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
 .todo-list b{color:var(--navy-800);}
 .todo-list .new{color:var(--amber);}
 
-/* toast */
 .toast-box{position:fixed; left:50%; bottom:34px; transform:translateX(-50%); display:flex; flex-direction:column; gap:8px; z-index:120; align-items:center;}
 .toast{background:rgba(14,30,56,.94); color:#fff; font-size:13px; padding:9px 16px; border-radius:10px; box-shadow:0 8px 24px rgba(0,0,0,.2); max-width:520px; text-align:center;}
 
-/* modal */
 .mask{position:fixed; inset:0; background:rgba(14,30,56,.46); z-index:110; display:none; align-items:center; justify-content:center; padding:20px;}
 .mask.show{display:flex;}
 .modal{background:#fff; border-radius:16px; width:100%; max-width:480px; box-shadow:0 24px 60px rgba(0,0,0,.24); overflow:hidden;}
@@ -220,7 +170,6 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
 .linkbox .kv{display:flex; justify-content:space-between; gap:10px;}
 .linkbox .kv span{color:var(--text3);}
 
-/* 响应式 */
 @media (max-width:1000px){
   .app{grid-template-columns:1fr;}
   .stage{position:static; order:2;}
@@ -235,7 +184,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
   <div class="topbar-in">
     <div class="brand"><span class="brand-dot"></span>四笔钱 · 单卡原型</div>
     <div class="top-right">
-      <span class="tag">v0.1 · 参数为<b>建议默认值</b>，待逐条确认 · 数字均为示意</span>
+      <span class="tag">v0.2 · 只讲「可投资金融资产」 · 回测为<b>示意</b>数据</span>
       <div class="seg" id="mode-seg">
         <button data-mode="manager" class="on">经理版</button>
         <button data-mode="client">客户版</button>
@@ -260,8 +209,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
   <section class="panel">
 
     <div class="card">
-      <h2><span class="n">1</span>客户信息</h2>
-      <p class="desc">只需要 4 项就能出结构，客户不必先说清"养老还是教育"。默认值按「300 万可投资 / 月支出 1.5 万 / R3」演示。</p>
+      <h2><span class="n">1</span>这张卡只问一件事</h2>
+      <p class="desc">这张卡只回答"这笔可投资的钱怎么分成四笔"，不采集刚性支出、风险偏好、家庭阶段——那些属于客户档案或其他卡片，避免一张卡什么都问。</p>
       <div class="field">
         <label>可投资金融资产（元） <small id="amt-echo"></small></label>
         <input class="inp" type="number" id="amount" step="10000" min="10000" value="3000000">
@@ -271,36 +220,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
           <button data-amt="5000000">500万</button>
           <button data-amt="10000000">1000万</button>
         </div>
-      </div>
-      <div class="field">
-        <label>家庭月刚性支出 <small>用于判断"要花的钱"够不够</small></label>
-        <input class="inp" type="number" id="spend" step="1000" min="1000" value="15000">
-      </div>
-      <div class="field">
-        <label>风险偏好 <small id="risk-echo"></small></label>
-        <div class="risk-row" id="risk-row">
-          <button data-risk="1"><b>R1</b>保守</button>
-          <button data-risk="2"><b>R2</b>稳健</button>
-          <button data-risk="3"><b>R3</b>平衡</button>
-          <button data-risk="4"><b>R4</b>成长</button>
-          <button data-risk="5"><b>R5</b>进取</button>
-        </div>
-      </div>
-      <div class="field">
-        <label>家庭阶段</label>
-        <select class="inp" id="stage">
-          <option value="单身起步期">单身起步期</option>
-          <option value="成家育儿期" selected>成家育儿期</option>
-          <option value="子女教育期">子女教育期</option>
-          <option value="临退规划期">临退规划期</option>
-          <option value="退休领取期">退休领取期</option>
-        </select>
+        <p class="hint">口径：可投资金融资产，不含自住房、不含未提取公积金。</p>
       </div>
     </div>
 
     <div class="card">
-      <h2><span class="n">2</span>四笔钱比例</h2>
-      <p class="desc">数字与滑杆联动、合计锁定 100%（拖动一格，其余按原占比自动缩放）。经典比例 10 / 20 / 30 / 40 可一键恢复。</p>
+      <h2><span class="n">2</span>四笔钱比例（可调）</h2>
+      <p class="desc">数字与滑杆联动、合计锁定 100%（拖动一格，其余按原占比自动缩放）；四笔金额、回测曲线与结论同步刷新。</p>
       <div id="sliders"></div>
       <div class="sumline">
         <span>合计</span>
@@ -309,24 +235,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
       <div class="quick" style="margin-top:12px">
         <button id="btn-reset">↺ 恢复经典比例 10/20/30/40</button>
       </div>
-      <p class="hint">参考区间：要花的钱按"3–6 个月支出"校验；保本升值的钱按"长期确定性"校验。</p>
     </div>
 
     <div class="card">
-      <h2><span class="n">3</span>压力测试</h2>
-      <p class="desc">点一下就看结果——这是这张卡最能打动客户的地方，在手机上同步演示。</p>
-      <div class="stress-btns" id="stress-btns">
-        <button class="sb" data-sc="job">失业 6 个月</button>
-        <button class="sb" data-sc="crash">股市跌 30%</button>
-        <button class="sb" data-sc="rate">利率下行 100bp</button>
-        <button class="sb" data-sc="move">挪用保命钱去生钱</button>
+      <h2><span class="n">3</span>回测设置</h2>
+      <p class="desc">四笔钱组合的累计收益曲线，对比"全存银行"和"全买权益"两条基准，用来讲清结构的作用。</p>
+      <div class="seg" id="range-seg" style="margin-bottom:10px">
+        <button data-range="60">近 5 年</button>
+        <button data-range="120" class="on">近 10 年</button>
       </div>
-      <p class="hint">结果同时出现在手机屏「压力测试」区，可直接对着客户讲。</p>
+      <p class="hint" id="bt-echo"></p>
+      <p class="hint">口径：月度再平衡、含费、示意序列；历史表现不代表未来。</p>
     </div>
 
     <div class="card">
       <h2><span class="n">4</span>展示与出口</h2>
-      <p class="desc">经理版含批注与误用提示；客户版只留结论、比例与合规说明。</p>
+      <p class="desc">经理版含参考与误用提示；客户版只留结论、比例、回测与合规说明。</p>
       <div style="display:flex; gap:8px; flex-wrap:wrap">
         <button class="btn btn-primary" id="btn-export">⬇ 导出客户版一页纸</button>
         <button class="btn teal" id="btn-link">→ 带入目的卡（串联）</button>
@@ -336,18 +260,17 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
 
     <div class="card">
       <h2><span class="n">5</span>本原型的默认值（待逐条确认）</h2>
-      <p class="desc">这些是我先行拍定的默认方案，张老师可以直接说"这条改成 XX"。</p>
+      <p class="desc">我先行拍定的默认方案，张老师可以直接说"这条改成 XX"。</p>
       <ul class="todo-list">
-        <li><span class="q">Q2</span><span><b>四象限与四笔钱合并为一张卡</b>：四象限作教学名、"四笔钱"作对客话术，不做两张卡。</span></li>
-        <li><span class="q">Q9</span><span><b>必填最小集 4 项</b>：可投资金额 / 月支出 / 风险偏好 / 家庭阶段，其余折叠给默认值。</span></li>
+        <li><span class="q">Q9</span><span><b>本卡只采集 1 项</b>：可投资金融资产；刚性支出/风险偏好/家庭阶段不入本卡。</span></li>
         <li><span class="q">Q10</span><span><b>金额口径 = 可投资金融资产</b>，不含自住房与未提取公积金。</span></li>
-        <li><span class="q">Q11</span><span><b>比例交互</b>：数字+滑杆、锁 100%、区间提示、配置化默认值。</span></li>
-        <li><span class="q">Q12</span><span><b>回测口径</b>：近 10 年月度定投、含费、示意数字，标注"历史不代表未来"。</span></li>
-        <li><span class="q">Q13</span><span><b>结果页 5 段</b>：结论 / 结构 / 四笔明细 / 回测与压测 / 下一步动作。</span></li>
+        <li><span class="q">Q11</span><span><b>比例可调</b>：数字+滑杆、锁 100%、一键恢复经典、默认值可配置。</span></li>
+        <li><span class="q">Q12</span><span><b>回测口径</b>：近 10 年月度再平衡、含费、示意序列；基准取"全存银行"与"全买权益"。</span></li>
+        <li><span class="q">Q13</span><span><b>结果页 5 段</b>：结构 / 结论 / 每笔管什么 / 回测 / 合规。</span></li>
         <li><span class="q">Q15</span><span><b>串联带入条</b>：带账户角色+金额+风险上限，只提示差额、不改比例。</span></li>
         <li><span class="q">Q19</span><span><b>合规命名</b>：家庭资产四象限配置法（1234 参考法则），副标"业内俗称标准普尔四象限"。</span></li>
         <li><span class="q">Q20</span><span><b>经理版 / 客户版</b>双口径，导出的 PDF 只出客户版。</span></li>
-        <li><span class="q new">新</span><span class="new"><b>本卡暴露的两个新问题</b>：① "要花的钱"按 10% 算（30 万）与按 3–6 个月支出算（9 万）冲突，原型给了一键切换；② "保命的钱"这一格到底是<b>保费预算</b>还是<b>保额需求</b>，口径未定，直接影响金额展示。</span></li>
+        <li><span class="q new">新</span><span class="new"><b>移出去的三项参数要有个去处</b>：刚性支出建议放客户档案（全卡共用）；风险偏好放客户档案或模块层统一调用；家庭阶段建议由客群 SOP 带入。需要定"谁采集、谁调用"。</span></li>
       </ul>
     </div>
 
@@ -368,15 +291,9 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
 (function(){
   'use strict';
 
-  /* ============ 内容与参数（可调） ============ */
-  var RISK = {
-    1:{name:'R1 保守型', r:2.5, dd:5,  eq:'≤10%'},
-    2:{name:'R2 稳健型', r:3.5, dd:8,  eq:'约20%'},
-    3:{name:'R3 平衡型', r:4.5, dd:12, eq:'约45%'},
-    4:{name:'R4 成长型', r:5.5, dd:18, eq:'约65%'},
-    5:{name:'R5 进取型', r:6.5, dd:25, eq:'约80%'}
-  };
+  /* ================= 内容与参数 ================= */
   var CLASSIC = {flow:10, protect:20, grow:30, safe:40};
+  var KEYS = ['flow','protect','grow','safe'];
 
   var BUCKETS = [
     {
@@ -384,7 +301,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
       one:'日常开销与应急备用，随取随用，不能承受波动。',
       guard:'防断收入、防临时大额支出',
       assets:['货币基金','现金管理','短期存款','活期+'],
-      rule:'建议覆盖 3–6 个月家庭支出；收入不稳定或高负债家庭按 6–12 个月。',
+      rule:'经验上覆盖 3–6 个月家庭支出；收入不稳定或高负债家庭按 6–12 个月。本卡不采集支出，比例只作起点。',
       misuse:'收入波动大的个体户、月供高的家庭机械套 10%，活钱可能不够用。'
     },
     {
@@ -392,7 +309,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
       one:'用小钱撬动大杠杆，防止家庭财务"沉船"，不是用来赚收益的。',
       guard:'防大病自费、意外、家庭支柱身故',
       assets:['重疾险','医疗险','意外险','定期寿险'],
-      rule:'该格是"保障预算上限"，真正要算的是保额缺口；年缴保费不宜挤占日常现金流。',
+      rule:'这一格是"保障预算上限"，真正要算的是保额缺口，需在「家庭保障与应急」卡测算。',
       misuse:'① 把保命的钱拿去买权益；② 只比价格不看健康告知与免责条款。'
     },
     {
@@ -400,7 +317,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
       one:'承担可控波动，换取长期购买力和收益弹性。',
       guard:'防通胀侵蚀、防长期购买力下降',
       assets:['宽基指数','主动权益基金','均衡混合'],
-      rule:'风险偏好只约束这一格的上限；能接受多大回撤，就配多少。',
+      rule:'全卡唯一承担波动的地方；配多少取决于客户能接受多大回撤，由经理现场判断（本卡不采集风险偏好）。',
       misuse:'① 把 3 年内要用的钱放这里；② 全仓压在"生钱"，忽略前两笔。'
     },
     {
@@ -408,36 +325,31 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
       one:'压舱石与确定性底仓：对抗利率下行，锁定养老、教育的长期利益。',
       guard:'防利率下行、防养老教育资金被挪用',
       assets:['国债','定期存款','纯债基金','年金险','增额终身寿'],
-      rule:'养老、教育资金设独立专户，用钱前 3–5 年逐步降权益。',
+      rule:'养老、教育资金建议设独立专户；用钱前 3–5 年逐步把权益降下来。',
       misuse:'把 3 年内要用的钱锁进 5 年以上、提前退保有损失的产品。'
     }
   ];
 
-  /* ============ 状态 ============ */
   var state = {
     amount: 3000000,
-    spend: 15000,
-    risk: 3,
-    stage: '成家育儿期',
     ratios: {flow:10, protect:20, grow:30, safe:40},
     mode: 'manager',
-    scenario: null,
+    range: 120,
     openKeys: ['flow']
   };
-  var KEYS = ['flow','protect','grow','safe'];
 
-  /* ============ 工具 ============ */
+  /* ================= 工具 ================= */
   function $(s, r){ return (r||document).querySelector(s); }
   function $$(s, r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
   function fmtW(v){
     v = Math.round(v||0);
     if (Math.abs(v) >= 10000) {
       var w = v/10000;
-      var s = (Math.round(w*10)/10).toString();
-      return s.replace(/\.0$/,'') + '万';
+      return (Math.round(w*10)/10).toString().replace(/\.0$/,'') + '万';
     }
     return v.toLocaleString('zh-CN') + '元';
   }
+  function pct(v, d){ return (v>=0?'+':'') + v.toFixed(d===undefined?1:d) + '%'; }
   function amt(key){ return Math.round(state.amount * state.ratios[key] / 100); }
   function toast(msg){
     var box = $('#toast-box');
@@ -447,96 +359,171 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
     setTimeout(function(){ t.style.transition='opacity .3s'; t.style.opacity='0'; setTimeout(function(){ t.remove(); }, 320); }, 2400);
   }
 
-  /* ============ 计算 ============ */
-  function calc(){
-    var a = {flow:amt('flow'), protect:amt('protect'), grow:amt('grow'), safe:amt('safe')};
-    var wInvest = state.ratios.flow + state.ratios.grow + state.ratios.safe;
-    var R = RISK[state.risk];
-    var portReturn = wInvest > 0
-      ? (state.ratios.flow*1.5 + state.ratios.safe*2.8 + state.ratios.grow*R.r) / wInvest
-      : 0;
-    var portDD = state.ratios.grow * R.dd / 100;       // 占总资产
-    var months = state.spend > 0 ? a.flow / state.spend : 0;
-    return {a:a, wInvest:wInvest, portReturn:portReturn, portDD:portDD, months:months, R:R};
+  /* ================= 示意序列（固定种子，保证每次打开一致） ================= */
+  var SERIES = (function(){
+    function mulberry32(a){
+      return function(){
+        a |= 0; a = a + 0x6D2B79F5 | 0;
+        var t = Math.imul(a ^ a >>> 15, 1 | a);
+        t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+        return ((t ^ t >>> 14) >>> 0) / 4294967296;
+      };
+    }
+    var rnd = mulberry32(20261228);
+    function gauss(){
+      var s = 0;
+      for (var i=0;i<6;i++) s += rnd();
+      return (s - 3) / 0.7071;
+    }
+    var MONTHS = 120, LABELS = [], y0 = 2016;
+    for (var i=0;i<MONTHS;i++) LABELS.push(y0 + Math.floor(i/12));
+
+    function gen(mean, sd, annualTarget){
+      var arr = [], nav = 1, i;
+      for (i=0;i<MONTHS;i++) arr.push(mean + sd*gauss());
+      for (i=0;i<MONTHS;i++) nav *= (1 + arr[i]);
+      var target = Math.pow(1 + annualTarget, 10);
+      var fix = Math.pow(target/nav, 1/MONTHS) - 1;
+      return arr.map(function(r){ return r + fix; });
+    }
+    return {
+      months: MONTHS,
+      labels: LABELS,
+      eq: gen(0.0070, 0.050, 0.084),
+      bond: gen(0.0030, 0.007, 0.036),
+      cash: gen(0.0013, 0.0015, 0.016)
+    };
+  })();
+
+  /* ================= 回测 ================= */
+  function backtest(){
+    var n = Math.min(state.range, SERIES.months);
+    var start = SERIES.months - n;
+    var tot = state.ratios.flow + state.ratios.safe + state.ratios.grow;
+    var navP = 1, navC = 1, navE = 1, peak = 1, mdd = 0;
+    var cumP = [], cumC = [], cumE = [], labs = [];
+    for (var i=start; i<SERIES.months; i++) {
+      var rp = tot > 0
+        ? (state.ratios.flow*SERIES.cash[i] + state.ratios.safe*SERIES.bond[i] + state.ratios.grow*SERIES.eq[i]) / tot
+        : 0;
+      navP *= (1+rp); navC *= (1+SERIES.cash[i]); navE *= (1+SERIES.eq[i]);
+      peak = Math.max(peak, navP);
+      mdd = Math.min(mdd, navP/peak - 1);
+      cumP.push((navP-1)*100);
+      cumC.push((navC-1)*100);
+      cumE.push((navE-1)*100);
+      labs.push(SERIES.labels[i]);
+    }
+    return {
+      cumP:cumP, cumC:cumC, cumE:cumE, labs:labs, n:n,
+      ann: Math.pow(navP, 12/n) - 1,
+      mdd: mdd*100,
+      total: (navP-1)*100,
+      totalC: (navC-1)*100,
+      totalE: (navE-1)*100
+    };
   }
 
-  /* ============ 手机渲染 ============ */
+  /* ================= 折线图 ================= */
+  function chartSvg(b){
+    var W = 322, H = 176, L = 32, R = 8, T = 12, B = 18;
+    var list = [
+      {d:b.cumP, c:'#2456A6', w:2.3},
+      {d:b.cumE, c:'#DC2626', w:1.1},
+      {d:b.cumC, c:'#9AA9BC', w:1.1, dash:'3 3'}
+    ];
+    var all = [];
+    list.forEach(function(s){ all = all.concat(s.d); });
+    var mn = Math.min.apply(null, all), mx = Math.max.apply(null, all);
+    var pad = (mx-mn)*0.08 || 5;
+    mn -= pad; mx += pad;
+    var nx = b.cumP.length;
+    function X(i){ return L + (W-L-R) * i / Math.max(1, nx-1); }
+    function Y(v){ return T + (H-T-B) * (1 - (v-mn)/(mx-mn)); }
+
+    var g = '';
+    for (var k=0;k<=4;k++){
+      var v = mn + (mx-mn)*k/4, yy = Y(v);
+      g += '<line x1="'+L+'" y1="'+yy.toFixed(1)+'" x2="'+(W-R)+'" y2="'+yy.toFixed(1)+'" stroke="#EDF1F8" stroke-width="1"/>' +
+           '<text x="'+(L-4)+'" y="'+(yy+2.4).toFixed(1)+'" font-size="7" fill="#94A3B8" text-anchor="end">'+Math.round(v)+'%</text>';
+    }
+    if (mn < 0 && mx > 0){
+      g += '<line x1="'+L+'" y1="'+Y(0).toFixed(1)+'" x2="'+(W-R)+'" y2="'+Y(0).toFixed(1)+'" stroke="#CBD5E1" stroke-width="1"/>';
+    }
+    var paths = '';
+    list.forEach(function(s){
+      var d = '';
+      for (var i=0;i<s.d.length;i++){
+        d += (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(s.d[i]).toFixed(1) + ' ';
+      }
+      paths += '<path d="'+d+'" fill="none" stroke="'+s.c+'" stroke-width="'+s.w+'" stroke-linejoin="round" stroke-linecap="round"' +
+        (s.dash ? ' stroke-dasharray="'+s.dash+'"' : '') + '/>';
+    });
+    var step = Math.max(1, Math.round((nx-1)/5)), xl = '';
+    for (var j=0;j<nx;j+=step){
+      xl += '<text x="'+X(j).toFixed(1)+'" y="'+(H-6)+'" font-size="7" fill="#94A3B8" text-anchor="middle">' +
+        String(b.labs[j]).slice(2) + '</text>';
+    }
+    return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" style="display:block" role="img" aria-label="四笔钱组合回测曲线">' +
+      g + paths + xl + '</svg>';
+  }
+
+  /* ================= 手机渲染 ================= */
   function renderPhone(){
-    var c = calc();
-    var a = c.a, R = c.R;
+    var a = {flow:amt('flow'), protect:amt('protect'), grow:amt('grow'), safe:amt('safe')};
+    var b = backtest();
+    var wInvest = state.ratios.flow + state.ratios.grow + state.ratios.safe;
 
-    /* 结论句 */
+    var nonRisky = state.ratios.flow + state.ratios.protect + state.ratios.safe;
     var concl = '这 ' + fmtW(state.amount) + ' 按 ' + state.ratios.flow + '/' + state.ratios.protect + '/' +
-      state.ratios.grow + '/' + state.ratios.safe + ' 分：日常与保障留出 ' + fmtW(a.flow + a.protect) +
-      '，真正承担波动的是生钱的钱 ' + fmtW(a.grow) + '（占总资产 ' + state.ratios.grow +
-      '%）。历史上组合最差阶段回撤约 ' + c.portDD.toFixed(1) + '%，但权益单边下跌 30% 时账面会浮亏 ' +
-      fmtW(a.grow*0.3) + '。';
+      state.ratios.grow + '/' + state.ratios.safe + ' 分：<b>' + nonRisky + '%</b> 放在"不求高收益"的三笔里，真正承担波动的只有 <b>' +
+      fmtW(a.grow) + '</b>（占总资产 ' + state.ratios.grow + '%）。' +
+      '近 ' + Math.round(b.n/12) + ' 年回测示意：组合累计 <b>' + pct(b.total) + '</b>、最差阶段回撤 <b>' +
+      b.mdd.toFixed(1) + '%</b>；同样这 ' + fmtW(state.amount) + ' 全买权益，累计 ' + pct(b.totalE) +
+      '、回撤要深得多。';
 
-    /* 四宫格 */
-    var quad = BUCKETS.map(function(b){
-      return '<div class="qc" style="--c:' + b.color + '">' +
-        '<div class="qn">' + b.name + '</div>' +
-        '<div class="qp">参考 ' + b.pct + ' · 现 ' + state.ratios[b.key] + '%</div>' +
-        '<div class="qa">' + fmtW(a[b.key]) + '</div>' +
-        '<div class="qr">' + b.role + '</div>' +
+    var quad = BUCKETS.map(function(x){
+      return '<div class="qc" style="--c:' + x.color + '">' +
+        '<div class="qn">' + x.name + '</div>' +
+        '<div class="qp">参考 ' + x.pct + ' · 现 ' + state.ratios[x.key] + '%</div>' +
+        '<div class="qa">' + fmtW(a[x.key]) + '</div>' +
+        '<div class="qr">' + x.role + '</div>' +
       '</div>';
     }).join('');
 
-    /* 比例条 */
-    var stack = BUCKETS.map(function(b){
-      return '<i style="background:' + b.color + ';width:' + state.ratios[b.key] + '%"></i>';
+    var stack = BUCKETS.map(function(x){
+      return '<i style="background:' + x.color + ';width:' + state.ratios[x.key] + '%"></i>';
     }).join('');
 
-    /* 提示：要花的钱双口径冲突 */
-    var tip = '';
-    var need6 = state.spend * 6;
-    var need3 = state.spend * 3;
-    if (a.flow > need6 * 1.4) {
-      tip = '<div class="tip warn"><span class="ico">⚠</span><span>按 10% 划出的 <b>' + fmtW(a.flow) +
-        '</b> 相当于 <b>' + Math.round(c.months) + ' 个月</b>家庭支出，明显高于惯用的 3–6 个月。<br>多出的钱可以不"躺"在活期里。' +
-        '</span><button class="act" id="fix-flow">按6个月重算</button></div>';
-    } else if (a.flow < need3 && state.spend > 0) {
-      tip = '<div class="tip warn"><span class="ico">⚠</span><span>活钱只够 <b>' + Math.round(c.months) +
-        ' 个月</b>家庭支出，低于 3 个月下限。建议从"保本升值的钱"临时调回一部分，或先补应急金。</span></div>';
-    } else if (state.spend > 0) {
-      tip = '<div class="tip info"><span class="ico">✓</span><span>活钱可覆盖 <b>' + Math.round(c.months) +
-        ' 个月</b>家庭支出，落在 3–6 个月的合理区间内。</span></div>';
-    }
-
-    /* 四笔明细 */
-    var details = BUCKETS.map(function(b){
-      var open = state.openKeys.indexOf(b.key) >= 0;
-      return '<div class="bk' + (open ? ' open' : '') + '" data-bk="' + b.key + '">' +
+    var details = BUCKETS.map(function(x){
+      var open = state.openKeys.indexOf(x.key) >= 0;
+      return '<div class="bk' + (open ? ' open' : '') + '" data-bk="' + x.key + '">' +
         '<div class="bk-head">' +
-          '<span class="dot" style="background:' + b.color + '"></span>' +
-          '<div class="bk-t"><b>' + b.name + '</b><span>' + b.role + '</span></div>' +
-          '<div class="bk-r">' + state.ratios[b.key] + '%<em>' + fmtW(a[b.key]) + '</em></div>' +
+          '<span class="dot" style="background:' + x.color + '"></span>' +
+          '<div class="bk-t"><b>' + x.name + '</b><span>' + x.role + '</span></div>' +
+          '<div class="bk-r">' + state.ratios[x.key] + '%<em>' + fmtW(a[x.key]) + '</em></div>' +
           '<span class="caret">›</span>' +
         '</div>' +
         '<div class="bk-body">' +
-          '<div class="row">' + b.one + '</div>' +
-          '<div class="row"><div class="k">防什么 / 赚什么</div>' + b.guard + '</div>' +
+          '<div class="row">' + x.one + '</div>' +
+          '<div class="row"><div class="k">防什么 / 赚什么</div>' + x.guard + '</div>' +
           '<div class="row"><div class="k">装什么（点击可接产品解读卡）</div><div class="tags">' +
-            b.assets.map(function(x){ return '<span>' + x + '</span>'; }).join('') + '</div></div>' +
+            x.assets.map(function(t){ return '<span>' + t + '</span>'; }).join('') + '</div></div>' +
           (state.mode === 'manager'
-            ? '<div class="row"><div class="k">参考与校验</div>' + b.rule +
-              '<div class="misuse">常见误用：' + b.misuse + '</div></div>'
+            ? '<div class="row"><div class="k">参考与校验</div>' + x.rule +
+              '<div class="misuse">常见误用：' + x.misuse + '</div></div>'
             : '') +
         '</div>' +
       '</div>';
     }).join('');
 
-    /* 压力测试 */
-    var sres = state.scenario ? stressHtml(state.scenario, {a:a, R:R, calc:c}) : '';
-
-    /* 合规 */
     var legal = '<div class="legal"><b>口径与合规</b><br>' +
-      '· 四笔（10/20/30/40）为<b>经典经验参考比例，非固定标准</b>，需结合收入稳定性、负债月供与家庭阶段调整。<br>' +
-      '· 本页收益率、回测与压力测试数字均为<b>示意值</b>，历史表现不代表未来，不构成投资建议或收益承诺。<br>' +
+      '· 四笔（10/20/30/40）为<b>经典经验参考比例，非固定标准</b>，需结合家庭收支、负债与生命周期调整。<br>' +
+      '· 回测为<b>示意序列</b>（月度再平衡、含费），历史表现不代表未来，不构成投资建议或收益承诺。<br>' +
       '· 保险类配置需如实健康告知并通过核保，具体责任以保险合同条款为准。<br>' +
       '· "业内俗称标准普尔四象限"仅指行业通行叫法，无官方调研出处。</div>';
 
-    var html =
+    $('#phone-body').innerHTML =
       '<div class="cover">' +
         '<span class="badge">首批主推 · 模型卡</span>' +
         '<h1>四笔钱</h1>' +
@@ -544,15 +531,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
         '<p class="oneline">把钱分成要花、保命、生钱、保本升值四笔，先守底线再求增值。</p>' +
         '<div class="chiprow">' +
           '<span class="chip">可投资 ' + fmtW(state.amount) + '</span>' +
-          '<span class="chip">' + R.name + '</span>' +
-          '<span class="chip t">' + state.stage + '</span>' +
+          '<span class="chip t">投资型占比 ' + wInvest + '%</span>' +
+          '<span class="chip">近 ' + Math.round(b.n/12) + ' 年回测</span>' +
         '</div>' +
       '</div>' +
 
-      tip +
-
       '<div class="block">' +
-        '<div class="bt">四笔钱结构<small>按住比例条看金额</small></div>' +
+        '<div class="bt">四笔钱结构<small>比例可调</small></div>' +
         '<div class="quad">' + quad + '</div>' +
         '<div class="stack">' + stack + '</div>' +
       '</div>' +
@@ -565,19 +550,19 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
       '</div>' +
 
       '<div class="block">' +
-        '<div class="bt">回测与压力测试<small>示意值</small></div>' +
+        '<div class="bt">回测<small>近 ' + Math.round(b.n/12) + ' 年 · 示意</small></div>' +
         '<div class="kpis">' +
-          '<div class="kpi"><b>' + c.portReturn.toFixed(1) + '%</b><span>组合参考年化</span></div>' +
-          '<div class="kpi"><b>' + c.portDD.toFixed(1) + '%</b><span>历史最大回撤</span></div>' +
-          '<div class="kpi"><b>' + c.wInvest + '%</b><span>投资型占比</span></div>' +
+          '<div class="kpi"><b class="' + (b.ann>=0?'up':'dn') + '">' + pct(b.ann*100) + '</b><span>组合年化</span></div>' +
+          '<div class="kpi"><b>' + b.mdd.toFixed(1) + '%</b><span>最大回撤</span></div>' +
+          '<div class="kpi"><b class="' + (b.total>=0?'up':'dn') + '">' + pct(b.total) + '</b><span>累计收益</span></div>' +
         '</div>' +
-        '<div class="stress-btns">' +
-          '<button class="sb' + (state.scenario==='job'?' on':'') + '" data-sc="job">失业 6 个月</button>' +
-          '<button class="sb' + (state.scenario==='crash'?' on':'') + '" data-sc="crash">股市跌 30%</button>' +
-          '<button class="sb' + (state.scenario==='rate'?' on':'') + '" data-sc="rate">利率下行 100bp</button>' +
-          '<button class="sb' + (state.scenario==='move'?' on':'') + '" data-sc="move">挪用保命钱</button>' +
+        '<div class="chartbox">' + chartSvg(b) + '</div>' +
+        '<div class="legend">' +
+          '<span><i style="background:#2456A6"></i>四笔钱组合 <b>' + pct(b.total) + '</b></span>' +
+          '<span><i style="background:#DC2626"></i>全买权益 <b>' + pct(b.totalE) + '</b></span>' +
+          '<span><i style="background:#9AA9BC"></i>全存银行 <b>' + pct(b.totalC) + '</b></span>' +
         '</div>' +
-        sres +
+        '<p class="chart-note">示意回测，用于说明"结构的作用"，不是收益预测。</p>' +
       '</div>' +
 
       legal +
@@ -586,104 +571,47 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
         '<button class="btn primary grow" id="a-export">导出客户版</button>' +
         '<button class="btn teal grow" id="a-link">带入目的卡</button>' +
       '</div>';
-
-    $('#phone-body').innerHTML = html;
   }
 
-  /* ============ 压力测试 ============ */
-  function stressHtml(kind, d){
-    var a = d.a, R = d.R, c = d.calc, cls = 'good', h = '', body = '';
-
-    if (kind === 'job') {
-      var need = state.spend * 6;
-      h = '失业 6 个月：家庭支出断了，钱够撑吗？';
-      body = '6 个月需要 <b>' + fmtW(need) + '</b>，您"要花的钱"有 <b>' + fmtW(a.flow) + '</b>，可撑 <b>' +
-        Math.round(c.months) + ' 个月</b>。';
-      cls = c.months >= 6 ? 'good' : (c.months >= 3 ? 'warn' : 'bad');
-      body += c.months >= 6 ? '<br>结论：扛得住，不需要动投资账户。' : '<br>结论：撑不到 6 个月，需要先从保本升值的钱里划一部分进活钱。';
-    }
-    if (kind === 'crash') {
-      var loss = a.grow * 0.3, pct = state.amount ? loss / state.amount * 100 : 0;
-      h = '股市跌 30%：账面会难看，但结构崩不崩？';
-      body = '生钱的钱 <b>' + fmtW(a.grow) + '</b> 会浮亏 <b>' + fmtW(loss) + '</b>，占总资产 <b>' + pct.toFixed(1) +
-        '%</b>；组合回撤约 <b>' + c.portDD.toFixed(1) + '%</b>。';
-      cls = pct <= 10 ? 'good' : (pct <= 15 ? 'warn' : 'bad');
-      body += pct <= 10 ? '<br>结论：跌幅还在可承受范围，不需要在低点割肉，反而可以再平衡。'
-        : (pct <= 15 ? '<br>结论：幅度偏大，建议先和客户确认"能睡着觉"的权益上限。'
-        : '<br>结论：权益占比过高，一旦下跌容易中途放弃，建议下调"生钱的钱"。');
-    }
-    if (kind === 'rate') {
-      var hit = a.safe * 0.01;
-      h = '利率下行 100bp：压舱石还压得住吗？';
-      body = '保本升值的钱 <b>' + fmtW(a.safe) + '</b>，若全部是浮动/短期限资金，按 1% 测算每年少收 <b>' + fmtW(hit) +
-        '</b>。';
-      cls = state.ratios.safe >= 30 ? 'good' : 'warn';
-      body += state.ratios.safe >= 30
-        ? '<br>结论：已有足够底仓，可把其中一部分锁定长期确定性利益（年金/增额寿/国债），对冲再投资风险。'
-        : '<br>结论：长期确定性资产偏薄，养老教育资金容易受利率下行影响，建议提高"保本升值的钱"。';
-    }
-    if (kind === 'move') {
-      var mv = Math.min(10, state.ratios.protect);
-      var dd0 = state.ratios.grow * R.dd / 100;
-      var dd1 = (state.ratios.grow + mv) * R.dd / 100;
-      h = '挪用保命钱去生钱：多赚一点，还是多担一点？';
-      body = '把"保命的钱"从 ' + state.ratios.protect + '% 挪 ' + mv + '% 到"生钱的钱"：组合最大回撤由 <b>' +
-        dd0.toFixed(1) + '%</b> 抬到 <b>' + dd1.toFixed(1) + '%</b>，同时家庭保障出现 <b>' + mv + '%（' +
-        fmtW(state.amount*mv/100) + '）</b>的缺口。';
-      cls = 'bad';
-      body += '<br>结论：不建议。保障缺口是"一次事故就击穿"的风险，不能拿收益去换。';
-    }
-    return '<div class="sres ' + cls + '"><div class="h">' + h + '</div>' + body + '</div>';
-  }
-
-  /* ============ 右侧面板 ============ */
+  /* ================= 右侧面板 ================= */
   function renderSliders(){
-    var html = BUCKETS.map(function(b){
+    $('#sliders').innerHTML = BUCKETS.map(function(x){
       return '<div class="sl">' +
         '<div class="sl-top">' +
-          '<span class="nm"><i style="background:' + b.color + '"></i>' + b.name + '</span>' +
-          '<span class="vv"><b id="v-' + b.key + '">' + state.ratios[b.key] + '%</b> · <span id="m-' + b.key + '">' + fmtW(amt(b.key)) + '</span></span>' +
+          '<span class="nm"><i style="background:' + x.color + '"></i>' + x.name + '</span>' +
+          '<span class="vv"><b id="v-' + x.key + '">' + state.ratios[x.key] + '%</b> · <span id="m-' + x.key + '">' + fmtW(amt(x.key)) + '</span></span>' +
         '</div>' +
-        '<input type="range" min="0" max="80" step="1" data-ratio="' + b.key + '" value="' + state.ratios[b.key] + '">' +
+        '<input type="range" min="0" max="80" step="1" data-ratio="' + x.key + '" value="' + state.ratios[x.key] + '">' +
       '</div>';
     }).join('');
-    $('#sliders').innerHTML = html;
   }
 
   function syncPanel(){
     $('#amount').value = state.amount;
-    $('#spend').value = state.spend;
     $('#amt-echo').textContent = '≈ ' + fmtW(state.amount);
-    $('#risk-echo').textContent = RISK[state.risk].name + ' · 权益中枢 ' + RISK[state.risk].eq;
-    $('#stage').value = state.stage;
 
-    $$('#risk-row button').forEach(function(b){
-      b.classList.toggle('on', Number(b.dataset.risk) === state.risk);
-    });
-    $$('#sliders input[data-ratio]').forEach(function(el){
-      el.value = state.ratios[el.dataset.ratio];
-    });
-    BUCKETS.forEach(function(b){
-      var v = $('#v-' + b.key), m = $('#m-' + b.key);
-      if (v) v.textContent = state.ratios[b.key] + '%';
-      if (m) m.textContent = fmtW(amt(b.key));
+    $$('#sliders input[data-ratio]').forEach(function(el){ el.value = state.ratios[el.dataset.ratio]; });
+    BUCKETS.forEach(function(x){
+      var v = $('#v-'+x.key), m = $('#m-'+x.key);
+      if (v) v.textContent = state.ratios[x.key] + '%';
+      if (m) m.textContent = fmtW(amt(x.key));
     });
     var sum = KEYS.reduce(function(s,k){ return s + state.ratios[k]; }, 0);
     var sumEl = $('#sum');
     sumEl.textContent = sum + '%';
     sumEl.classList.toggle('bad', sum !== 100);
 
-    $$('#stress-btns .sb').forEach(function(b){
-      b.classList.toggle('on', b.dataset.sc === state.scenario);
-    });
-    $$('#mode-seg button').forEach(function(b){
-      b.classList.toggle('on', b.dataset.mode === state.mode);
-    });
+    $$('#mode-seg button').forEach(function(x){ x.classList.toggle('on', x.dataset.mode === state.mode); });
+    $$('#range-seg button').forEach(function(x){ x.classList.toggle('on', Number(x.dataset.range) === state.range); });
+
+    var b = backtest();
+    $('#bt-echo').textContent = '当前：组合年化 ' + pct(b.ann*100) + '、最大回撤 ' + b.mdd.toFixed(1) +
+      '%、累计 ' + pct(b.total) + '（近 ' + Math.round(b.n/12) + ' 年）';
   }
 
   function refresh(){ renderPhone(); syncPanel(); }
 
-  /* ============ 比例约束（合计锁 100） ============ */
+  /* ================= 比例约束（合计锁 100） ================= */
   function setRatio(key, val){
     val = Math.max(0, Math.min(90, Math.round(val)));
     var others = KEYS.filter(function(k){ return k !== key; });
@@ -692,47 +620,27 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
     var raw = others.map(function(k){ return cur > 0 ? rest * state.ratios[k] / cur : rest / others.length; });
     var ints = raw.map(function(v){ return Math.floor(v); });
     var diff = rest - ints.reduce(function(s,v){ return s + v; }, 0);
-    var order = raw.map(function(v,i){ return {i:i, frac:v - ints[i]}; }).sort(function(x,y){ return y.frac - x.frac; });
-    for (var i=0; i<diff; i++) { ints[order[i % order.length].i]++; }
+    var order = raw.map(function(v,i){ return {i:i, frac:v - ints[i]}; }).sort(function(p,q){ return q.frac - p.frac; });
+    for (var i=0;i<diff;i++) ints[order[i % order.length].i]++;
     others.forEach(function(k, i){ state.ratios[k] = Math.max(0, ints[i]); });
     state.ratios[key] = val;
   }
 
-  /* ============ 事件 ============ */
-  // 金额
+  /* ================= 事件 ================= */
   $('#amount').addEventListener('input', function(){
     var v = Number(this.value);
     if (!isFinite(v) || v < 10000) return;
     state.amount = Math.round(v);
     refresh();
   });
+  $('#amount').addEventListener('blur', function(){ this.value = state.amount; });
   $('#amount-quick').addEventListener('click', function(e){
     var b = e.target.closest('[data-amt]');
     if (!b) return;
     state.amount = Number(b.dataset.amt);
     refresh();
   });
-  $('#spend').addEventListener('input', function(){
-    var v = Number(this.value);
-    if (!isFinite(v) || v <= 0) return;
-    state.spend = Math.round(v);
-    refresh();
-  });
-  // 输入框失焦时回填规范值，避免清空后显示与手机不一致
-  $('#amount').addEventListener('blur', function(){ this.value = state.amount; });
-  $('#spend').addEventListener('blur', function(){ this.value = state.spend; });
-  $('#risk-row').addEventListener('click', function(e){
-    var b = e.target.closest('[data-risk]');
-    if (!b) return;
-    state.risk = Number(b.dataset.risk);
-    refresh();
-  });
-  $('#stage').addEventListener('change', function(){
-    state.stage = this.value;
-    refresh();
-  });
 
-  // 滑杆
   $('#sliders').addEventListener('input', function(e){
     var el = e.target.closest('input[data-ratio]');
     if (!el) return;
@@ -745,22 +653,22 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
     toast('已恢复经典比例 10 / 20 / 30 / 40');
   });
 
-  // 压力测试
-  $('#stress-btns').addEventListener('click', function(e){
-    var b = e.target.closest('[data-sc]');
+  $('#range-seg').addEventListener('click', function(e){
+    var b = e.target.closest('[data-range]');
     if (!b) return;
-    state.scenario = (state.scenario === b.dataset.sc) ? null : b.dataset.sc;
+    state.range = Number(b.dataset.range);
     refresh();
-    if (state.scenario) {
-      $('#screen').scrollTo({top: $('#screen').scrollHeight, behavior:'smooth'});
-    }
+  });
+
+  $('#mode-seg').addEventListener('click', function(e){
+    var b = e.target.closest('[data-mode]');
+    if (!b) return;
+    state.mode = b.dataset.mode;
+    refresh();
   });
 
   // 手机内事件（委托）
   $('#phone-body').addEventListener('click', function(e){
-    var sc = e.target.closest('[data-sc]');
-    if (sc) { state.scenario = (state.scenario === sc.dataset.sc) ? null : sc.dataset.sc; refresh(); return; }
-
     var head = e.target.closest('.bk-head');
     if (head) {
       var k = head.parentNode.dataset.bk;
@@ -769,66 +677,51 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
       refresh();
       return;
     }
-    if (e.target.id === 'fix-flow') { fixFlow(); return; }
-    if (e.target.id === 'a-export' || e.target.id === 'btn-export') { exportSheet(); return; }
-    if (e.target.id === 'a-link' || e.target.id === 'btn-link') { openLink(); return; }
+    if (e.target.id === 'a-export') { exportSheet(); return; }
+    if (e.target.id === 'a-link') { openLink(); return; }
   });
 
-  function fixFlow(){
-    var target = Math.max(5, Math.round(state.spend * 6 / state.amount * 100));
-    if (target >= state.ratios.flow) { toast('当前已低于建议值，无需调整'); return; }
-    var delta = state.ratios.flow - target;
-    state.ratios.flow = target;
-    state.ratios.safe = state.ratios.safe + delta;   // 差额并入保本升值的钱
-    refresh();
-    toast('已按 6 个月支出重算：要花的钱 ' + target + '%，差额 ' + delta + '% 并入保本升值的钱');
-  }
-
-  // 模式
-  $('#mode-seg').addEventListener('click', function(e){
-    var b = e.target.closest('[data-mode]');
-    if (!b) return;
-    state.mode = b.dataset.mode;
-    refresh();
-  });
-
-  // 导出 / 串联（面板按钮）
   $('#btn-export').addEventListener('click', exportSheet);
   $('#btn-link').addEventListener('click', openLink);
 
+  /* ================= 导出客户版一页纸 ================= */
   function exportSheet(){
-    var c = calc();
-    var rows = BUCKETS.map(function(b){
-      return '<tr><td><b>' + b.name + '</b><br><span class="s">' + b.role + '</span></td>' +
-        '<td class="r">' + state.ratios[b.key] + '%</td><td class="r"><b>' + fmtW(c.a[b.key]) + '</b></td>' +
-        '<td>' + b.assets.join(' / ') + '</td></tr>';
+    var a = {flow:amt('flow'), protect:amt('protect'), grow:amt('grow'), safe:amt('safe')};
+    var b = backtest();
+    var rows = BUCKETS.map(function(x){
+      return '<tr><td><b>' + x.name + '</b><br><span class="s">' + x.role + '</span></td>' +
+        '<td class="r">' + state.ratios[x.key] + '%</td><td class="r"><b>' + fmtW(a[x.key]) + '</b></td>' +
+        '<td>' + x.assets.join(' / ') + '</td></tr>';
     }).join('');
 
     var doc = '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><title>四笔钱 · 客户版</title><style>' +
-      'body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1A2436;margin:34px 40px;font-size:13px;line-height:1.7}' +
-      'h1{font-size:24px;margin:0 0 4px}.sub{color:#64748B;font-size:12px;margin:0 0 14px}' +
-      '.hero{background:#0E1E38;color:#fff;border-radius:12px;padding:16px 18px;margin-bottom:16px}' +
+      'body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1A2436;margin:32px 38px;font-size:13px;line-height:1.7}' +
+      'h1{font-size:23px;margin:0 0 4px}.sub{color:#64748B;font-size:12px;margin:0 0 14px}' +
+      '.hero{background:#0E1E38;color:#fff;border-radius:12px;padding:15px 18px;margin-bottom:14px}' +
       '.hero .k{color:#9FB6DE;font-size:11px;letter-spacing:1px}.hero .t{font-size:15px;font-weight:700;margin-top:4px}' +
-      'table{width:100%;border-collapse:collapse;margin:8px 0 16px}' +
+      'table{width:100%;border-collapse:collapse;margin:8px 0 14px}' +
       'th,td{border:1px solid #E3E8F0;padding:8px 10px;text-align:left;vertical-align:top;font-size:12.5px}' +
-      'th{background:#F2F6FC;color:#1E3A66;font-size:12px}' +
-      'td.r,th.r{text-align:right;white-space:nowrap}td .s{color:#8494AB;font-size:11px}' +
-      '.kpis{display:flex;gap:10px;margin:10px 0 16px}.kpi{flex:1;border:1px solid #E3E8F0;border-radius:10px;padding:9px 11px}' +
+      'th{background:#F2F6FC;color:#1E3A66;font-size:12px}td.r,th.r{text-align:right;white-space:nowrap}td .s{color:#8494AB;font-size:11px}' +
+      '.kpis{display:flex;gap:10px;margin:10px 0 10px}.kpi{flex:1;border:1px solid #E3E8F0;border-radius:10px;padding:9px 11px}' +
       '.kpi b{display:block;font-size:17px}.kpi span{font-size:11px;color:#8494AB}' +
+      '.chart{border:1px solid #E3E8F0;border-radius:10px;padding:8px;margin-bottom:8px}' +
+      '.legend{font-size:11px;color:#64748B;margin-bottom:12px}.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;vertical-align:middle;margin:0 4px 0 10px}' +
       '.legal{background:#F8FAFD;border:1px solid #EDF1F8;border-radius:10px;padding:10px 12px;color:#64748B;font-size:11px;line-height:1.8}' +
       '@page{size:A4;margin:14mm}' +
       '</style></head><body>' +
       '<h1>家庭资产四笔钱配置建议（客户版）</h1>' +
       '<p class="sub">资产配置模型卡 · 1234 参考法则 ｜ 客户：________ ｜ 日期：' + new Date().toLocaleDateString('zh-CN') + '</p>' +
-      '<div class="hero"><div class="k">YOUR MONEY, FOUR JOBS</div><div class="t">可投资 ' + fmtW(state.amount) + ' ｜ ' +
-        RISK[state.risk].name + ' ｜ ' + state.stage + '</div></div>' +
+      '<div class="hero"><div class="k">YOUR MONEY, FOUR JOBS</div><div class="t">可投资 ' + fmtW(state.amount) +
+        ' ｜ 投资型占比 ' + (state.ratios.flow+state.ratios.grow+state.ratios.safe) + '%</div></div>' +
       '<table><thead><tr><th style="width:26%">这一笔</th><th class="r" style="width:12%">参考比例</th>' +
         '<th class="r" style="width:16%">对应金额</th><th>主要配置方向</th></tr></thead><tbody>' + rows + '</tbody></table>' +
-      '<div class="kpis"><div class="kpi"><b>' + c.portReturn.toFixed(1) + '%</b><span>组合参考年化（示意）</span></div>' +
-        '<div class="kpi"><b>' + c.portDD.toFixed(1) + '%</b><span>历史最大回撤（示意）</span></div>' +
-        '<div class="kpi"><b>' + Math.round(c.months) + ' 个月</b><span>活钱可覆盖支出</span></div></div>' +
+      '<div class="kpis"><div class="kpi"><b>' + pct(b.ann*100) + '</b><span>组合年化（示意）</span></div>' +
+        '<div class="kpi"><b>' + b.mdd.toFixed(1) + '%</b><span>最大回撤（示意）</span></div>' +
+        '<div class="kpi"><b>' + pct(b.total) + '</b><span>近 ' + Math.round(b.n/12) + ' 年累计（示意）</span></div></div>' +
+      '<div class="chart">' + chartSvg(b) + '</div>' +
+      '<div class="legend">四笔钱组合<i style="background:#2456A6"></i>全买权益<i style="background:#DC2626"></i>全存银行<i style="background:#9AA9BC"></i></div>' +
       '<div class="legal">说明：<br>· 四笔比例为经典经验参考，非固定标准，需结合家庭收支、负债与生命周期调整。<br>' +
-        '· 本页收益与回撤数字为示意值，历史表现不代表未来，不构成任何投资收益承诺或具体产品推荐。<br>' +
+        '· 回测为示意序列（月度再平衡、含费），历史表现不代表未来，不构成任何投资收益承诺或具体产品推荐。<br>' +
         '· 保险类产品需如实健康告知并通过核保，具体责任以保险合同条款为准。</div>' +
       '<script>window.onload=function(){setTimeout(function(){window.print();},300);};<\/script>' +
       '</body></html>';
@@ -841,34 +734,27 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
     toast('已生成客户版一页纸，可直接打印或另存为 PDF');
   }
 
-  // 串联
+  /* ================= 串联 ================= */
   var mask = $('#mask');
   function openLink(){
-    var c = calc();
-    var options = [
-      {k:'retire', n:'养老规划', many:0},
-      {k:'edu', n:'子女教育规划', many:1},
-      {k:'guard', n:'家庭保障与应急', many:0}
-    ];
-    var body = '<p style="margin:0 0 6px">这张卡算完，客户自然会问"那这笔钱够不够我养老/上学"。串联按建议方案做：<b>只带入，不改比例</b>。</p>' +
+    var a = amt('safe');
+    var opts = ['养老规划','子女教育规划','家庭保障与应急'];
+    $('#modal-title').textContent = '带入目的卡（串联出口）';
+    $('#modal-body').innerHTML =
+      '<p style="margin:0 0 6px">这张卡算完，客户自然会问"那这笔钱够不够我养老/上学"。串联按建议方案做：<b>只带入，不改比例</b>。</p>' +
       '<div class="linkbox"><div class="kv"><span>带入账户角色</span><b>⑤ 长期定向 / ③ 稳健保值</b></div>' +
-      '<div class="kv"><span>带入金额</span><b>' + fmtW(c.a.safe) + '（保本升值的钱）</b></div>' +
+      '<div class="kv"><span>带入金额</span><b>' + fmtW(a) + '（保本升值的钱）</b></div>' +
       '<div class="kv"><span>带入风险上限</span><b>取"人的测评"与"目标可承受"中更低者</b></div></div>' +
       '<p style="margin:0 0 8px;font-size:12.5px;color:#8494AB">下一步选一张目的卡（原型阶段先做占位提示）：</p>' +
-      options.map(function(o){
-        return '<button class="btn" style="margin:0 6px 6px 0" data-go="' + o.k + '">' + o.n + '</button>';
-      }).join('');
-
-    $('#modal-title').textContent = '带入目的卡（串联出口）';
-    $('#modal-body').innerHTML = body;
+      opts.map(function(n){ return '<button class="btn" style="margin:0 6px 6px 0" data-go="1">' + n + '</button>'; }).join('');
     $('#modal-foot').innerHTML = '<button class="btn" id="m-close">关闭</button>';
     mask.classList.add('show');
     $('#m-close').onclick = closeModal;
-    $$('#modal-body [data-go]').forEach(function(b){
-      b.onclick = function(){
-        var name = b.textContent;
+    $$('#modal-body [data-go]').forEach(function(btn){
+      btn.onclick = function(){
+        var name = btn.textContent;
         closeModal();
-        toast('将跳转「' + name + '」并带入 ' + fmtW(c.a.safe) + ' —— 该卡尚未开发（下一张原型）');
+        toast('将跳转「' + name + '」并带入 ' + fmtW(a) + ' —— 该卡尚未开发（下一张原型）');
       };
     });
   }
@@ -876,7 +762,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none; width:16px; hei
   $('#modal-x').onclick = closeModal;
   mask.addEventListener('click', function(e){ if (e.target === mask) closeModal(); });
 
-  /* ============ 启动 ============ */
+  /* ================= 启动 ================= */
   renderSliders();
   refresh();
 })();
