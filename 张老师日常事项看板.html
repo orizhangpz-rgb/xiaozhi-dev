@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>张老师日常事项看板</title>
+<style>
+  :root {
+    --bg: #f5f3ee;
+    --paper: #ffffff;
+    --paper-soft: #faf8f3;
+    --ink: #1d2733;
+    --ink-2: #46515e;
+    --muted: #7a8490;
+    --line: #e5dfd4;
+    --line-strong: #d4ccbd;
+    --accent: #1f5c57;
+    --accent-soft: #e8f1ef;
+    --version: #2f5da8;
+    --version-bg: #eaf1fb;
+    --node: #a15c12;
+    --node-bg: #fbf0df;
+    --done: #1e6b4a;
+    --done-bg: #e6f2eb;
+    --active: #1f5c57;
+    --active-bg: #e6f1ef;
+    --planned: #8a5a12;
+    --planned-bg: #fbf1df;
+    --reference: #5b6470;
+    --reference-bg: #eef0f2;
+    --watch: #8a3d5c;
+    --watch-bg: #f7e9ef;
+    --paused: #6b6660;
+    --paused-bg: #ecebe8;
+    --shadow: 0 1px 2px rgba(29, 39, 51, .04), 0 8px 24px rgba(29, 39, 51, .05);
+    --radius: 14px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: inherit; cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- 顶部 ---------- */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(245, 243, 238, .94);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 18px 28px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .brand-mark {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  }
+  .eyebrow {
+    font-size: 11px;
+    letter-spacing: .14em;
+    color: var(--muted);
+    margin-bottom: 2px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.25;
+    letter-spacing: .01em;
+    font-weight: 700;
+  }
+  .top-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-top: 4px;
+    flex: 0 0 auto;
+  }
+  .meta-pill {
+    font-size: 12px;
+    color: var(--ink-2);
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 4px 12px;
+    white-space: nowrap;
+  }
+  .meta-pill b { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
+  .meta-link { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  .meta-link:hover { color: var(--accent); }
+
+  .tabs {
+    max-width: 1320px;
+    margin: 12px auto 0;
+    padding: 0 28px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    position: relative;
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 14px 12px;
+    color: var(--ink-2);
+    font-size: 14px;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    transition: color .15s ease, border-color .15s ease, background .15s ease;
+    border-radius: 8px 8px 0 0;
+  }
+  .tab:hover { color: var(--accent); text-decoration: none; background: rgba(255, 255, 255, .55); }
+  .tab.active { color: var(--accent); font-weight: 700; border-bottom-color: var(--accent); }
+  .tab-count {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    background: rgba(29, 39, 51, .06);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-variant-numeric: tabular-nums;
+  }
+  .tab.active .tab-count { color: var(--accent); background: var(--accent-soft); }
+
+  /* ---------- 主体 ---------- */
+  main {
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 30px 28px 20px;
+  }
+  .hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 28px;
+    margin-bottom: 20px;
+  }
+  .crumb {
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: .04em;
+    margin-bottom: 7px;
+  }
+  .crumb span { margin: 0 4px; color: var(--line-strong); }
+  .hero h2 {
+    margin: 0 0 8px;
+    font-size: 31px;
+    line-height: 1.25;
+    letter-spacing: .01em;
+  }
+  .hero-intro {
+    margin: 0;
+    max-width: 760px;
+    color: var(--ink-2);
+    font-size: 14.5px;
+    line-height: 1.75;
+  }
+  .hero-stats {
+    display: flex;
+    gap: 10px;
+    flex: 0 0 auto;
+  }
+  .stat {
+    min-width: 92px;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+  .stat b {
+    display: block;
+    font-size: 20px;
+    line-height: 1.25;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span { display: block; font-size: 11px; color: var(--muted); margin-top: 2px; white-space: nowrap; }
+
+  /* 速览 */
+  .brief {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 16px 20px 14px;
+    margin-bottom: 26px;
+    box-shadow: var(--shadow);
+  }
+  .brief-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .brief-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: .08em;
+  }
+  .brief ul { margin: 0; padding-left: 18px; }
+  .brief li {
+    color: var(--ink);
+    font-size: 14px;
+    line-height: 1.75;
+    margin: 4px 0;
+  }
+  .brief li::marker { color: var(--accent); }
+  .copy-btn {
+    border: 1px solid var(--line);
+    background: var(--paper-soft);
+    color: var(--ink-2);
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    transition: all .15s ease;
+    white-space: nowrap;
+  }
+  .copy-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+  /* 总览文件夹卡片 */
+  .folder-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .folder-card {
+    display: block;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px 18px 14px;
+    color: inherit;
+    box-shadow: 0 1px 2px rgba(29, 39, 51, .03);
+    transition: transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .folder-card:hover {
+    text-decoration: none;
+    transform: translateY(-2px);
+    border-color: #c8d7d3;
+    box-shadow: var(--shadow);
+  }
+  .folder-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .folder-kicker { font-size: 11px; color: var(--muted); letter-spacing: .1em; }
+  .folder-arrow { font-size: 12px; color: var(--accent); font-weight: 600; }
+  .folder-card h3 { margin: 0 0 4px; font-size: 18px; letter-spacing: .01em; }
+  .folder-card p { margin: 0 0 10px; color: var(--ink-2); font-size: 13px; line-height: 1.65; min-height: 42px; }
+  .folder-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    padding-top: 9px;
+    border-top: 1px dashed var(--line);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 区块标题 */
+  .section { margin-top: 28px; }
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+  .section-head h3 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: .01em;
+  }
+  .section-sub {
+    margin: 3px 0 0;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+
+  /* 事项清单表格 */
+  .table-wrap {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .items-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .items-table th {
+    text-align: left;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    color: var(--muted);
+    background: var(--paper-soft);
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .items-table td {
+    vertical-align: top;
+    padding: 15px 14px;
+    border-bottom: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--ink-2);
+    overflow-wrap: anywhere;
+  }
+  .items-table tr:last-child td { border-bottom: none; }
+  .items-table tbody tr { transition: background .12s ease; }
+  .items-table tbody tr:hover { background: #fcfbf7; }
+  .item-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.5;
+    margin-bottom: 5px;
+  }
+  .item-summary {
+    margin: 0 0 6px;
+    font-size: 13px;
+    line-height: 1.72;
+    color: var(--ink-2);
+  }
+  .item-note {
+    margin: 0 0 6px;
+    font-size: 12px;
+    line-height: 1.65;
+    color: #7a5a2e;
+    background: #fdf8ef;
+    border: 1px solid #f0e3cb;
+    border-radius: 8px;
+    padding: 6px 9px;
+  }
+  .item-note b { font-weight: 700; margin-right: 4px; }
+  .version-text { font-weight: 600; color: var(--ink); line-height: 1.55; }
+  .date-text { font-variant-numeric: tabular-nums; line-height: 1.55; color: var(--ink-2); }
+  .status-chip {
+    display: inline-flex;
+    align-items: flex-start;
+    gap: 5px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1.45;
+    padding: 4px 9px;
+    border-radius: 8px;
+    max-width: 100%;
+  }
+  .status-chip::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex: 0 0 6px;
+    opacity: .8;
+    margin-top: 4px;
+  }
+  .st-done { color: var(--done); background: var(--done-bg); }
+  .st-active { color: var(--active); background: var(--active-bg); }
+  .st-planned { color: var(--planned); background: var(--planned-bg); }
+  .st-ref { color: var(--reference); background: var(--reference-bg); }
+  .st-watch { color: var(--watch); background: var(--watch-bg); }
+  .st-paused { color: var(--paused); background: var(--paused-bg); }
+  .path-text {
+    font-size: 12px;
+    line-height: 1.6;
+    color: #5a6470;
+    word-break: break-all;
+  }
+  .path-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 7px;
+  }
+  .mini-btn {
+    display: inline-flex;
+    align-items: center;
+    font-size: 11.5px;
+    line-height: 1.4;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--paper-soft);
+    color: var(--ink-2);
+    transition: all .14s ease;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .filter-item-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    margin-top: 2px;
+    padding: 2px 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .filter-item-btn:hover { text-decoration: underline; }
+
+  /* 时间线 */
+  .sort-toggle {
+    display: inline-flex;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 3px;
+    flex: 0 0 auto;
+  }
+  .sort-toggle button {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    transition: all .14s ease;
+  }
+  .sort-toggle button.active { background: var(--accent); color: #fff; font-weight: 600; }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--ink-2);
+    font-size: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all .14s ease;
+  }
+  .chip:hover { border-color: #b9cfc9; color: var(--accent); }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  .chip .n { font-size: 11px; opacity: .75; font-variant-numeric: tabular-nums; }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .lg-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--version); display: inline-block; }
+  .lg-dot.node { border-radius: 2px; background: var(--node); transform: rotate(45deg); }
+  .lg-plan {
+    font-size: 10.5px;
+    color: var(--planned);
+    background: var(--planned-bg);
+    border-radius: 999px;
+    padding: 1px 7px;
+    font-weight: 600;
+  }
+
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 4px 0 0;
+    position: relative;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 130px;
+    top: 14px;
+    bottom: 14px;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--line-strong), var(--line) 85%, transparent);
+  }
+  .tl-item {
+    display: grid;
+    grid-template-columns: 104px 28px minmax(0, 1fr);
+    column-gap: 12px;
+    position: relative;
+    padding-bottom: 16px;
+  }
+  .tl-date {
+    text-align: right;
+    padding-top: 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+  .tl-date small {
+    display: block;
+    margin-top: 3px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+  .tl-axis { position: relative; }
+  .tl-dot {
+    position: absolute;
+    left: 50%;
+    top: 18px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--version);
+    transform: translateX(-50%);
+    box-shadow: 0 0 0 4px var(--bg);
+  }
+  .tl-item.type-node .tl-dot {
+    border-radius: 2px;
+    background: var(--node);
+    width: 10px;
+    height: 10px;
+    transform: translateX(-50%) rotate(45deg);
+  }
+  .tl-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 16px 13px;
+    box-shadow: 0 1px 2px rgba(29, 39, 51, .03);
+    transition: border-color .14s ease, box-shadow .14s ease;
+  }
+  .tl-card:hover { border-color: var(--line-strong); }
+  .tl-item.is-latest .tl-card {
+    border-color: #b9d3cd;
+    box-shadow: 0 0 0 1px rgba(31, 92, 87, .07), 0 6px 18px rgba(29, 39, 51, .05);
+  }
+  .tl-item.is-planned .tl-card { background: #fffdf9; border-style: dashed; }
+  .tl-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin-bottom: 5px;
+  }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .04em;
+    padding: 2px 8px;
+    border-radius: 999px;
+    line-height: 1.55;
+    white-space: nowrap;
+  }
+  .badge.version { color: var(--version); background: var(--version-bg); }
+  .badge.node { color: var(--node); background: var(--node-bg); }
+  .tl-item-tag {
+    font-size: 11.5px;
+    color: var(--ink-2);
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    padding: 1px 8px;
+    line-height: 1.55;
+    white-space: nowrap;
+  }
+  button.tl-item-tag { transition: all .14s ease; }
+  button.tl-item-tag:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  a.tl-item-tag:hover { text-decoration: none; border-color: var(--accent); color: var(--accent); }
+  .tl-latest {
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff;
+    background: var(--accent);
+    border-radius: 999px;
+    padding: 2px 8px;
+    line-height: 1.55;
+  }
+  .tl-plan {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--planned);
+    background: var(--planned-bg);
+    border-radius: 999px;
+    padding: 2px 8px;
+    line-height: 1.55;
+  }
+  .tl-card h4 {
+    margin: 0 0 3px;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .tl-card p {
+    margin: 0;
+    color: var(--ink-2);
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .tl-empty {
+    background: var(--paper);
+    border: 1px dashed var(--line-strong);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+  }
+
+  /* ---------- 页脚更新说明 ---------- */
+  .footer {
+    max-width: 1320px;
+    margin: 18px auto 0;
+    padding: 0 28px 44px;
+  }
+  .guide-card {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    box-shadow: var(--shadow);
+  }
+  .guide-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .guide-head h3 { margin: 0; font-size: 16px; }
+  .guide-head span { color: var(--muted); font-size: 12px; }
+  .guide-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 24px;
+  }
+  .guide-card h4 { margin: 0 0 6px; font-size: 13px; color: var(--accent); letter-spacing: .02em; }
+  .guide-card ol, .guide-card ul { margin: 0; padding-left: 18px; color: var(--ink-2); font-size: 12.5px; line-height: 1.8; }
+  .guide-card p { margin: 0 0 8px; color: var(--ink-2); font-size: 12.5px; line-height: 1.75; }
+  .guide-card code {
+    font-family: "Cascadia Code", "Consolas", "Microsoft YaHei", monospace;
+    font-size: 12px;
+    background: var(--paper-soft);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    padding: 1px 5px;
+    color: #3e4b59;
+  }
+  .guide-card pre {
+    margin: 6px 0 0;
+    background: #f7f5f0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-family: "Cascadia Code", "Consolas", "Microsoft YaHei", monospace;
+    font-size: 11.5px;
+    line-height: 1.65;
+    color: #3e4b59;
+    overflow-x: auto;
+    white-space: pre;
+  }
+
+  /* 提示 */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translate(-50%, 12px);
+    background: #1d2733;
+    color: #fff;
+    font-size: 13px;
+    padding: 9px 16px;
+    border-radius: 999px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, .18);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s ease, transform .2s ease;
+    z-index: 100;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .load-error {
+    background: #fff;
+    border: 1px solid #e7c7c7;
+    border-left: 4px solid #b64b4b;
+    border-radius: var(--radius);
+    padding: 20px 22px;
+    color: #5b2a2a;
+    line-height: 1.8;
+  }
+  .load-error h2 { margin: 0 0 8px; font-size: 18px; }
+  .load-error code { background: #faf0f0; padding: 1px 5px; border-radius: 4px; }
+
+  /* ---------- 响应式 ---------- */
+  @media (max-width: 1080px) {
+    .folder-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero { flex-direction: column; align-items: flex-start; gap: 14px; }
+    .hero-stats { width: 100%; }
+    .stat { flex: 1; }
+  }
+  @media (max-width: 920px) {
+    .topbar-inner { padding: 14px 18px 0; }
+    .tabs { padding: 0 18px; }
+    main { padding: 22px 18px 14px; }
+    .footer { padding: 0 18px 34px; }
+    .guide-grid { grid-template-columns: 1fr; gap: 16px; }
+    .items-table, .items-table tbody, .items-table tr, .items-table td { display: block; width: 100%; }
+    .items-table colgroup, .items-table thead { display: none; }
+    .table-wrap { background: transparent; border: none; box-shadow: none; overflow: visible; }
+    .items-table tbody tr {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 1px 2px rgba(29, 39, 51, .03);
+    }
+    .items-table td { border: none; padding: 5px 0; }
+    .items-table td::before {
+      content: attr(data-label);
+      display: block;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--muted);
+      margin-bottom: 3px;
+    }
+    .items-table td.col-item::before { display: none; }
+    .items-table td.col-item { padding-top: 0; padding-bottom: 8px; }
+    .items-table tbody tr:hover { background: var(--paper); }
+  }
+  @media (max-width: 720px) {
+    .brand h1 { font-size: 18px; }
+    .top-meta { display: none; }
+    .hero h2 { font-size: 25px; }
+    .folder-grid { grid-template-columns: 1fr; }
+    .folder-card p { min-height: 0; }
+    .section-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .timeline::before { left: 10px; top: 10px; bottom: 10px; }
+    .tl-item {
+      grid-template-columns: 22px minmax(0, 1fr);
+      grid-template-areas: "axis date" "axis card";
+      column-gap: 10px;
+      padding-bottom: 12px;
+    }
+    .tl-date { grid-area: date; text-align: left; padding-top: 0; margin-bottom: 4px; }
+    .tl-axis { grid-area: axis; }
+    .tl-card { grid-area: card; padding: 11px 13px 12px; }
+    .tl-dot { top: 5px; left: 11px; }
+    .tl-item.type-node .tl-dot { top: 5px; }
+    .hero-stats { gap: 6px; }
+    .stat { padding: 8px 8px; min-width: 0; }
+    .stat b { font-size: 17px; }
+    .stat span { font-size: 10px; }
+  }
+
+  /* ---------- 打印 ---------- */
+  @media print {
+    body { background: #fff; }
+    .topbar { position: static; background: #fff; }
+    .tabs, .top-meta, .sort-toggle, .chips, .copy-btn, .mini-btn, .filter-item-btn, .footer, .toast { display: none !important; }
+    main { max-width: none; padding: 0; }
+    .table-wrap, .brief, .guide-card, .tl-card, .stat { box-shadow: none; }
+    .items-table tr, .tl-item, .brief, .folder-card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">张</div>
+        <div>
+          <div class="eyebrow" id="siteEyebrow">战略开发 · 工作事项看板</div>
+          <h1 id="siteTitle">张老师日常事项看板</h1>
+        </div>
+      </div>
+      <div class="top-meta">
+        <span class="meta-pill">数据更新 <b id="metaUpdated">—</b></span>
+        <a class="meta-link" href="#updateGuide">更新说明 ↓</a>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs" aria-label="页面切换"></nav>
+  </header>
+
+  <main id="main" aria-live="polite"></main>
+
+  <footer class="footer" id="updateGuide">
+    <div class="guide-card">
+      <div class="guide-head">
+        <h3>更新说明</h3>
+        <span>页面只负责显示，内容放在同目录的「看板数据.js」里</span>
+      </div>
+      <div class="guide-grid">
+        <div>
+          <h4>怎么更新（无需起服务，双击 HTML 即可）</h4>
+          <ol>
+            <li>用记事本或 VS Code 打开同目录的 <code>看板数据.js</code>。</li>
+            <li>改对应事项的 <code>version / date / status / summary</code>，或在 <code>timeline</code> 里追加一条记录。</li>
+            <li>保存文件，回到浏览器按 <code>F5</code> 刷新，页面即显示最新内容。</li>
+            <li>未来计划节点加 <code>planned: true</code>，页面会标注“计划”，且不参与“最新”标记。</li>
+          </ol>
+        </div>
+        <div>
+          <h4>时间线新增示例</h4>
+          <p>只改数据文件，不改页面。<code>type</code> 只填 <code>版本迭代</code> 或 <code>阶段节点</code>；<code>item</code> 填事项清单里的简称。</p>
+<pre>{
+  date: "2026-12-22",
+  type: "版本迭代",
+  item: "宣讲 V3.0",
+  title: "V3.1 更新说明",
+  detail: "改了什么、影响哪几页。"
+}</pre>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="看板数据.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      var DATA = window.DASHBOARD_DATA;
+      var mainEl = document.getElementById("main");
+      var tabsEl = document.getElementById("tabs");
+      var toastEl = document.getElementById("toast");
+      var toastTimer = null;
+
+      var state = { filter: "all", sort: "asc" };
+      var currentPageId = "";
+
+      function esc(value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+          return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+        });
+      }
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 1800);
+      }
+
+      function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () {
+            return legacyCopy(text);
+          });
+        }
+        return Promise.resolve(legacyCopy(text));
+      }
+
+      function legacyCopy(text) {
+        try {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.left = "-9999px";
+          ta.style.top = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          ta.setSelectionRange(0, ta.value.length);
+          var ok = document.execCommand("copy");
+          document.body.removeChild(ta);
+          return ok;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      function pageById(id) {
+        for (var i = 0; i < DATA.pages.length; i++) {
+          if (DATA.pages[i].id === id) return DATA.pages[i];
+        }
+        return null;
+      }
+
+      function getHashPageId() {
+        var id = (location.hash || "").replace(/^#/, "");
+        if (id === "updateGuide") return null;
+        return pageById(id) ? id : DATA.pages[0].id;
+      }
+
+      function datePrefix(dateStr) {
+        var m = String(dateStr || "").match(/^\d{4}-\d{2}-\d{2}/);
+        return m ? m[0] : "";
+      }
+
+      function maxItemDate(page) {
+        var max = "";
+        (page.items || []).forEach(function (item) {
+          var d = datePrefix(item.date);
+          if (d && d > max) max = d;
+        });
+        return max;
+      }
+
+      function statusClass(kind) {
+        return ({ done: "st-done", active: "st-active", planned: "st-planned", reference: "st-ref", watch: "st-watch", paused: "st-paused" })[kind] || "st-ref";
+      }
+
+      function fullPathOf(item) {
+        var root = (DATA.meta && DATA.meta.root) || "";
+        var rel = item.open ? item.open.replace(/\//g, "\\") : item.path;
+        return root + rel;
+      }
+
+      function openHref(item) {
+        if (!item.open) return "";
+        return encodeURI(item.open);
+      }
+
+      function timelineCountFor(page, short) {
+        return (page.timeline || []).filter(function (t) { return t.item === short; }).length;
+      }
+
+      function renderTabs(activeId) {
+        tabsEl.innerHTML = DATA.pages.map(function (p) {
+          var active = p.id === activeId ? " active" : "";
+          var count = p.isOverview ? "" : '<span class="tab-count">' + (p.items || []).length + "</span>";
+          return '<a class="tab' + active + '" href="#' + esc(p.id) + '" data-page="' + esc(p.id) + '">' + esc(p.name) + count + "</a>";
+        }).join("");
+      }
+
+      function renderHero(page) {
+        var isOverview = !!page.isOverview;
+        var totalItems = 0;
+        var totalFolders = 0;
+        DATA.pages.forEach(function (p) {
+          if (!p.isOverview) {
+            totalFolders++;
+            totalItems += (p.items || []).length;
+          }
+        });
+        var stats = "";
+        if (isOverview) {
+          stats = ''
+            + '<div class="stat"><b>' + totalFolders + '</b><span>大文件夹</span></div>'
+            + '<div class="stat"><b>' + (page.items || []).length + '</b><span>根目录散件</span></div>'
+            + '<div class="stat"><b>' + (page.timeline || []).length + '</b><span>关键记录</span></div>';
+        } else {
+          stats = ''
+            + '<div class="stat"><b>' + (page.items || []).length + '</b><span>事项</span></div>'
+            + '<div class="stat"><b>' + (page.timeline || []).length + '</b><span>时间线记录</span></div>'
+            + '<div class="stat"><b>' + esc(maxItemDate(page) || "—") + '</b><span>最近更新</span></div>';
+        }
+        return ''
+          + '<div class="hero">'
+          + '  <div class="hero-copy">'
+          + '    <div class="crumb">战略开发<span>/</span>' + (isOverview ? "总览" : esc(page.name)) + '</div>'
+          + '    <h2>' + (isOverview ? "工作目录总览" : esc(page.name)) + '</h2>'
+          + '    <p class="hero-intro">' + esc(page.intro || "") + '</p>'
+          + '  </div>'
+          + '  <div class="hero-stats">' + stats + '</div>'
+          + '</div>';
+      }
+
+      function renderBrief(page) {
+        var list = (page.highlights || []).map(function (h) {
+          return "<li>" + esc(h) + "</li>";
+        }).join("");
+        if (!list) return "";
+        return ''
+          + '<section class="brief">'
+          + '  <div class="brief-head">'
+          + '    <span class="brief-label">本页速览 · 可直接引用</span>'
+          + '    <button type="button" class="copy-btn" data-action="copy-brief">复制速览</button>'
+          + '  </div>'
+          + '  <ul>' + list + '</ul>'
+          + '</section>';
+      }
+
+      function renderOverviewFolders() {
+        var cards = DATA.pages.filter(function (p) { return !p.isOverview; }).map(function (p) {
+          return ''
+            + '<a class="folder-card" href="#' + esc(p.id) + '">'
+            + '  <div class="folder-top"><span class="folder-kicker">大文件夹</span><span class="folder-arrow">进入 →</span></div>'
+            + '  <h3>' + esc(p.name) + '</h3>'
+            + '  <p>' + esc(p.blurb || p.intro || "") + '</p>'
+            + '  <div class="folder-meta">'
+            + '    <span>' + (p.items || []).length + ' 项事项</span>'
+            + '    <span>' + (p.timeline || []).length + ' 条时间线</span>'
+            + '    <span>最近更新 ' + esc(maxItemDate(p) || "—") + '</span>'
+            + '  </div>'
+            + '</a>';
+        }).join("");
+        return ''
+          + '<section class="section" id="folders">'
+          + '  <div class="section-head">'
+          + '    <div>'
+          + '      <h3>大文件夹</h3>'
+          + '      <p class="section-sub">每个大文件夹单独一页，点击卡片进入</p>'
+          + '    </div>'
+          + '  </div>'
+          + '  <div class="folder-grid">' + cards + '</div>'
+          + '</section>';
+      }
+
+      function renderItems(page) {
+        var rows = (page.items || []).map(function (item) {
+          var hasTimeline = timelineCountFor(page, item.short) > 0;
+          var open = openHref(item);
+          var fp = fullPathOf(item);
+          var actions = "";
+          if (open) {
+            actions += '<a class="mini-btn" href="' + esc(open) + '" target="_blank" rel="noopener">打开文件</a>';
+            actions += '<button type="button" class="mini-btn" data-copy="' + esc(fp) + '">复制路径</button>';
+          }
+          return ''
+            + '<tr>'
+            + '  <td class="col-item" data-label="事项">'
+            + '    <div class="item-title">' + esc(item.title) + '</div>'
+            + '    <p class="item-summary">' + esc(item.summary || "") + '</p>'
+            + (item.note ? '<p class="item-note"><b>备注</b>' + esc(item.note) + '</p>' : '')
+            + (hasTimeline ? '<button type="button" class="filter-item-btn" data-filter-item="' + esc(item.short) + '">看该事项时间线 →</button>' : '')
+            + '  </td>'
+            + '  <td data-label="当前版本"><span class="version-text">' + esc(item.version || "—") + '</span></td>'
+            + '  <td data-label="最新日期"><span class="date-text">' + esc(item.date || "—") + '</span></td>'
+            + '  <td data-label="进展状态"><span class="status-chip ' + statusClass(item.statusKind) + '">' + esc(item.status || "—") + '</span></td>'
+            + '  <td data-label="文件路径" class="col-path">'
+            + '    <div class="path-text" title="' + esc(fp) + '">' + esc(item.path || "—") + '</div>'
+            + '    <div class="path-actions">' + actions + '</div>'
+            + '  </td>'
+            + '</tr>';
+        }).join("");
+        return ''
+          + '<section class="section" id="items">'
+          + '  <div class="section-head">'
+          + '    <div>'
+          + '      <h3>事项清单</h3>'
+          + '      <p class="section-sub">共 ' + (page.items || []).length + ' 项 · 文件路径为相对「战略开发」的路径，点击「打开文件」用本机程序打开</p>'
+          + '    </div>'
+          + '  </div>'
+          + '  <div class="table-wrap">'
+          + '    <table class="items-table">'
+          + '      <colgroup><col style="width:32%"><col style="width:13%"><col style="width:12%"><col style="width:15%"><col style="width:28%"></colgroup>'
+          + '      <thead><tr><th>事项</th><th>当前版本</th><th>最新日期</th><th>进展状态</th><th>文件路径</th></tr></thead>'
+          + '      <tbody>' + rows + '</tbody>'
+          + '    </table>'
+          + '  </div>'
+          + '</section>';
+      }
+
+      function renderTimelineSection(page) {
+        return ''
+          + '<section class="section timeline-section" id="timeline">'
+          + '  <div class="section-head">'
+          + '    <div>'
+          + '      <h3>时间线</h3>'
+          + '      <p class="section-sub" id="timelineMeta"></p>'
+          + '    </div>'
+          + '    <div class="sort-toggle" role="group" aria-label="时间排序">'
+          + '      <button type="button" data-sort="asc" class="active">时间正序</button>'
+          + '      <button type="button" data-sort="desc">最新在前</button>'
+          + '    </div>'
+          + '  </div>'
+          + '  <div class="chips" id="timelineChips"></div>'
+          + '  <div class="legend">'
+          + '    <span><i class="lg-dot"></i>版本迭代</span>'
+          + '    <span><i class="lg-dot node"></i>阶段节点</span>'
+          + '    <span><i class="lg-plan">计划</i>未来节点</span>'
+          + '    <span>版本与节点在同一条线上，用类型区分</span>'
+          + '  </div>'
+          + '  <ol class="timeline" id="timelineList"></ol>'
+          + '</section>';
+      }
+
+      function getSortedEntries(page) {
+        var entries = (page.timeline || []).map(function (t, idx) {
+          return { entry: t, idx: idx };
+        });
+        var dir = state.sort === "desc" ? -1 : 1;
+        entries.sort(function (a, b) {
+          if (a.entry.date < b.entry.date) return -1 * dir;
+          if (a.entry.date > b.entry.date) return 1 * dir;
+          return (a.idx - b.idx) * dir;
+        });
+        return entries;
+      }
+
+      function latestEntryIndex(page) {
+        var asc = (page.timeline || []).map(function (t, idx) { return { entry: t, idx: idx }; })
+          .filter(function (x) { return !x.entry.planned; })
+          .sort(function (a, b) {
+            if (a.entry.date < b.entry.date) return -1;
+            if (a.entry.date > b.entry.date) return 1;
+            return a.idx - b.idx;
+          });
+        if (!asc.length) return -1;
+        return asc[asc.length - 1].idx;
+      }
+
+      function updateTimeline(page) {
+        var listEl = document.getElementById("timelineList");
+        var chipsEl = document.getElementById("timelineChips");
+        var metaEl = document.getElementById("timelineMeta");
+        if (!listEl || !chipsEl || !metaEl) return;
+
+        var allEntries = page.timeline || [];
+        var uniqueItems = [];
+        var counts = {};
+        allEntries.forEach(function (t) {
+          if (!t.item) return;
+          if (!counts[t.item]) {
+            counts[t.item] = 0;
+            uniqueItems.push(t.item);
+          }
+          counts[t.item]++;
+        });
+
+        if (state.filter !== "all" && !counts[state.filter]) state.filter = "all";
+
+        var chips = '<button type="button" class="chip' + (state.filter === "all" ? " active" : "") + '" data-filter="all">全部 <span class="n">' + allEntries.length + '</span></button>';
+        uniqueItems.forEach(function (name) {
+          chips += '<button type="button" class="chip' + (state.filter === name ? " active" : "") + '" data-filter="' + esc(name) + '">' + esc(name) + ' <span class="n">' + counts[name] + '</span></button>';
+        });
+        chipsEl.innerHTML = chips;
+
+        var sorted = getSortedEntries(page);
+        var latestIdx = latestEntryIndex(page);
+        var filtered = sorted.filter(function (x) {
+          return state.filter === "all" || x.entry.item === state.filter;
+        });
+
+        var versionCount = 0;
+        var nodeCount = 0;
+        filtered.forEach(function (x) {
+          if (x.entry.type === "版本迭代") versionCount++;
+          else nodeCount++;
+        });
+
+        metaEl.textContent = "当前显示 " + filtered.length + " 条 · 版本迭代 " + versionCount + " 条 / 阶段节点 " + nodeCount + " 条"
+          + (state.filter !== "all" ? " · 已筛选：" + state.filter : "");
+
+        if (!filtered.length) {
+          listEl.innerHTML = '<li class="tl-empty">当前筛选下没有时间线记录。</li>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (x) {
+          var t = x.entry;
+          var isVersion = t.type === "版本迭代";
+          var typeClass = isVersion ? "type-version" : "type-node";
+          var badge = '<span class="badge ' + (isVersion ? "version" : "node") + '">' + esc(t.type) + '</span>';
+          var latest = (x.idx === latestIdx) ? '<span class="tl-latest">最新</span>' : '';
+          var plan = t.planned ? '<span class="tl-plan">计划</span>' : '';
+
+          var itemTag = "";
+          if (page.isOverview && t.pageId && t.pageId !== "overview") {
+            var target = pageById(t.pageId);
+            var pageName = target ? target.name : t.pageId;
+            itemTag = '<a class="tl-item-tag" href="#' + esc(t.pageId) + '">' + esc(pageName) + '</a>'
+              + '<span class="tl-item-tag">' + esc(t.item || "") + '</span>';
+          } else if (t.item) {
+            itemTag = '<button type="button" class="tl-item-tag" data-filter-item="' + esc(t.item) + '">' + esc(t.item) + '</button>';
+          }
+
+          var dateLabel = t.dateLabel || t.date || "";
+          return ''
+            + '<li class="tl-item ' + typeClass + (x.idx === latestIdx ? " is-latest" : "") + (t.planned ? " is-planned" : "") + '">'
+            + '  <div class="tl-date">' + esc(dateLabel) + (t.planned ? '<small>计划节点</small>' : '') + '</div>'
+            + '  <div class="tl-axis"><span class="tl-dot"></span></div>'
+            + '  <div class="tl-card">'
+            + '    <div class="tl-head">' + badge + itemTag + latest + plan + '</div>'
+            + '    <h4>' + esc(t.title || "") + '</h4>'
+            + '    <p>' + esc(t.detail || "") + '</p>'
+            + '  </div>'
+            + '</li>';
+        }).join("");
+      }
+
+      function renderPage(pageId) {
+        var page = pageById(pageId) || DATA.pages[0];
+        currentPageId = page.id;
+        state.filter = "all";
+        state.sort = "asc";
+
+        renderTabs(page.id);
+        document.title = (DATA.meta && DATA.meta.title ? DATA.meta.title : "张老师日常事项看板") + " · " + page.name;
+        if (DATA.meta) {
+          var titleEl = document.getElementById("siteTitle");
+          var eyebrowEl = document.getElementById("siteEyebrow");
+          var updatedEl = document.getElementById("metaUpdated");
+          if (titleEl && DATA.meta.title) titleEl.textContent = DATA.meta.title;
+          if (eyebrowEl && DATA.meta.subtitle) eyebrowEl.textContent = DATA.meta.subtitle;
+          if (updatedEl) updatedEl.textContent = DATA.meta.updated || "—";
+        }
+
+        var html = "";
+        html += renderHero(page);
+        html += renderBrief(page);
+        if (page.isOverview) html += renderOverviewFolders();
+        html += renderItems(page);
+        html += renderTimelineSection(page);
+        mainEl.innerHTML = html;
+
+        updateTimeline(page);
+
+        var sortButtons = mainEl.querySelectorAll(".sort-toggle button");
+        sortButtons.forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-sort") === state.sort);
+        });
+
+        window.scrollTo(0, 0);
+      }
+
+      function buildBriefText(page) {
+        var lines = [];
+        lines.push("【" + page.name + "】" + (page.intro || ""));
+        (page.highlights || []).forEach(function (h) { lines.push("· " + h); });
+        lines.push("（数据更新：" + ((DATA.meta && DATA.meta.updated) || "") + "）");
+        return lines.join("\n");
+      }
+
+      document.addEventListener("click", function (event) {
+        var target = event.target;
+        if (!(target instanceof Element)) return;
+
+        var filterBtn = target.closest("[data-filter]");
+        if (filterBtn && mainEl.contains(filterBtn)) {
+          state.filter = filterBtn.getAttribute("data-filter") || "all";
+          var page = pageById(currentPageId);
+          if (page) updateTimeline(page);
+          return;
+        }
+
+        var filterItemBtn = target.closest("[data-filter-item]");
+        if (filterItemBtn && mainEl.contains(filterItemBtn)) {
+          state.filter = filterItemBtn.getAttribute("data-filter-item") || "all";
+          var page2 = pageById(currentPageId);
+          if (page2) {
+            updateTimeline(page2);
+            var tl = document.getElementById("timeline");
+            if (tl) tl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          return;
+        }
+
+        var sortBtn = target.closest("[data-sort]");
+        if (sortBtn && mainEl.contains(sortBtn)) {
+          state.sort = sortBtn.getAttribute("data-sort") || "asc";
+          mainEl.querySelectorAll(".sort-toggle button").forEach(function (btn) {
+            btn.classList.toggle("active", btn.getAttribute("data-sort") === state.sort);
+          });
+          var page3 = pageById(currentPageId);
+          if (page3) updateTimeline(page3);
+          return;
+        }
+
+        var copyBtn = target.closest("[data-copy]");
+        if (copyBtn) {
+          var text = copyBtn.getAttribute("data-copy") || "";
+          copyText(text).then(function (ok) {
+            if (ok) {
+              showToast("路径已复制");
+              var old = copyBtn.textContent;
+              copyBtn.textContent = "已复制";
+              setTimeout(function () { copyBtn.textContent = old; }, 1400);
+            } else {
+              showToast("复制失败，请手动选择路径");
+            }
+          });
+          return;
+        }
+
+        var briefBtn = target.closest('[data-action="copy-brief"]');
+        if (briefBtn) {
+          var page4 = pageById(currentPageId);
+          if (!page4) return;
+          copyText(buildBriefText(page4)).then(function (ok) {
+            showToast(ok ? "本页速览已复制" : "复制失败，请手动选择文字");
+          });
+          return;
+        }
+      });
+
+      window.addEventListener("hashchange", function () {
+        var id = getHashPageId();
+        if (id && id !== currentPageId) renderPage(id);
+      });
+
+      function showLoadError() {
+        mainEl.innerHTML = ''
+          + '<div class="load-error">'
+          + '  <h2>数据文件没有加载成功</h2>'
+          + '  <p>请确认本页面与 <code>看板数据.js</code> 放在同一个文件夹里，且文件名没有改动；然后刷新本页。</p>'
+          + '  <p>如果刚改过数据文件，请检查是否有漏掉的逗号、引号或括号。</p>'
+          + '</div>';
+      }
+
+      if (!DATA || !Array.isArray(DATA.pages) || !DATA.pages.length) {
+        showLoadError();
+        return;
+      }
+
+      var initialId = getHashPageId();
+      renderPage(initialId || DATA.pages[0].id);
+    })();
+  </script>
+</body>
+</html>

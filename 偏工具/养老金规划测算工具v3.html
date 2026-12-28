@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>养老金规划测算工具</title>
+<style>
+:root{
+  --navy:#16233F; --navy2:#1E5A8C; --gold:#C6973F; --gold-l:#E8C77E;
+  --ink:#2C3E50; --grey:#6b7280; --line:#e5e9f0; --bg:#F5F7FA; --soft:#EEF2F7;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;-webkit-print-color-adjust:exact}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px 80px}
+
+/* ===== Header ===== */
+header{background:linear-gradient(135deg,var(--navy) 0%,#0E1A30 100%);color:#fff;padding:38px 0 30px;margin-bottom:28px}
+header .wrap{padding-bottom:0}
+header h1{font-size:27px;font-weight:700;letter-spacing:.5px}
+header p{opacity:.75;font-size:14px;margin-top:8px}
+
+/* ===== Layout ===== */
+.grid{display:grid;grid-template-columns:420px 1fr;gap:24px;align-items:start}
+@media(max-width:1080px){.grid{grid-template-columns:1fr} .panel{position:static!important}}
+
+.panel{background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(22,35,63,.07);border:1px solid var(--line);overflow:hidden}
+.panel.fixed{position:sticky;top:20px}
+.panel-h{padding:16px 20px;background:var(--navy);color:#fff;font-size:15px;font-weight:600;display:flex;align-items:center;gap:9px}
+.panel-h .n{background:var(--gold);color:var(--navy);width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;line-height:1}
+.panel-b{padding:20px}
+
+/* ===== Form ===== */
+.frow{margin-bottom:17px}
+.frow>label{display:block;font-size:13.5px;font-weight:600;color:var(--navy);margin-bottom:7px}
+.help{font-size:11.5px;color:var(--grey);font-weight:400;margin-top:5px;line-height:1.5}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:9px;padding:9px 14px;font-size:13.5px;cursor:pointer;transition:.18s;color:var(--ink);font-family:inherit}
+.chip:hover{border-color:var(--gold-l)}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+.chip.on.g{background:var(--gold);border-color:var(--gold);color:#fff}
+select,.num-input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:14px;background:#fff;color:var(--ink);font-family:inherit;transition:.18s}
+select:focus,.num-input:focus{outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(198,151,63,.13)}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.unit{position:relative}
+.unit::after{content:attr(data-u);position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12.5px;color:var(--grey);pointer-events:none}
+.unit input{padding-right:42px}
+
+/* range */
+.rng{width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:4px;background:linear-gradient(to right,var(--gold) 0%,var(--gold) var(--p,50%),#d8dfe9 var(--p,50%));margin:10px 0 4px;outline:none}
+.rng::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--navy);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.rng::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--navy);cursor:pointer}
+.rng-val{text-align:right;font-size:14px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.rng-cap{display:flex;justify-content:space-between;font-size:11px;color:var(--grey);margin-top:2px}
+
+.btn{border:none;border-radius:9px;padding:13px 18px;font-size:14.5px;font-weight:600;cursor:pointer;font-family:inherit;transition:.18s;display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.btn.pri{background:var(--navy);color:#fff;width:100%;margin-top:6px}
+.btn.pri:hover{background:var(--navy2)}
+.btn.full{background:var(--gold);color:#fff}
+.btn.full:hover{background:#B0822E}
+.btn.ghost{background:var(--soft);color:var(--navy);border:1px solid var(--line)}
+.btn.sm{padding:8px 13px;font-size:13px}
+
+.live-tip{margin-top:16px;padding:12px 14px;background:#FAF8F2;border-radius:9px;border-left:3px solid var(--gold);font-size:12.5px;color:#5b4a2a;line-height:1.65}
+.live-tip b{color:var(--navy)}
+
+/* ===== Result ===== */
+.empty{text-align:center;padding:90px 40px;color:var(--grey)}
+.empty .ic{font-size:44px;margin-bottom:14px}
+.empty h3{font-size:18px;color:var(--navy);margin-bottom:8px}
+.empty p{font-size:13.5px;max-width:380px;margin:0 auto;line-height:1.8}
+
+.sec-h{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;color:var(--navy);margin:30px 0 14px;padding-bottom:9px;border-bottom:2px solid var(--soft)}
+.sec-h:first-child{margin-top:0}
+.sec-h .n{background:var(--gold);color:#fff;width:24px;height:24px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;line-height:1;flex-shrink:0}
+.sec-h .sub{font-size:12px;color:var(--grey);font-weight:400;margin-left:auto}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kpi{background:linear-gradient(160deg,#fff,#fbfcfe);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-align:center;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:0;right:0;height:3px;background:var(--navy)}
+.kpi.g::before{background:var(--gold)}
+.kpi.r::before{background:#C0504D}
+.kpi .v{font-size:23px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.kpi.g .v{color:var(--gold)}
+.kpi.r .v{color:#C0504D}
+.kpi .v small{font-size:11.5px;font-weight:500;color:var(--grey);margin-left:2px}
+.kpi .l{font-size:11.5px;color:var(--grey);margin-top:5px}
+
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini{background:var(--soft);border-radius:10px;padding:12px;text-align:center}
+.mini .v{font-size:18px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.mini .l{font-size:11px;color:var(--grey);margin-top:3px}
+
+table{width:100%;border-collapse:collapse;font-size:13px}
+table th{background:var(--navy);color:#fff;padding:9px 10px;text-align:left;font-weight:600;font-size:12.5px}
+table th.num,table td.num{text-align:right;font-variant-numeric:tabular-nums}
+table td{padding:9px 10px;border-bottom:1px solid var(--line)}
+table tr:last-child td{border-bottom:none}
+table tr:nth-child(even) td{background:#FAFBFD}
+table tr.total td{background:#F5F0E2!important;font-weight:700;color:var(--navy);border-top:2px solid var(--gold)}
+table tr.hl td{background:#FDF6E3!important;font-weight:600}
+table tr.hl td.num{color:#B0822E;font-weight:700}
+
+/* tabs */
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.tab{border:1.5px solid var(--line);background:#fff;padding:7px 14px;border-radius:8px;font-size:13px;cursor:pointer;font-family:inherit;color:var(--grey);transition:.18s}
+.tab:hover{border-color:var(--gold-l);color:var(--navy)}
+.tab.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600}
+
+/* bars */
+.bar-row{display:grid;grid-template-columns:78px 1fr 52px;align-items:center;gap:10px;margin-bottom:8px}
+.bar-row .name{font-size:12.5px;color:var(--ink)}
+.bar-track{background:#ECEFF4;border-radius:5px;height:20px;overflow:hidden}
+.bar-fill{height:100%;border-radius:5px;display:flex;align-items:center;justify-content:flex-end;padding-right:7px;color:#fff;font-size:11px;font-weight:600;min-width:28px;transition:width .4s ease}
+.bar-fill.g1{background:linear-gradient(90deg,#4A7BA6,#1E5A8C)}
+.bar-fill.g2{background:linear-gradient(90deg,#6B9CC3,#3A7BA8)}
+.bar-fill.g3{background:linear-gradient(90deg,#C6973F,#A87B2A)}
+.bar-fill.g4{background:linear-gradient(90deg,#7B9AAB,#4E6E80)}
+.bar-fill.g5{background:linear-gradient(90deg,#9AA7B5,#6B7A8A)}
+.bar-val{font-size:12px;text-align:right;font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums}
+
+.note{margin-top:11px;padding:10px 12px;background:#FAF8F2;border-radius:8px;font-size:12.5px;color:#5b4a2a;line-height:1.7}
+.note strong{color:var(--navy)}
+
+/* strategy cards */
+.scards{display:grid;grid-template-columns:repeat(2,1fr);gap:13px}
+@media(max-width:900px){.scards{grid-template-columns:1fr}}
+.scard{border:1px solid var(--line);border-radius:12px;padding:15px 16px;background:#fff}
+.scard.a{border-top:3px solid var(--gold)}
+.scard.b{border-top:3px solid var(--navy)}
+.scard.c{border-top:3px solid #C0504D}
+.scard.d{border-top:3px solid #2E8B57}
+.scard .st{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:9px;display:flex;align-items:center;gap:7px}
+.scard .st .ic{font-size:17px}
+.scard ul{list-style:none;padding:0}
+.scard li{font-size:12.5px;color:#4a5568;line-height:1.75;padding-left:14px;position:relative;margin-bottom:5px}
+.scard li::before{content:"";position:absolute;left:0;top:8px;width:5px;height:5px;border-radius:50%;background:var(--gold)}
+
+.actions{display:grid;grid-template-columns:1fr;gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.act{border-bottom:1px solid var(--line);display:grid;grid-template-columns:52px 1fr 88px;align-items:center}
+.act:last-child{border-bottom:none}
+.act .lv{width:52px;height:100%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.act .lv.a{background:var(--gold)} .act .lv.b{background:var(--navy2)} .act .lv.c{background:var(--grey)}
+.act .tx{padding:11px 14px;font-size:13px;line-height:1.6}
+.act .tm{padding:11px 14px;font-size:12px;color:var(--gold);font-weight:600;text-align:right}
+
+.disclaim{margin-top:26px;padding:14px 16px;background:#FEF3F2;border:1px solid #F5C6CB;border-radius:10px;font-size:11.5px;color:#8B3A3A;line-height:1.7}
+.disclaim b{font-size:12.5px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <h1>养老金规划测算工具</h1>
+    <p>统一采用「退休时点现值」口径：将退休期各年支出与收入全部折现到退休那一刻，再与复利增长后的储备对比，得出真实资金缺口</p>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="grid">
+
+  <!-- ============ 输入面板 ============ -->
+  <div class="panel fixed">
+    <div class="panel-h"><span class="n">1</span>填写基础信息</div>
+    <div class="panel-b">
+
+      <div class="frow">
+        <label>性别</label>
+        <div class="chips" id="sexGroup">
+          <button class="chip on" data-v="男">男</button>
+          <button class="chip" data-v="女">女</button>
+        </div>
+      </div>
+
+      <div class="f2">
+        <div class="frow">
+          <label>当前年龄</label>
+          <div class="unit" data-u="岁"><input class="num-input" type="number" id="age" value="45" min="18" max="70"></div>
+        </div>
+        <div class="frow">
+          <label>期望退休年龄</label>
+          <div class="unit" data-u="岁"><input class="num-input" type="number" id="retAge" value="60" min="45" max="75"></div>
+          <div class="help">延迟退休：男职工逐步延至 63 岁、女干部至 58 岁、女工人至 55 岁</div>
+        </div>
+      </div>
+
+      <div class="frow">
+        <label>城市区域</label>
+        <select id="city">
+          <option value="1A">一线城市（北京·上海·广州·深圳）</option>
+          <option value="1B">强一线城市（杭州·南京·苏州·成都）</option>
+          <option value="2A">二线城市·省会（武汉·郑州·西安·长沙）</option>
+          <option value="2B">二线城市·计划单列市</option>
+          <option value="3A" selected>三线城市·地级市</option>
+          <option value="3B">县域·县城及县级市</option>
+        </select>
+        <div class="help" id="cityDesc"></div>
+      </div>
+
+      <div class="frow">
+        <label>期望养老生活目标</label>
+        <select id="goal">
+          <option value="basic">基础型：满足基本生活，精打细算</option>
+          <option value="comfort" selected>舒适型：生活宽裕，定期体检与短途旅行</option>
+          <option value="quality">品质型：高端医疗、频繁旅行、品质照护</option>
+        </select>
+        <div class="help" id="goalDesc"></div>
+      </div>
+
+      <div class="frow">
+        <label>当前月收入（税前）</label>
+        <div class="unit" data-u="元"><input class="num-input" type="number" id="income" value="30000"></div>
+      </div>
+
+      <div class="frow">
+        <label>已有养老储备（含存款、理财、基金、房产等可动用资产）</label>
+        <div class="unit" data-u="元"><input class="num-input" type="number" id="saved" value="1000000"></div>
+      </div>
+
+      <div class="frow">
+        <label>预估月养老金（社保+企业年金，按退休后首年水平估算）</label>
+        <div class="unit" data-u="元"><input class="num-input" type="number" id="pension" value="4000"></div>
+      </div>
+
+      <div class="frow">
+        <label>预期寿命</label>
+        <div class="rng-val" id="lifeExpV">85 岁</div>
+        <input class="rng" type="range" id="lifeExp" min="75" max="100" step="1" value="85">
+        <div class="rng-cap"><span>75</span><span>100</span></div>
+      </div>
+
+      <div class="frow">
+        <label>年通胀率（养老成本涨幅假设）</label>
+        <div class="rng-val" id="inflV">3.0%</div>
+        <input class="rng" type="range" id="infl" min="1" max="6" step="0.5" value="3">
+        <div class="rng-cap"><span>1%</span><span>6%</span></div>
+      </div>
+
+      <div class="frow">
+        <label>长期投资收益率假设</label>
+        <div class="rng-val" id="retV">3.0%</div>
+        <input class="rng" type="range" id="ret" min="0" max="8" step="0.5" value="3">
+        <div class="rng-cap"><span>0%</span><span>8%</span></div>
+      </div>
+
+      <button class="btn pri" id="calcBtn">开始测算 →</button>
+      <button class="btn ghost sm" id="resetBtn" style="width:100%;margin-top:9px">恢复默认值</button>
+
+      <div class="live-tip" id="liveTip"></div>
+    </div>
+  </div>
+
+  <!-- ============ 结果区 ============ -->
+  <div class="panel" id="resultPanel" style="display:none">
+    <div class="panel-h"><span class="n">2</span>测算结果与规划策略</div>
+    <div class="panel-b">
+
+      <div class="kpis">
+        <div class="kpi"><div class="v" id="o_total">—</div><div class="l">退休期总需求现值</div></div>
+        <div class="kpi g"><div class="v" id="o_gap">—</div><div class="l">资金缺口（需补足）</div></div>
+        <div class="kpi r"><div class="v" id="o_monthly">—</div><div class="l">每月需投入</div></div>
+      </div>
+
+      <div class="minis" style="margin-top:12px">
+        <div class="mini"><div class="v" id="p_work">—</div><div class="l">距离退休年数</div></div>
+        <div class="mini"><div class="v" id="p_ret">—</div><div class="l">退休生活年限</div></div>
+        <div class="mini"><div class="v" id="p_m0">—</div><div class="l">退休首年月需</div></div>
+      </div>
+
+      <div class="sec-h"><span class="n">3</span>您的养老画像</div>
+      <table id="portrait"></table>
+
+      <div class="sec-h"><span class="n">4</span>退休生活月均消费结构（八大类）<span class="sub" id="costTitle"></span></div>
+      <div class="tabs" id="costTabs"></div>
+      <div id="costBars"></div>
+      <table id="costTable"></table>
+      <div class="note" id="costNote"></div>
+
+      <div class="sec-h"><span class="n">5</span>退休期分阶段支出曲线<span class="sub" id="phaseTitle"></span></div>
+      <div class="tabs" id="phaseTabs"></div>
+      <table id="phaseTable"></table>
+      <div class="note" id="phaseNote"></div>
+
+      <div class="sec-h"><span class="n">6</span>资金缺口拆解</div>
+      <table id="gapTable"></table>
+
+      <div class="sec-h"><span class="n">7</span>规划策略：三层金融产品架构</div>
+      <div class="scards" id="stratBox"></div>
+
+      <div class="disclaim">
+        <b>免责声明：</b>本工具基于国家统计局居民消费数据及公开资料的测算模型，所有结果均采用「退休时点现值」单一口径测算。结果均为<b>估算参考</b>，不构成投资建议或承诺。实际养老需求受医疗、通胀、政策等多重因素影响，建议结合个人实际情况咨询专业人士。
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ 空状态 ============ -->
+  <div class="panel" id="emptyPanel">
+    <div class="empty">
+      <div class="ic">📊</div>
+      <h3>填写左侧信息，开始测算</h3>
+      <p>选择您的城市区域、期望退休年龄与养老生活目标，点击「开始测算」即可获得专属的退休期资金缺口与分层配置策略。</p>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   基础数据库：城市 × 生活目标 → 八大类月均消费（元，2025 年价）
+   依据：国家统计局 2025 年居民消费八大类、各城市统计公报、
+         上海老年人消费状况调查等公开资料综合测算
+   ========================================================= */
+const CITY_META = {
+  "1A": { name:"一线城市（北上广深）", pop:"月均约 5,000–6,000 元", base:3800, comf:5200, qual:7800 },
+  "1B": { name:"强一线城市（杭宁苏蓉等）", pop:"月均约 4,200–5,200 元", base:3300, comf:4500, qual:6800 },
+  "2A": { name:"二线城市·省会（武汉郑州西安长沙等）", pop:"月均约 3,600–4,500 元", base:2900, comf:3900, qual:5800 },
+  "2B": { name:"二线城市·计划单列/经济强市", pop:"月均约 3,900–4,800 元", base:3100, comf:4200, qual:6300 },
+  "3A": { name:"三线城市·地级市", pop:"月均约 2,500–3,300 元", base:2300, comf:3100, qual:4700 },
+  "3B": { name:"县域·县城及县级市", pop:"月均约 2,000–2,800 元", base:1900, comf:2600, qual:3900 }
+};
+
+const GOAL_META = {
+  "basic":   "基础型：满足衣食住行基本需求，精打细算",
+  "comfort": "舒适型：生活宽裕，定期体检与短途旅行",
+  "quality": "品质型：高端医疗、频繁旅行、品质照护"
+};
+
+const CATEGORIES = [
+  { key:"food",   name:"食品烟酒", group:1, desc:"日常三餐、食材采购、外出就餐" },
+  { key:"cloth",  name:"衣着鞋帽", group:5, desc:"换季衣物、鞋帽配饰" },
+  { key:"live",   name:"居住相关", group:2, desc:"水电燃气、物业、维修（不含房贷）" },
+  { key:"goods",  name:"生活用品", group:1, desc:"日用品、家电、家居耗材" },
+  { key:"traffic",name:"交通通信", group:1, desc:"公交地铁、打车、车辆养护、通信" },
+  { key:"health", name:"医疗保健", group:3, desc:"体检、常备药、慢病管理、保健" },
+  { key:"care",   name:"护理照料", group:3, desc:"高龄阶段照护服务、康复、辅具" },
+  { key:"fun",    name:"文教娱乐", group:4, desc:"旅游、兴趣班、文化活动、社交" }
+];
+
+const SHARE = {
+  "1A": { food:[.34,.31,.28], cloth:[.05,.05,.05], live:[.13,.13,.12], goods:[.06,.06,.06],
+          traffic:[.11,.10,.09], health:[.13,.15,.17], care:[.10,.11,.12], fun:[.08,.09,.11] },
+  "1B": { food:[.35,.32,.28], cloth:[.05,.05,.05], live:[.14,.14,.13], goods:[.06,.06,.06],
+          traffic:[.10,.10,.09], health:[.12,.14,.16], care:[.10,.10,.12], fun:[.08,.09,.11] },
+  "2A": { food:[.36,.33,.29], cloth:[.04,.04,.04], live:[.16,.16,.15], goods:[.06,.06,.06],
+          traffic:[.10,.10,.09], health:[.12,.13,.15], care:[.09,.10,.12], fun:[.07,.08,.10] },
+  "2B": { food:[.36,.33,.29], cloth:[.04,.04,.04], live:[.15,.15,.14], goods:[.06,.06,.06],
+          traffic:[.10,.10,.09], health:[.12,.13,.15], care:[.09,.10,.12], fun:[.08,.09,.11] },
+  "3A": { food:[.38,.35,.31], cloth:[.04,.04,.04], live:[.14,.14,.13], goods:[.07,.07,.07],
+          traffic:[.10,.10,.09], health:[.11,.13,.15], care:[.10,.10,.13], fun:[.06,.07,.08] },
+  "3B": { food:[.38,.35,.32], cloth:[.06,.06,.06], live:[.12,.12,.11], goods:[.07,.07,.07],
+          traffic:[.10,.09,.08], health:[.11,.13,.14], care:[.10,.11,.14], fun:[.06,.07,.08] }
+};
+
+/* ===== 工具函数 ===== */
+function w(n){ if(!isFinite(n)) return "—"; const s = Math.round(n).toString(); return s.replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+function pct(n,d){ return (n*100).toFixed(d===undefined?0:d) + "%"; }
+
+function getVal(id){ var el = document.getElementById(id); return el ? (parseFloat(el.value) || 0) : 0; }
+function setRange(id, val, suf){
+  var el = document.getElementById(id);
+  if(!el) return;
+  el.value = val;
+  var out = document.getElementById(id + "V");
+  if(out){
+    var num = parseFloat(val);
+    var txt;
+    if(suf === " 岁"){ txt = num + suf; }
+    else { txt = (num % 1 === 0 ? num.toFixed(1) : num) + suf; }
+    out.textContent = txt;
+  }
+  el.style.setProperty("--p", ((val - el.min) / (el.max - el.min) * 100) + "%");
+}
+
+/* ===== 城市/目标描述联动 ===== */
+function getCityMeta(){ return CITY_META[document.getElementById("city").value]; }
+function getGoalIdx(){ return ["basic","comfort","quality"].indexOf(document.getElementById("goal").value); }
+
+function refreshDesc(){
+  var c = getCityMeta();
+  var gi = getGoalIdx();
+  var goalName = ["基础型","舒适型","品质型"][gi];
+  var cd = document.getElementById("cityDesc");
+  if(cd) cd.textContent = c.name + "，" + goalName + "目标下" + c.pop + "。";
+  var gd = document.getElementById("goalDesc");
+  if(gd) gd.textContent = GOAL_META[["basic","comfort","quality"][gi]];
+}
+
+/* ===== 核心测算 ===== */
+function monthlyCost(city, goalIdx){
+  var s = SHARE[city];
+  var d = {};
+  var sum = 0;
+  for(var i=0;i<CATEGORIES.length;i++){
+    var cat = CATEGORIES[i];
+    var v = CITY_META[city][["base","comf","qual"][goalIdx]] * s[cat.key][goalIdx];
+    d[cat.key] = Math.round(v);
+    sum += d[cat.key];
+  }
+  d._total = sum;
+  return d;
+}
+
+// 年金现值系数
+function pvFactor(years, infl, ret){
+  var g = infl/100, r = ret/100;
+  if(Math.abs(r - g) < 1e-6) return years;
+  var q = (1+g)/(1+r);
+  return (1 - Math.pow(q, years)) / (r - g);
+}
+
+// 退休后各阶段支出在退休时点的现值（逐月精确折现，权威口径）
+// 每月一期：第 k 个月名义支出 = monthly × (1+i)^(k-1)，折现因子 = (1+r)^(k-1)
+// startMonth：该阶段从第几个月开始
+function phasePV(monthly, years, infl, ret, startMonth){
+  if(years <= 0) return 0;
+  var g = infl/100, r = ret/100;
+  var months = years * 12;
+  var pv = 0;
+  for(var k = 0; k < months; k++){
+    var idx = startMonth + k;            // 相对退休时点的第 idx 个月
+    pv += monthly * Math.pow(1+g, idx) / Math.pow(1+r, idx);
+  }
+  return pv;
+}
+
+/* 生成三阶段数据（纯函数：接收首年月均 m0 与退休期年数 N） */
+function makePhases(m0, N){
+  if(!N || N <= 0) return [];
+  // 阶段年数严格之和等于退休期 N，系数 1.0 / 1.2 / 1.5 与 Word 方法论一致
+  var a = Math.floor(N * 2 / 3);      // 活力期：前 2/3
+  var b = Math.ceil(N / 6);           // 慢病期：中 1/6
+  var c = N - a - b;                  // 照护期：剩余年数
+  return [
+    { name:"活力期", yrs:a, m:Math.round(m0), coef:1.0, note:"身体尚好，可旅游、发展兴趣，支出以文娱与医疗为主" },
+    { name:"慢病期", yrs:b, m:Math.round(m0*1.2), coef:1.2, note:"慢病管理增多，医疗支出上升约 20%" },
+    { name:"照护期", yrs:c, m:Math.round(m0*1.5), coef:1.5, note:"需照护服务，支出上升约 50%，护理占比陡增" }
+  ].filter(function(p){ return p.yrs > 0; });
+}
+
+/* ===== 主计算 ===== */
+function calc(){
+  var sex = (function(){
+    var el = document.querySelector("#sexGroup .chip.on");
+    return el ? el.dataset.v : "男";
+  })();
+  var age = getVal("age"), retAge = getVal("retAge"), income = getVal("income");
+  var goalIdx = getGoalIdx();
+  var city = document.getElementById("city").value;
+  var lifeExp = getVal("lifeExp"), infl = getVal("infl"), ret = getVal("ret");
+  var saved = getVal("saved"), pension = getVal("pension");
+
+  if(retAge <= age){
+    alert("期望退休年龄必须大于当前年龄");
+    return;
+  }
+
+  var workYears = retAge - age;
+  var retYears  = lifeExp - retAge;
+  if(retYears <= 0){ retYears = 1; }
+
+  var cost = monthlyCost(city, goalIdx);
+  var m0 = cost._total;
+  var y0 = m0 * 12;
+
+  // 统一口径：全部折现到退休时点（退休时点现值）
+  // 总需求 = 三阶段现值之和（各阶段系数不同，逐段计算再求和，作为唯一口径）
+  var phases = makePhases(m0, retYears);
+  var needAtRetire = 0;
+  var startMonth = 0;
+  for(var pi=0; pi<phases.length; pi++){
+    phases[pi].pv = phasePV(phases[pi].m, phases[pi].yrs, infl, ret, startMonth);
+    needAtRetire += phases[pi].pv;
+    startMonth += phases[pi].yrs * 12;
+  }
+
+  // 储备按复利增长到退休时点
+  var savedFV = saved * Math.pow(1 + ret/100, workYears);
+
+  // 养老金现值（退休期内逐年领取，折现到退休时点）
+  var pensionCover = pension * pvFactor(retYears, infl, ret);
+
+  // 缺口 = 总需求 − 储备终值 − 养老金现值（三者同一时点）
+  var shortfall = needAtRetire - savedFV - pensionCover;
+
+  // 月投：将退休时点的缺口，在积累期内年金化（仍为退休时点口径）
+  var monthlyInvest = 0;
+  if(shortfall > 0 && workYears > 0){
+    var r = ret/100/12, n = workYears*12;
+    if(r < 1e-6){ monthlyInvest = shortfall / n; }
+    else { monthlyInvest = shortfall * r / (Math.pow(1+r, n) - 1); }
+  }
+
+  window.STATE = {
+    sex:sex, age:age, retAge:retAge, income:income, goalIdx:goalIdx, city:city,
+    lifeExp:lifeExp, infl:infl, ret:ret, saved:saved, pension:pension,
+    workYears:workYears, retYears:retYears, cost:cost, m0:m0, y0:y0,
+    needAtRetire:needAtRetire, phases:phases, savedFV:savedFV, pensionCover:pensionCover,
+    shortfall:shortfall, monthlyInvest:monthlyInvest
+  };
+
+  render();
+}
+
+/* ===== 渲染 ===== */
+function render(){
+  var s = window.STATE;
+  if(!s) return;
+
+  // KPI 统一为「退休时点现值」口径
+  document.getElementById("o_total").innerHTML   = w(s.needAtRetire) + '<small>元</small>';
+  document.getElementById("o_gap").innerHTML      = (s.shortfall > 0 ? w(s.shortfall) : "无需额外储备") + '<small>' + (s.shortfall > 0 ? "需补足" : "已覆盖") + '</small>';
+  document.getElementById("o_monthly").innerHTML   = (s.monthlyInvest > 0 ? w(s.monthlyInvest) : "—") + '<small>/月</small>';
+
+  document.getElementById("p_work").textContent   = s.workYears + " 年";
+  document.getElementById("p_ret").textContent    = s.retYears + " 年";
+  document.getElementById("p_m0").textContent     = w(s.m0) + " 元";
+
+  /* 画像表 */
+  var repl = s.income > 0 ? (s.pension / s.income * 100) : 0;
+  var rows = [
+    ["当前年龄 / 性别", "—", s.age + " 岁 · " + s.sex],
+    ["期望退休年龄", "—", s.retAge + " 岁（积累期 " + s.workYears + " 年）"],
+    ["预期寿命", "—", s.lifeExp + " 岁（退休期 " + s.retYears + " 年）"],
+    ["城市区域", "—", CITY_META[s.city].name],
+    ["生活目标", "—", ["基础型","舒适型","品质型"][s.goalIdx]],
+    ["当前月收入", w(s.income) + " 元", "税前"],
+    ["预估月养老金", w(s.pension) + " 元", "替代率约 " + repl.toFixed(0) + "%"],
+    ["退休首年月均支出", w(s.m0) + " 元", "八大类合计"],
+    ["退休首年总支出", w(s.y0) + " 元", "月均 × 12"],
+    ["退休期总需求（退休时点现值）", w(s.needAtRetire) + " 元", "三阶段支出折现到退休时点"],
+    ["已有储备复利终值", w(s.savedFV) + " 元", "按 " + s.ret + "% 复利 " + s.workYears + " 年"],
+    ["社保养老金现值", w(s.pensionCover) + " 元", "退休期内领取折现"],
+    ["资金缺口", w(Math.max(0, s.shortfall)) + " 元", "总需求 − 储备终值 − 养老金"]
+  ];
+  document.getElementById("portrait").innerHTML = rows.map(function(r){
+    return "<tr><td><strong>" + r[0] + "</strong></td><td class=\"num\">" + r[1] + "</td><td>" + r[2] + "</td></tr>";
+  }).join("");
+
+  /* 消费结构（Tab 切换） */
+  var goalNames = ["基础型","舒适型","品质型"];
+  document.getElementById("costTabs").innerHTML = goalNames.map(function(t,i){
+    return "<button class=\"tab" + (i===s.goalIdx ? " on" : "") + "\" data-ci=\"" + i + "\">" + t + "</button>";
+  }).join("");
+  renderCost(s.goalIdx);
+
+  /* 阶段表 */
+  renderPhase();
+
+  /* 缺口 */
+  renderGap();
+
+  /* 策略 */
+  renderStrat();
+
+  /* 切换显示 */
+  document.getElementById("emptyPanel").style.display = "none";
+  document.getElementById("resultPanel").style.display = "block";
+  try{ document.getElementById("resultPanel").scrollIntoView({behavior:"smooth", block:"start"}); }catch(e){}
+}
+
+function groupClass(g){ return "g" + g; }
+
+function renderCost(idx){
+  var s = window.STATE;
+  if(!s) return;
+  window.STATE._cIdx = idx;
+  var c = monthlyCost(s.city, idx);
+  var total = c._total;
+  var max = 0;
+  for(var i=0;i<CATEGORIES.length;i++){ if(c[CATEGORIES[i].key] > max) max = c[CATEGORIES[i].key]; }
+
+  document.getElementById("costTitle").textContent = "· " + CITY_META[s.city].name;
+
+  document.getElementById("costBars").innerHTML = CATEGORIES.map(function(cat){
+    var v = c[cat.key];
+    return "<div class=\"bar-row\"><div class=\"name\">" + cat.name + "</div>" +
+      "<div class=\"bar-track\"><div class=\"bar-fill " + groupClass(cat.group) + "\" style=\"width:" + (v/max*100) + "%\">" + w(v) + "</div></div>" +
+      "<div class=\"bar-val\">" + (v/total*100).toFixed(0) + "%</div></div>";
+  }).join("");
+
+  document.getElementById("costTable").innerHTML = CATEGORIES.map(function(cat){
+    var v = c[cat.key];
+    return "<tr><td><strong>" + cat.name + "</strong></td><td class=\"num\">" + w(v) + "</td>" +
+      "<td class=\"num\">" + (v/total*100).toFixed(1) + "%</td><td class=\"num\">" + w(v*12) + "</td>" +
+      "<td style=\"color:#777;font-size:12.5px\">" + cat.desc + "</td></tr>";
+  }).join("") +
+    "<tr class=\"total\"><td>合计</td><td class=\"num\">" + w(total) + "</td><td class=\"num\">100%</td>" +
+    "<td class=\"num\">" + w(total*12) + "</td><td>—</td></tr>";
+
+  var lines = {
+    "1A":{
+      basic:"基础型下居住与医疗合计约占 26%，是除食品外最大开支；一线城市房租/物业费显著高于全国平均。",
+      comfort:"舒适型下食品与居住仍是两大项，但医疗与文娱占比明显上升，体现定期体检与旅游成为常态。",
+      quality:"品质型医疗占比升至 17%，对应高端医疗、健康管理、私立护理等支出，属一线城市核心增量成本。"
+    },
+    "1B":{
+      basic:"强一线城市物价略低于北上广深，居住占比 14% 略高、食品 32% 略低，结构接近一线。",
+      comfort:"与一线城市差异主要在居住成本，舒适型月均约 4,500 元，是私行客户最常见的测算基准。",
+      quality:"品质型约 6,800 元/月，高端医疗与品质养老是主要增量。"
+    },
+    "2A":{
+      basic:"二线城市食品占比升至 36%，居住 16%，医疗仅 12%，物价与老龄化程度共同决定结构。",
+      comfort:"省会城市舒适型约 3,900 元/月，旅游与文娱占比高于一线，体现更充裕的闲暇消费。",
+      quality:"品质型约 5,800 元/月，主要增量来自医疗与文娱。"
+    },
+    "2B":{
+      basic:"计划单列市物价与二线城市相当，居住占比略低，交通通信支出偏高。",
+      comfort:"舒适型约 4,200 元/月，与二线城市基本持平。",
+      quality:"品质型约 6,300 元/月。"
+    },
+    "3A":{
+      basic:"三线食品占比高达 38%，居住 14%，医疗仅 11%——物价低但医疗资源相对薄弱。",
+      comfort:"舒适型约 3,100 元/月，是性价比最高的养老区域。",
+      quality:"品质型约 4,700 元/月，最大风险是大病转诊至省会或一线城市带来的额外成本。"
+    },
+    "3B":{
+      basic:"县域居住占比仅 12%，食品高达 40%，文娱 6% 为最低，消费结构最朴素。",
+      comfort:"舒适型约 2,600 元/月，可满足体面生活。",
+      quality:"品质型约 3,900 元/月，但高端医疗资源获取成本最高。"
+    }
+  };
+  var goalName = ["基础型","舒适型","品质型"][idx];
+  document.getElementById("costNote").innerHTML =
+    "<strong>结构解读（" + CITY_META[s.city].name + "·" + goalName + "）：</strong>" + lines[s.city][["basic","comfort","quality"][idx]];
+}
+
+function renderPhase(){
+  var s = window.STATE;
+  if(!s) return;
+  var phases = s.phases && s.phases.length ? s.phases : makePhases(s.m0, s.retYears);
+  window.STATE._phases = phases;
+
+  document.getElementById("phaseTitle").textContent = "· 退休期 " + s.retYears + " 年";
+
+  document.getElementById("phaseTabs").innerHTML = phases.map(function(p,i){
+    return "<button class=\"tab" + (i===0 ? " on" : "") + "\" data-pi=\"" + i + "\">" + p.name + "（约 " + p.yrs + " 年）</button>";
+  }).join("");
+  renderPhaseDetail(0);
+}
+
+function renderPhaseDetail(i){
+  var s = window.STATE;
+  if(!s) return;
+  var phases = s.phases || makePhases(s.m0, s.retYears);
+  var list = phases.map(function(p,idx){
+    return { name:p.name, yrs:p.yrs, m:p.m, pv:p.pv, idx:idx, note:p.note };
+  });
+  var total = 0;
+  for(var k=0;k<list.length;k++){ total += list[k].pv; }
+
+  var tabs = document.querySelectorAll("#phaseTabs .tab");
+  for(var t=0;t<tabs.length;t++){ tabs[t].classList.toggle("on", t===i); }
+
+  document.getElementById("phaseTable").innerHTML = list.map(function(p){
+    return "<tr class=\"" + (p.idx===i ? "hl" : "") + "\"><td><strong>" + p.name + "</strong></td>" +
+      "<td class=\"num\">" + p.yrs + " 年</td><td class=\"num\">" + w(p.m) + " 元</td>" +
+      "<td class=\"num\">" + w(p.pv) + " 元</td><td style=\"color:#777;font-size:12.5px\">" + p.note + "</td></tr>";
+  }).join("") +
+    "<tr class=\"total\"><td>合计</td><td class=\"num\">" + s.retYears + " 年</td><td class=\"num\">—</td>" +
+    "<td class=\"num\">" + w(total) + " 元</td><td>退休时点现值（应等于总需求：" + w(s.needAtRetire) + "）</td></tr>";
+
+  document.getElementById("phaseNote").innerHTML =
+    "<strong>口径说明：</strong>表中金额为「退休时点的现值」——已考虑退休后 " + s.infl + "% 的年通胀与 " + s.ret +
+    "% 的投资收益。越往后（照护期）支出越高，建议配置带终身领取属性的年金险对冲长寿风险。";
+}
+
+function renderGap(){
+  var s = window.STATE;
+  if(!s) return;
+  var rows = [
+    ["退休时点所需资金", w(s.needAtRetire) + " 元", "退休期总需求现值"],
+    ["已有储备复利终值", w(s.savedFV) + " 元", "储备按 " + s.ret + "% 复利至退休"],
+    ["社保养老金现值", w(s.pensionCover) + " 元", "退休期内领取折现"],
+    ["资金缺口", w(Math.max(0,s.shortfall)) + " 元", "需从现在起补足"]
+  ];
+  document.getElementById("gapTable").innerHTML = rows.map(function(r,ri){
+    var cls = (ri===3 && s.shortfall>0) ? " class=\"hl\"" : "";
+    return "<tr" + cls + "><td><strong>" + r[0] + "</strong></td><td class=\"num\">" + r[1] + "</td><td>" + r[2] + "</td></tr>";
+  }).join("");
+}
+
+function renderStrat(){
+  var s = window.STATE;
+  if(!s) return;
+  var cards = [];
+  var early = s.workYears > 15, mid = s.workYears >= 5 && s.workYears <= 15, late = s.workYears < 5;
+  var gap = Math.max(0, s.shortfall);
+
+  // 卡1：确定收益层
+  var fixedItems = [
+    "个人养老金账户：1.2 万元/年限额，缴费阶段据实扣除，领取统一按 3% 计税，是当前确定性最高的税优工具",
+    "专属商业养老保险（年金类）：锁定长期保证利率，按年/按月终身领取，是养老现金流的「压舱石」"
+  ];
+  if(gap > 0 && s.monthlyInvest > 0){
+    fixedItems.push("建议配置节奏：每月固定投入 " + w(s.monthlyInvest) + " 元，优先进入确定收益层产品，锁定基础安全垫");
+  }
+  if(late){
+    fixedItems.push("距退休不足 5 年，本层应占养老储备的 60% 以上，以存款、大额存单、储蓄型保险为主");
+  } else {
+    fixedItems.push("本层建议占总养老储备的 30%–40%，作为不动摇的「保命底仓」");
+  }
+  cards.push({ cls:"a", ic:"💰", t:"确定收益层：现金流基石", items: fixedItems });
+
+  // 卡2：稳健增值层
+  var balItems = [
+    "养老目标基金（FOF）：内置「下滑轨道」机制，随退休年龄临近自动降低权益比例，无需手动调仓"
+  ];
+  if(early){
+    balItems.push("距退休 > 15 年，本层可配置偏股混合型产品，长期年化 8%–12%，用时间平滑波动");
+    balItems.push("采用核心—卫星策略：核心持有宽基指数或均衡混合基金，卫星配置行业主题或港股QDII，单只卫星不超过 10%");
+  } else if(mid){
+    balItems.push("距退休 5–15 年，本层以「固收+」为主（二级债基、偏债混合、量化中性），权益敞口控制在 20%–40%");
+    balItems.push("每季度再平衡一次，锁定上涨收益、补回下跌仓位，维持目标比例不漂移");
+  } else {
+    balItems.push("距退休 < 5 年，本层以中短债基、银行固收类理财为主，年化目标 3%–5%，波动控制在 2% 以内");
+    balItems.push("权益敞口不超过 20%，且以红利低波、红利ETF 等防御型资产为主，避免临退休遭遇大幅回撤");
+  }
+  balItems.push("定投纪律：每月固定投入，不择时、不追高，用平均成本法摊薄建仓成本");
+  cards.push({ cls:"b", ic:"📈", t:"稳健增值层：跨周期增值", items: balItems });
+
+  // 卡3：风险保障层
+  var insItems = [
+    "重疾险：确诊即给付一笔现金，避免治疗期收入中断 + 自费药支出双重挤压养老本金，保额建议不低于年收入 × 3–5 倍",
+    "百万医疗险：覆盖社保外用药与大额住院，年保费低但杠杆高，是养老本金的「第一道防线」"
+  ];
+  if(s.city === "1A" || s.city === "1B"){
+    insItems.push("高端医疗险：一线城市建议配置，覆盖私立医院与国际部，提升就医品质与就医速度");
+  } else {
+    insItems.push("高端医疗险可选配：预算允许时建议配置，显著提升就医品质与就医速度");
+  }
+  insItems.push("长期护理险：对冲照护期支出陡增风险，属当前被普遍低估的养老工具，越早投保费率越低");
+  cards.push({ cls:"c", ic:"🛡️", t:"风险保障层：本金防护", items: insItems });
+
+  document.getElementById("stratBox").innerHTML = cards.map(function(c){
+    return "<div class=\"scard " + c.cls + "\"><div class=\"st\"><span class=\"ic\">" + c.ic + "</span>" + c.t + "</div>" +
+      "<ul>" + c.items.map(function(it){ return "<li>" + it + "</li>"; }).join("") + "</ul></div>";
+  }).join("");
+}
+
+/* ===== 实时预览（不刷新） ===== */
+function livePreview(){
+  var city = document.getElementById("city").value;
+  var goalIdx = getGoalIdx();
+  var c = monthlyCost(city, goalIdx);
+  var gi = ["基础型","舒适型","品质型"][goalIdx];
+  document.getElementById("liveTip").innerHTML =
+    "<b>实时预览：</b>" + CITY_META[city].name + " · " + gi + "目标下，退休首年月均支出约 <b>" +
+    w(c._total) + " 元</b>（八大类合计），折合年支出约 <b>" + w(c._total*12) + " 元</b>。" +
+    "点击「开始测算」获得完整缺口与策略。";
+}
+
+/* ===== 事件绑定 ===== */
+function bindUI(){
+  var citySel = document.getElementById("city");
+  var goalSel = document.getElementById("goal");
+  if(citySel){ citySel.addEventListener("change", function(){ refreshDesc(); livePreview(); }); }
+  if(goalSel){ goalSel.addEventListener("change", function(){ refreshDesc(); livePreview(); }); }
+
+  function bindRange(id, suf){
+    var el = document.getElementById(id);
+    if(!el) return;
+    el.addEventListener("input", function(){ setRange(id, parseFloat(el.value), suf); });
+  }
+  bindRange("lifeExp"," 岁");
+  bindRange("infl","%");
+  bindRange("ret","%");
+
+  var chips = document.querySelectorAll("#sexGroup .chip");
+  for(var i=0;i<chips.length;i++){
+    chips[i].addEventListener("click", function(){
+      var group = document.querySelectorAll("#sexGroup .chip");
+      for(var j=0;j<group.length;j++){ group[j].classList.remove("on"); }
+      this.classList.add("on");
+    });
+  }
+
+  document.getElementById("calcBtn").addEventListener("click", calc);
+  document.getElementById("resetBtn").addEventListener("click", resetForm);
+
+  /* Tab 委托（消费结构） */
+  document.getElementById("costTabs").addEventListener("click", function(e){
+    var btn = e.target.closest("button.tab");
+    if(!btn) return;
+    var idx = parseInt(btn.dataset.ci, 10);
+    var tabs = document.querySelectorAll("#costTabs .tab");
+    for(var i=0;i<tabs.length;i++){ tabs[i].classList.toggle("on", i===idx); }
+    renderCost(idx);
+  });
+
+  /* Tab 委托（阶段） */
+  document.getElementById("phaseTabs").addEventListener("click", function(e){
+    var btn = e.target.closest("button.tab");
+    if(!btn) return;
+    renderPhaseDetail(parseInt(btn.dataset.pi, 10));
+  });
+}
+
+function resetForm(){
+  document.getElementById("age").value = 45;
+  document.getElementById("retAge").value = 60;
+  document.getElementById("income").value = 30000;
+  document.getElementById("saved").value = 1000000;
+  document.getElementById("pension").value = 4000;
+  document.getElementById("city").value = "3A";
+  document.getElementById("goal").value = "comfort";
+  setRange("lifeExp", 85, " 岁");
+  setRange("infl", 3, "%");
+  setRange("ret", 3, "%");
+  var chips = document.querySelectorAll("#sexGroup .chip");
+  for(var i=0;i<chips.length;i++){
+    chips[i].classList.toggle("on", chips[i].dataset.v === "男");
+  }
+  refreshDesc();
+  livePreview();
+}
+
+/* ===== 初始化 ===== */
+window.addEventListener("DOMContentLoaded", function(){
+  bindUI();
+  setRange("lifeExp", 85, " 岁");
+  setRange("infl", 3, "%");
+  setRange("ret", 3, "%");
+  refreshDesc();
+  livePreview();
+});
+</script>
+</body>
+</html>

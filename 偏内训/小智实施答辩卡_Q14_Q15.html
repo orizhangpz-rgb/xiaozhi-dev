@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>小智实施答辩卡 · Q14 / Q15</title>
+<style>
+  :root{
+    --ink:#16202E;
+    --sub:#5B6878;
+    --accent:#1D4E89;
+    --line:#DCE3EC;
+    --tint:#F5F8FC;
+    --soft:#8A96A6;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ background:#E8EDF3; }
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    color:var(--ink);
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .page{
+    width:297mm; height:210mm;
+    margin:10mm auto; padding:7mm 10mm 5.5mm;
+    background:#fff;
+    box-shadow:0 5mm 14mm rgba(22,32,46,.16);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+
+  header{ display:flex; justify-content:space-between; align-items:flex-start; gap:8mm; }
+  .label{
+    font-size:7.8pt; letter-spacing:1.2pt; color:var(--accent);
+    font-weight:700; margin-bottom:1.6mm;
+  }
+  h1{ font-size:20.5pt; line-height:1.18; letter-spacing:.3pt; font-weight:800; }
+  .sub{ margin-top:1.6mm; font-size:9.6pt; color:var(--sub); line-height:1.5; }
+  .sub b{ color:var(--accent); font-weight:700; }
+  .meta{ text-align:right; font-size:7.8pt; color:#7A8797; line-height:1.8; white-space:nowrap; padding-top:.6mm; }
+  .meta b{ display:block; color:var(--ink); font-size:8.8pt; font-weight:700; }
+
+  .band{
+    margin-top:3.2mm; padding:1.9mm 0;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:2.4mm;
+    font-size:8.4pt; color:var(--sub);
+  }
+  .band b{ color:var(--ink); font-weight:700; }
+  .band .sep{ color:#B9C4D2; }
+  .band .note{ margin-left:auto; color:var(--accent); font-weight:700; font-size:8pt; white-space:nowrap; }
+
+  .grid{
+    margin-top:2.8mm; flex:1;
+    display:grid; grid-template-columns:1.06fr 1fr 1fr 1fr; gap:3.6mm;
+  }
+  .card{
+    border:1px solid var(--line); border-radius:1.4mm;
+    padding:2.2mm 2.6mm 2mm;
+    display:flex; flex-direction:column;
+    background:#fff; overflow:hidden;
+  }
+  .card.main{ background:var(--tint); border-color:#C9D8EA; }
+  .card h2{
+    font-size:9.4pt; font-weight:800; letter-spacing:.2pt;
+    padding-bottom:1.4mm; margin-bottom:1.6mm;
+    border-bottom:1.8px solid var(--accent);
+    display:flex; align-items:baseline; gap:1.6mm;
+  }
+  .card h2 span{ font-size:7pt; color:var(--soft); font-weight:400; letter-spacing:0; }
+
+  .lead{ font-size:8.8pt; line-height:1.6; color:#33404F; margin-bottom:1.8mm; }
+  .lead b{ color:var(--ink); }
+
+  .flow{ display:flex; flex-direction:column; gap:1.6mm; margin-bottom:1.6mm; }
+  .step{ display:flex; gap:1.8mm; font-size:8.5pt; line-height:1.55; color:#33404F; }
+  .step .n{
+    flex:0 0 4.8mm; height:4.8mm; border-radius:50%;
+    background:var(--accent); color:#fff; font-size:7pt; font-weight:700;
+    display:flex; align-items:center; justify-content:center; margin-top:.3mm;
+  }
+  .step b{ color:var(--ink); }
+
+  .rows{ display:flex; flex-direction:column; gap:1.6mm; }
+  .row{ display:flex; gap:1.8mm; font-size:8.4pt; line-height:1.55; color:#33404F; }
+  .row .k{
+    flex:0 0 15.5mm; color:var(--accent); font-weight:700; font-size:8.2pt;
+  }
+  .row .v b{ color:var(--ink); }
+
+  .tagline{
+    margin-top:auto; padding:1.8mm 2.2mm;
+    background:#EAF1FA; border-left:2.2px solid var(--accent);
+    font-size:8.4pt; line-height:1.55; color:#2C3C50;
+  }
+  .tagline b{ color:var(--accent); }
+
+  .table{ width:100%; border-collapse:collapse; font-size:8pt; line-height:1.5; margin-bottom:1.8mm; }
+  .table td{ padding:1.4mm .6mm; border-bottom:1px solid #E8EDF4; vertical-align:top; color:#33404F; }
+  .table tr:last-child td{ border-bottom:none; }
+  .table td.k{ width:16mm; color:var(--accent); font-weight:700; }
+  .table td b{ color:var(--ink); }
+
+  .times{ display:flex; gap:1.6mm; margin-bottom:1.6mm; }
+  .time{ flex:1; background:var(--tint); border:1px solid #E1E8F1; border-radius:1mm; padding:1.3mm 1.4mm; font-size:7.8pt; line-height:1.45; color:#33404F; }
+  .time b{ display:block; color:var(--accent); font-size:8pt; }
+
+  .chain{ display:flex; flex-direction:column; gap:1.6mm; margin-bottom:1.6mm; }
+  .link{ display:flex; gap:1.8mm; font-size:8.4pt; line-height:1.55; color:#33404F; }
+  .link .c{
+    flex:0 0 11.8mm; font-weight:700; color:var(--accent); font-size:8.2pt;
+  }
+  .link b{ color:var(--ink); }
+
+  .not{ background:#FBF4F2; border-left:2.2px solid #C0624F; padding:1.6mm 2mm; font-size:8.2pt; line-height:1.55; color:#5A3A33; margin-bottom:1.8mm; }
+  .not b{ color:#9C3F2C; }
+
+  .unit{
+    margin-top:auto; background:#EAF1FA; border-radius:1mm; padding:1.8mm 2mm;
+    font-size:8.4pt; line-height:1.55; color:#2C3C50;
+  }
+  .unit b{ color:var(--accent); }
+
+  .bottom{ margin-top:2.6mm; display:grid; grid-template-columns:1.35fr 1fr; gap:3.6mm; }
+  .strip{
+    border:1px solid var(--line); border-radius:1.4mm;
+    padding:1.8mm 2.4mm; font-size:8pt; line-height:1.55; color:#33404F;
+  }
+  .strip b.h{ color:var(--accent); font-size:8.4pt; margin-right:1.2mm; }
+  .strip .dot{ color:#B9C4D2; margin:0 .8mm; }
+  .strip em{ font-style:normal; color:#9C3F2C; font-weight:700; }
+
+  footer{
+    margin-top:2mm; padding-top:1.6mm; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; gap:6mm;
+    font-size:7.1pt; color:#7A8797; line-height:1.45;
+  }
+  footer b{ color:#4A5768; font-weight:700; }
+
+  @page{ size:A4 landscape; margin:0; }
+  @media print{
+    html,body{ background:#fff; }
+    .page{ margin:0; box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <div class="label">答辩速查卡 · 小智实施与验收</div>
+      <h1>实施不是把课讲完，是把验收材料提前做出来</h1>
+      <div class="sub"><b>Q14</b> 常见实施风险有哪些？预案是什么？　｜　<b>Q15</b> 你怎么判断“上线成功”？给客户交什么验收材料？</div>
+    </div>
+    <div class="meta">
+      <b>一页答辩卡 · 四思路合一</b>
+      按听众取用 · 先答 Q15 再答 Q14<br>2026-12-27
+    </div>
+  </header>
+
+  <div class="band">
+    <span><b>Q14 一句话</b> 风险不在功能不够，在“人不用、说不清、被搁置”</span>
+    <span class="sep">｜</span>
+    <span><b>Q15 一句话</b> 不看开通与登录，只看“连续用、真动作、跑出闭环”</span>
+    <span class="note">主线：以终为始 · 用验收倒推实施</span>
+  </div>
+
+  <div class="grid">
+
+    <!-- 思路四：主线 -->
+    <section class="card main">
+      <h2>思路四 · 主线 <span>以终为始</span></h2>
+      <div class="lead">两题是一体两面：Q14 防“上线失败”，Q15 定“上线成功”。<b>先把 30/60 天要交的材料定死，再倒推实施动作。</b></div>
+      <div class="flow">
+        <div class="step"><div class="n">1</div><div><b>先定验收物：</b>四样交接物（目标 / 挂接表 / 在途清单 / 方法增量）+ 30/60 天简报（行方版 / 老师版 / 策略库版）+ 单一客户闭环案例集 + 掉速点与改进清单。</div></div>
+        <div class="step"><div class="n">2</div><div><b>倒推三段实施：</b>课前挂接（T-3 起草、T-1 定稿）→ 课中建单（每人 1–2 个客户、下一步非空）→ 课后续跑（72h 首触 → 回填 → 闭环 → 补位）。</div></div>
+        <div class="step"><div class="n">3</div><div><b>预案即证据：</b>每个预案都对应验收时要用的一个证据——分组标→对照，工单字段→归因，每日三行→真话口子。</div></div>
+      </div>
+      <div class="tagline"><b>答辩收口：</b>预案不是出了事再补，而是提前为验收埋好证据。</div>
+    </section>
+
+    <!-- 思路一：阶段 -->
+    <section class="card">
+      <h2>思路一 · 阶段 <span>风险地图 / 时点验收</span></h2>
+      <table class="table">
+        <tr><td class="k">课前 T-3~T-1</td><td>名单基线不到、映射未定稿、分组标没打 → <b>名单可人工导入先跑后补；未确认映射不生成工单；分组标建单前定死</b></td></tr>
+        <tr><td class="k">课中</td><td>建单为零、下一步敷衍 → <b>现场每人 1–2 个客户；下一步非空才保存；结项抽检一成</b></td></tr>
+        <tr><td class="k">课后续跑</td><td>72h 不首触、回填断更、卡住没人补 → <b>超时自动判“卡住”；每日三行+方法增量补位；首闭按日、续跑按周</b></td></tr>
+        <tr><td class="k">回流验收</td><td>样本不足、口径漂移 → <b>只报事实与差值；口径版本化、快照冻结不可回算</b></td></tr>
+      </table>
+      <div class="times">
+        <div class="time"><b>T+7</b>首轮闭环跑完</div>
+        <div class="time"><b>T+30</b>动作连续、掉速点</div>
+        <div class="time"><b>T+60</b>差值、对照、案例</div>
+      </div>
+      <div class="tagline"><b>适用：</b>内部运营复盘、项目排期对齐。</div>
+    </section>
+
+    <!-- 思路二：对象 -->
+    <section class="card">
+      <h2>思路二 · 对象 <span>把反抗翻译成诉求</span></h2>
+      <div class="rows">
+        <div class="row"><div class="k">经理怕考核</div><div class="v"><b>不评价、不打分、不排名；</b>导师只看汇总；没记录≠没干活</div></div>
+        <div class="row"><div class="k">老师怕变味</div><div class="v"><b>老师负责交人、不负责卖工具；</b>课上不讲功能；结项后单头入口</div></div>
+        <div class="row"><div class="k">领导怕改模式</div><div class="v"><b>什么都没改，</b>只是在原有生产链条里加入小智</div></div>
+        <div class="row"><div class="k">合规怕泄密</div><div class="v"><b>按次授权、姓名全掩码、</b>回复完收回权限、不直连 CRM、不自动入库群发</div></div>
+      </div>
+      <div class="tagline"><b>材料分版：</b>行方版（三段口径+差值+案例+掉速点）｜老师版（方法增量+验证/否掉策略）｜策略库版（可复用条目）｜经理版（自己的闭环案例+17:00 反馈）。</div>
+    </section>
+
+    <!-- 思路三：证据链 -->
+    <section class="card">
+      <h2>思路三 · 证据 <span>否定式定义 + 最小成功单元</span></h2>
+      <div class="not"><b>什么不算：</b>开通数、登录率、满意度、课上热闹、工单填满但关系没发生；“培训可被验证”≠“培训效果已被证明”。</div>
+      <div class="chain">
+        <div class="link"><div class="c">过程证据</div><div><b>账本：</b>建单→首触→回填→闭环，五节点可复核</div></div>
+        <div class="link"><div class="c">归因证据</div><div><b>对照：</b>建单前打分组标，30/60 天续跑组 vs 对照组差值</div></div>
+        <div class="link"><div class="c">体感证据</div><div><b>案例：</b>单一客户原来卡在哪→做了什么→结果是什么</div></div>
+      </div>
+      <div class="unit"><b>最小成功单元：</b>1 个可复核的单一客户闭环案例 → 复制 10 个 → 再谈覆盖率。<br><b>可复制才算成功：</b>挂接表能复用、方法增量能回流、掉速点变成下一期课程模块。</div>
+    </section>
+
+  </div>
+
+  <div class="bottom">
+    <div class="strip">
+      <b class="h">埋点在哪</b>不在页面点击，在<b>工单账本</b>：①挂接表（逐行确认+版本留痕）<span class="dot">·</span>②工单（批量建单/离线暂存；下一步非空）<span class="dot">·</span>③状态跃迁（待首触→首触→进行中→已闭环；超时判卡住）<span class="dot">·</span>④分组标（客户级/经理级，建单前）<span class="dot">·</span>⑤30/60 天快照（三段口径+版本，冻结）<span class="dot">·</span>⑥每日三行+方法增量。五节点：挂接完成率→课中建单率→72h 首触率→回填完成率→闭环率（掉速点）。
+    </div>
+    <div class="strip">
+      <b class="h">口径红线</b><em>不引入</em>登录率 / 活跃率 / 功能点击；样本不足<em>只报事实与差值</em>、结论留空；<em>不承诺销量、不夸大合规</em>；不可挂接不硬挂、不进样本；口径带版本，历史快照不回算。
+    </div>
+  </div>
+
+  <footer>
+    <span><b>依据：</b>《小智产品综合手册（三稿合一-1219）》·《小智 · 整体运营 SOP》·《小智AI 运营 SOP · 开发视角梳理》·《小智运营推广计划（第一阶段）V6》</span>
+    <span><b>取用：</b>对领导用思路四 / 三；内部复盘用思路一；被追问反抗用思路二</span>
+  </footer>
+
+</div>
+</body>
+</html>

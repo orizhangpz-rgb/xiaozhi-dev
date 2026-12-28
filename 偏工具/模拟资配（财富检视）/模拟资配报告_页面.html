@@ -1,0 +1,1243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>模拟资配报告 · 页面原型</title>
+<style>
+  :root{
+    --red:#DB0011;
+    --red-deep:#B2000E;
+    --red-soft:#FCEBEB;
+    --ink:#171614;
+    --ink-2:#3A3936;
+    --muted:#76736D;
+    --faint:#9B9891;
+    --line:#E8E5DF;
+    --line-strong:#D4D0C8;
+    --bg:#EEEBE6;
+    --tint:#F7F5F1;
+    --green:#0B7A3E;
+    --green-soft:#E7F3EC;
+    --paper:#FFFFFF;
+    --font: "PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --shadow-card: 0 1px 2px rgba(23,22,20,.04), 0 14px 34px rgba(23,22,20,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:var(--font); font-size:15px; line-height:1.6;
+    font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+  }
+  svg{font-family:inherit}
+  button{font-family:inherit}
+  [hidden]{display:none !important}
+
+  /* ---------- paper ---------- */
+  .paper{
+    max-width:1180px; margin:30px auto 64px; background:var(--paper);
+    border-top:5px solid var(--red);
+    box-shadow:0 2px 4px rgba(23,22,20,.05), 0 30px 70px rgba(23,22,20,.10);
+    overflow:hidden;
+  }
+  .sec{padding:54px 64px; border-top:1px solid var(--line)}
+  .sec:first-of-type{border-top:none}
+  .sec-tint{background:var(--tint)}
+
+  /* ---------- masthead ---------- */
+  .masthead{
+    display:flex; justify-content:space-between; align-items:flex-start; gap:24px;
+    padding:30px 64px 26px; flex-wrap:wrap;
+  }
+  .mh-brand{display:flex; align-items:center; gap:14px}
+  .mh-mark{
+    width:42px; height:42px; border-radius:10px; background:var(--red); color:#fff;
+    display:flex; align-items:center; justify-content:center;
+    font-size:21px; font-weight:800; letter-spacing:.02em; flex:none;
+    box-shadow:0 6px 14px rgba(219,0,17,.22);
+  }
+  .mh-name{font-size:21px; font-weight:800; letter-spacing:.04em; line-height:1.25}
+  .mh-en{font-size:10.5px; letter-spacing:.2em; color:var(--faint); font-weight:600; margin-top:2px}
+  .mh-right{text-align:right; display:flex; flex-direction:column; align-items:flex-end; gap:8px}
+  .demo-pill{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:11.5px; font-weight:600; color:var(--red-deep);
+    background:var(--red-soft); border:1px solid #F3CCCD; border-radius:999px; padding:3px 11px;
+  }
+  .demo-pill::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--red)}
+  .mh-meta{font-size:12.5px; color:var(--muted); line-height:1.7}
+  .mh-meta b{color:var(--ink-2); font-weight:600; white-space:nowrap}
+  .mh-meta i{font-style:normal; color:var(--line-strong); margin:0 7px}
+
+  .warn-strip{
+    margin:0 64px 8px; padding:11px 16px; border-radius:10px;
+    background:#FFF6E8; border:1px solid #F1D9AE; color:#7A5210; font-size:13px;
+  }
+
+  /* ---------- section title ---------- */
+  .sec-title{display:flex; align-items:flex-end; gap:18px; flex-wrap:wrap}
+  .sec-num{
+    font-size:46px; font-weight:800; color:var(--red); line-height:.9; letter-spacing:-.02em;
+  }
+  .sec-heading .sec-en{font-size:10.5px; letter-spacing:.2em; color:var(--faint); font-weight:700}
+  .sec-heading h2{font-size:29px; margin:2px 0 0; font-weight:800; letter-spacing:.01em; line-height:1.25}
+  .sec-aside{margin-left:auto; font-size:12.5px; color:var(--muted); padding-bottom:4px; text-align:right}
+  .sec-desc{margin:14px 0 0; color:var(--muted); font-size:14px; max-width:820px; line-height:1.8}
+
+  /* ---------- 00 profile ---------- */
+  .profile{
+    display:grid; grid-template-columns:150px 300px minmax(0,1fr); gap:0;
+    margin-top:26px; padding:26px 0 24px;
+    border-top:1px solid var(--ink); border-bottom:1px solid var(--line);
+  }
+  .pf{padding:0 30px; border-left:1px solid var(--line); min-width:0}
+  .pf:first-child{border-left:none; padding-left:0}
+  .pf:last-child{padding-right:0}
+  .pf-k{font-size:12px; color:var(--muted); letter-spacing:.08em; font-weight:600; margin-bottom:10px}
+  .pf-age .pf-v{display:flex; align-items:baseline; gap:5px}
+  .pf-age b{font-size:46px; font-weight:800; line-height:1; letter-spacing:-.02em}
+  .pf-age span{font-size:15px; color:var(--muted); font-weight:600}
+  .pf-money b{font-size:31px; font-weight:800; line-height:1.15; letter-spacing:-.01em}
+  .pf-money .cur{font-size:20px; font-weight:700; color:var(--ink-2); margin-right:3px}
+  .goal-chips{display:flex; flex-wrap:wrap; gap:8px}
+  .goal-chip{
+    display:inline-flex; align-items:center; gap:7px; padding:6px 13px 6px 10px;
+    border:1px solid var(--line-strong); border-radius:999px; background:#fff;
+    font-size:13.5px; font-weight:600; color:var(--ink-2); white-space:nowrap;
+  }
+  .goal-chip svg{width:16px; height:16px; color:var(--red); flex:none}
+
+  /* ---------- 01 plans selector ---------- */
+  .plans{
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; margin-top:28px;
+  }
+  .plan-card{
+    position:relative; display:flex; flex-direction:column; text-align:left;
+    background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:20px 20px 16px; cursor:pointer; color:inherit; font:inherit;
+    transition:border-color .18s ease, box-shadow .18s ease, transform .18s ease, background .18s ease;
+  }
+  .plan-card:hover{border-color:#BFBAB2; box-shadow:var(--shadow-card); transform:translateY(-1px)}
+  .plan-card:focus-visible{outline:2px solid var(--red); outline-offset:2px}
+  .plan-card[aria-selected="true"]{
+    border-color:var(--ink);
+    box-shadow:0 0 0 1px var(--ink), 0 14px 32px rgba(23,22,20,.10);
+    background:linear-gradient(180deg,#FFF8F7 0%, #FFFFFF 92px);
+  }
+  .pc-head{display:flex; align-items:center; gap:12px}
+  .ring{width:62px; height:62px; flex:none}
+  .ring-num{font-size:21px; font-weight:800; fill:var(--ink)}
+  .ring-sub{font-size:8px; fill:var(--faint); font-weight:600}
+  .pc-id{min-width:0}
+  .pc-id h3{margin:0; font-size:20px; font-weight:800; letter-spacing:.01em}
+  .pc-risk{font-size:11.5px; color:var(--muted); margin-top:1px; white-space:nowrap}
+  .pc-live{
+    display:none; position:absolute; top:14px; right:14px;
+    font-size:10.5px; font-weight:700; color:#fff; background:var(--red);
+    padding:2px 8px; border-radius:999px; letter-spacing:.04em;
+  }
+  .plan-card[aria-selected="true"] .pc-live{display:inline-block}
+  .plan-card[aria-selected="true"] .ring circle:first-child{stroke:#F2DADB}
+  .pc-purpose{margin:14px 0 0}
+  .k{display:block; font-size:10.5px; font-weight:700; letter-spacing:.12em; color:var(--faint); margin-bottom:3px}
+  .pc-purpose .k{color:var(--red)}
+  .pc-purpose p{margin:0; font-size:13px; line-height:1.75; color:var(--ink-2); min-height:68px}
+  .pc-goals{margin-top:12px}
+  .pc-goals .chips{display:flex; flex-wrap:wrap; gap:6px; margin-top:1px; min-height:24px}
+  .g-chip{
+    font-size:11.5px; font-weight:600; color:var(--ink-2); background:#F4F2EE;
+    border-radius:5px; padding:2px 8px; white-space:nowrap;
+  }
+  .g-chip.none{background:none; padding:2px 0; color:var(--muted); font-weight:500; font-size:12px}
+  .pc-stats{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+    margin-top:16px; padding-top:12px; border-top:1px solid var(--line);
+  }
+  .pc-stats div{min-width:0}
+  .pc-stats span{display:block; font-size:10.5px; color:var(--muted); letter-spacing:.04em}
+  .pc-stats b{display:block; font-size:15px; font-weight:800; margin-top:1px; white-space:nowrap}
+
+  /* ---------- plan panel ---------- */
+  .plan-panel{margin-top:30px; animation:panelIn .28s ease both}
+  @keyframes panelIn{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+  .panel-top{
+    display:flex; justify-content:space-between; align-items:center; gap:18px; flex-wrap:wrap;
+    padding-bottom:13px; border-bottom:2px solid var(--ink);
+  }
+  .pt-left{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+  .pt-left h3{margin:0; font-size:23px; font-weight:800; margin-right:4px}
+  .tag{
+    display:inline-flex; align-items:center; font-size:11.5px; font-weight:600; color:var(--muted);
+    border:1px solid var(--line-strong); border-radius:999px; padding:2px 10px; background:#fff; white-space:nowrap;
+  }
+  .tag.red{color:var(--red-deep); border-color:#F0C7C9; background:#FFF6F6}
+  .pt-right{display:flex; align-items:center; gap:12px}
+  .pt-amount{font-size:12.5px; color:var(--muted)}
+  .pt-amount b{font-size:21px; font-weight:800; color:var(--ink); margin-left:4px; letter-spacing:-.01em}
+  .status{font-size:11.5px; font-weight:700; border-radius:6px; padding:3px 9px; white-space:nowrap}
+  .status.ok{color:var(--green); background:var(--green-soft)}
+  .status.warn{color:#8A5A0B; background:#FFF2DB}
+  .plan-warn{
+    margin-top:14px; padding:10px 14px; border-radius:10px; font-size:12.5px;
+    background:#FFF6E8; border:1px solid #F1D9AE; color:#7A5210;
+  }
+  .plan-warn b{display:block; margin-bottom:2px}
+
+  /* ---------- 01 current holdings ---------- */
+  .scenario-switch{display:flex; flex-wrap:wrap; gap:8px; margin-top:18px}
+  .scen-btn{
+    appearance:none; border:1px solid var(--line-strong); background:#fff; color:var(--ink-2);
+    font-size:12.5px; font-weight:600; padding:6px 14px; border-radius:999px; cursor:pointer;
+    transition:all .15s ease;
+  }
+  .scen-btn:hover{border-color:#B4AFA7}
+  .scen-btn[aria-pressed="true"]{background:var(--ink); border-color:var(--ink); color:#fff}
+  .hold-note{
+    margin-top:16px; padding:11px 15px; border-radius:10px; font-size:12.5px; line-height:1.75;
+    background:#FBFAF7; border:1px solid var(--line); color:var(--ink-2);
+  }
+  .hold-note b{color:var(--red-deep); margin-right:4px}
+  .hold-grid{display:grid; grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr); gap:34px; margin-top:24px}
+  .hold-right{border-left:1px solid var(--line); padding-left:30px; min-width:0}
+  .hold-alloc{display:flex; align-items:center; gap:16px; margin-top:14px}
+  .hold-alloc .donut{width:164px; height:164px}
+  .mix-tags{display:flex; flex-wrap:wrap; gap:4px}
+  .mix-tag{
+    display:inline-flex; align-items:center; font-size:11px; font-weight:600; color:var(--ink-2);
+    background:#F5F3EF; border-radius:4px; padding:1px 6px; white-space:nowrap;
+  }
+  .hold-val{font-size:11px; color:var(--faint); line-height:1.55; margin-top:3px}
+  .tbl-wrap.hold .tbl{min-width:620px}
+  .ccy-list{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--line)}
+  .ccy-chip{
+    display:inline-flex; align-items:center; gap:6px; font-size:11.5px; color:var(--muted);
+    background:#fff; border:1px solid var(--line); border-radius:999px; padding:3px 10px; white-space:nowrap;
+  }
+  .ccy-chip b{color:var(--ink); font-weight:800}
+  .ccy-chip span{color:var(--faint)}
+
+  .blk-title{font-size:15px; font-weight:800; margin:0; display:flex; align-items:baseline; gap:9px; flex-wrap:wrap}
+  .blk-sub{font-size:11.5px; color:var(--muted); font-weight:500}
+
+  .alloc-grid{
+    display:grid; grid-template-columns:minmax(0,1.06fr) minmax(0,1fr); gap:34px;
+    margin-top:26px;
+  }
+  .alloc-body{display:flex; align-items:center; gap:18px; margin-top:16px}
+  .donut{width:196px; height:196px; flex:none; overflow:visible}
+  .donut path{transition:opacity .15s ease}
+  .donut:hover path{opacity:.45}
+  .donut path:hover{opacity:1}
+  .donut-big{font-size:27px; font-weight:800; fill:var(--ink); letter-spacing:-.01em}
+  .donut-sub{font-size:10.5px; fill:var(--muted)}
+  .alloc-list{list-style:none; margin:0; padding:0; flex:1; min-width:0; display:flex; flex-direction:column; gap:8px}
+  .alloc-list li{display:flex; align-items:flex-start; gap:10px}
+  .alloc-list .dot{width:9px; height:9px; border-radius:2px; background:var(--c); margin-top:6px; flex:none}
+  .al-main{flex:1; min-width:0}
+  .al-row1{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .al-name{font-size:13.5px; font-weight:700}
+  .al-sum{font-size:11.5px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:1px}
+  .al-num{flex:none; text-align:right; line-height:1.3}
+  .al-num b{display:block; font-size:14px; font-weight:800}
+  .al-num span{display:block; font-size:11px; color:var(--muted)}
+
+  .vb{font-size:10.5px; font-weight:700; padding:1px 7px; border-radius:999px; white-space:nowrap; letter-spacing:.02em}
+  .vb.pos{color:#B2000E; background:#FBE7E8}
+  .vb.neu{color:#5E5B55; background:#EFEDE8}
+  .vb.neg{color:#0A6834; background:#E4F1EA}
+
+  .bt{border-left:1px solid var(--line); padding-left:30px; min-width:0}
+  .bt-legend{display:flex; gap:16px; flex-wrap:wrap; margin-top:12px; font-size:11.5px; color:var(--muted)}
+  .bt-legend span{display:inline-flex; align-items:center; gap:6px}
+  .lg-bar{width:10px; height:10px; border-radius:1px; background:var(--red); display:inline-block}
+  .lg-bar.proxy{background:repeating-linear-gradient(45deg,#F7D6D6 0 2px,var(--red) 2px 4px)}
+  .lg-line{width:14px; height:0; border-top:2px solid #1F2937; display:inline-block; position:relative}
+  .lg-line::after{content:""; position:absolute; left:50%; top:-4px; width:5px; height:5px; margin-left:-2.5px; border-radius:50%; background:#fff; border:1.6px solid #1F2937}
+  .lg-dash{width:16px; height:0; border-top:2px dashed #8A8780; display:inline-block}
+  .bt-svg{width:100%; height:auto; display:block; margin-top:8px; overflow:visible}
+  .bt-svg .ax{font-size:10px; fill:#918E87}
+  .bt-svg .xl{font-size:11.5px; fill:#55524C; font-weight:600}
+  .bt-svg .bar-l{font-size:11px; font-weight:700; fill:#1F1F1D}
+  .bt-svg .bar-l.na{fill:var(--faint); font-weight:500}
+  .bt-foot{margin:6px 0 0; font-size:11.5px; color:var(--muted); line-height:1.7}
+  .scroll-hint{display:none; margin:10px 0 0; font-size:11.5px; color:var(--faint); letter-spacing:.02em}
+
+  .sub-sec{margin-top:30px}
+  .tbl-wrap{overflow-x:auto; margin-top:12px; -webkit-overflow-scrolling:touch}
+  .tbl{width:100%; border-collapse:collapse; font-size:13px}
+  .tbl th{
+    font-size:11.5px; font-weight:600; color:var(--muted); letter-spacing:.04em;
+    text-align:left; padding:9px 10px; border-bottom:1px solid var(--line-strong); white-space:nowrap;
+  }
+  .tbl td{padding:11px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  .tbl tbody tr{transition:background .12s ease}
+  .tbl tbody tr:hover{background:#FAF8F5}
+  .tbl .num{text-align:right; white-space:nowrap}
+  .tbl td.t-strong{font-weight:700}
+  .tbl td.t-range{color:var(--muted); font-size:12.5px; white-space:nowrap}
+  .tbl td.na{color:var(--muted); font-style:normal}
+  .tbl .hd{font-size:17px; color:var(--faint); padding-right:1px}
+  .tbl-wrap.wide .tbl{min-width:920px}
+  .tbl-wrap.mid .tbl{min-width:640px}
+  .ret-pos{color:#C1000F; font-weight:700}
+  .ret-neg{color:var(--green); font-weight:700}
+  .ret-zero{color:var(--muted)}
+  .proxy-flag{color:var(--red-deep); font-weight:600; white-space:nowrap}
+  .seq{color:var(--faint)}
+  .tbl tfoot td{border-top:2px solid var(--ink); border-bottom:none; padding-top:11px; font-weight:800}
+  .tbl tfoot td.num, .tbl tfoot td:first-child{font-weight:800}
+  .tbl .pn{font-weight:700; color:var(--ink); line-height:1.45}
+  .tbl .pc{font-size:11px; color:var(--muted); letter-spacing:.02em; margin-top:1px}
+  .risk{display:inline-flex; align-items:center; font-size:11.5px; font-weight:700; padding:2px 8px; border-radius:5px; white-space:nowrap}
+  .risk.rl1{background:#EEF1F4; color:#4A5A6B}
+  .risk.rl2{background:#E8EEF5; color:#35567A}
+  .risk.rl3{background:#F4EFE0; color:#7E611B}
+  .risk.rl4{background:#FBE8E2; color:#A63A25}
+  .risk.rl5{background:#FBE0E1; color:#B2000E}
+  .ptype{font-size:12px; color:var(--ink-2); background:#F5F3EF; border-radius:5px; padding:2px 8px; white-space:nowrap}
+  .tbl-note{margin:10px 0 0; font-size:11.5px; color:var(--muted); line-height:1.7}
+
+  /* ---------- 02 insurance ---------- */
+  .lc-wrap{overflow-x:auto; padding-bottom:4px; margin-top:26px}
+  .lifecycle{
+    list-style:none; margin:0; padding:0; position:relative;
+    display:grid; grid-template-columns:repeat(5,1fr); min-width:640px;
+  }
+  .lifecycle::before{content:""; position:absolute; left:0; right:0; top:7px; height:2px; background:var(--line-strong)}
+  .lc{position:relative; padding:26px 12px 0 0}
+  .lc-dot{
+    position:absolute; top:0; left:0; width:16px; height:16px; border-radius:50%;
+    background:#fff; border:2px solid #C7C2BA; box-sizing:border-box;
+  }
+  .lc.is-past .lc-dot{background:#C7C2BA}
+  .lc.is-active .lc-dot{background:var(--red); border-color:var(--red); box-shadow:0 0 0 5px rgba(219,0,17,.13)}
+  .lc-age{display:block; font-size:12px; color:var(--muted)}
+  .lc-name{display:block; font-size:14.5px; font-weight:600; color:var(--ink-2); margin-top:2px; white-space:nowrap}
+  .lc.is-active .lc-name{color:var(--red); font-weight:800; font-size:15.5px}
+  .lc-name em{font-style:normal; font-size:10px; font-weight:700; color:#fff; background:var(--red); padding:1px 5px; border-radius:3px; margin-left:6px; vertical-align:2px; letter-spacing:.04em}
+
+  .primary{
+    margin-top:26px; background:#fff; border:1px solid var(--line); border-left:6px solid var(--red);
+    border-radius:4px 16px 16px 4px; padding:30px 36px; box-shadow:var(--shadow-card);
+    display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); gap:34px; align-items:center;
+  }
+  .eyebrow{font-size:11px; font-weight:700; letter-spacing:.16em; color:var(--red); margin-bottom:8px}
+  .primary-l h3{margin:0; font-size:42px; font-weight:800; letter-spacing:.02em; line-height:1.2}
+  .primary-meta{margin-top:10px; font-size:12.5px; color:var(--muted)}
+  .primary-r{border-left:1px solid var(--line); padding-left:32px}
+  .primary-r .eyebrow{color:var(--faint)}
+  .primary-r p{margin:0; font-size:18px; line-height:1.8; color:var(--ink-2); font-weight:500}
+
+  .ins-grid{display:grid; grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr); gap:40px; margin-top:34px}
+  .ins-sub{font-size:13px; font-weight:800; letter-spacing:.06em; color:var(--ink); margin:0 0 4px; display:flex; align-items:center; gap:8px}
+  .ins-sub::before{content:""; width:4px; height:13px; background:var(--red); border-radius:1px; display:inline-block}
+  .dir{display:flex; gap:14px; padding:17px 0; border-bottom:1px solid var(--line)}
+  .dir:last-child{border-bottom:none; padding-bottom:0}
+  .dir-no{font-size:20px; font-weight:800; color:#C9C4BC; line-height:1.15; width:32px; flex:none; letter-spacing:.01em}
+  .dir-body{flex:1; min-width:0}
+  .dir h4{margin:0; font-size:15.5px; font-weight:800; display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .dir p{margin:5px 0 9px; font-size:12.5px; line-height:1.75; color:var(--muted)}
+  .dir-types{display:flex; flex-wrap:wrap; gap:6px; align-items:center}
+  .dir-types .lbl{font-size:11px; color:var(--faint); margin-right:2px}
+  .type-tag{font-size:11px; font-weight:600; color:var(--ink-2); background:#fff; border:1px solid var(--line-strong); border-radius:4px; padding:1px 7px; white-space:nowrap}
+
+  .rec-types{display:flex; flex-wrap:wrap; gap:8px; margin:12px 0 26px}
+  .type-chip{
+    display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:999px;
+    background:#fff; border:1px solid #EFC6C8; color:var(--red-deep); font-size:12.5px; font-weight:700; white-space:nowrap;
+  }
+  .type-chip::before{content:""; width:5px; height:5px; border-radius:50%; background:var(--red)}
+  .cand-tbl .tbl{font-size:12.5px}
+  .cand-tbl{margin-top:0}
+  .cand-tbl .tbl th{padding:8px 8px}
+  .cand-tbl .tbl td{padding:9px 8px}
+  .cand-tbl .tbl th:nth-child(2), .cand-tbl .tbl td:nth-child(2){white-space:nowrap}
+  .cand-tbl .tbl-wrap{margin-top:8px}
+
+  .disclaimer{
+    margin-top:28px; padding:14px 18px; border-radius:10px; background:#FBFAF7;
+    border:1px dashed var(--line-strong); font-size:12px; color:var(--muted); line-height:1.8;
+  }
+  .disclaimer b{color:var(--ink-2); margin-right:6px}
+
+  /* ---------- 03 monthly view ---------- */
+  .view-head{display:flex; align-items:center; gap:10px; margin-left:auto; padding-bottom:4px}
+  .month-pill{
+    display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:700;
+    color:var(--ink); background:#F4F2EE; border-radius:999px; padding:4px 13px; white-space:nowrap;
+  }
+  .month-pill::before{content:""; width:6px; height:6px; border-radius:50%; background:var(--red)}
+  .month-pill.fallback{color:#8A5A0B; background:#FFF2DB}
+  .month-pill.fallback::before{background:#C98A1B}
+  .view-list{margin-top:24px; border-top:2px solid var(--ink)}
+  .view-row{
+    display:grid; grid-template-columns:206px minmax(0,1fr) 78px; gap:20px; align-items:center;
+    padding:15px 4px; border-bottom:1px solid var(--line); transition:background .12s ease;
+  }
+  .view-row:hover{background:#FAF8F5}
+  .view-id{display:flex; align-items:center; gap:9px; min-width:0}
+  .scope{font-size:11px; color:var(--muted); border:1px solid var(--line-strong); border-radius:4px; padding:1px 6px; white-space:nowrap; background:#fff}
+  .target{font-size:15px; font-weight:800; white-space:nowrap}
+  .view-sum{margin:0; font-size:13.5px; line-height:1.75; color:var(--ink-2)}
+  .view-badge{justify-self:end; font-size:12px; font-weight:700; padding:4px 13px; border-radius:999px; white-space:nowrap; letter-spacing:.04em}
+  .view-badge.pos{background:var(--red); color:#fff}
+  .view-badge.neu{background:#ECE9E3; color:#57544E}
+  .view-badge.neg{background:var(--green); color:#fff}
+  .view-note{
+    display:flex; gap:9px; align-items:flex-start; margin-top:16px; font-size:12.5px; color:var(--muted); line-height:1.75;
+  }
+  .view-note svg{width:15px; height:15px; flex:none; margin-top:3px; color:var(--faint)}
+  .view-empty{
+    margin-top:24px; padding:34px 20px; text-align:center; border:1px dashed var(--line-strong);
+    border-radius:12px; color:var(--muted); font-size:13.5px; background:#FBFAF7;
+  }
+  .fallback-note{
+    margin-top:14px; padding:10px 14px; border-radius:10px; font-size:12.5px;
+    background:#FFF6E8; border:1px solid #F1D9AE; color:#7A5210;
+  }
+
+  /* ---------- footer ---------- */
+  .foot{background:#171614; color:#A9A59D; padding:44px 64px 26px; font-size:12px; line-height:1.85}
+  .foot-grid{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:44px}
+  .foot h5{margin:0 0 10px; font-size:12px; letter-spacing:.14em; color:#fff; font-weight:700; display:flex; align-items:center; gap:8px}
+  .foot h5::before{content:""; width:4px; height:12px; background:var(--red); border-radius:1px}
+  .foot ol, .foot ul{margin:0; padding-left:16px}
+  .foot li{margin-bottom:6px}
+  .foot li::marker{color:#6C6860}
+  .foot-bar{
+    display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap;
+    margin-top:30px; padding-top:16px; border-top:1px solid #302E2A; color:#77736B; font-size:11.5px;
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1020px){
+    .sec{padding:44px 36px}
+    .hold-grid{grid-template-columns:minmax(0,1fr); gap:26px}
+    .hold-right{border-left:none; padding-left:0; border-top:1px solid var(--line); padding-top:24px}
+    .masthead{padding:26px 36px 22px}
+    .warn-strip{margin:0 36px 8px}
+    .foot{padding:38px 36px 22px}
+    .alloc-grid{grid-template-columns:minmax(0,1fr); gap:26px}
+    .bt{border-left:none; padding-left:0; border-top:1px solid var(--line); padding-top:24px}
+    .primary{grid-template-columns:minmax(0,1fr); gap:20px; padding:26px 28px}
+    .primary-l h3{font-size:36px}
+    .primary-r{border-left:none; padding-left:0; border-top:1px solid var(--line); padding-top:18px}
+    .ins-grid{grid-template-columns:minmax(0,1fr); gap:30px}
+    .profile{grid-template-columns:150px 260px}
+    .pf:last-child{grid-column:1 / -1; border-left:none; padding-left:0; padding-top:20px; border-top:1px solid var(--line); margin-top:20px}
+  }
+  @media (max-width:820px){
+    .scroll-hint{display:block}
+    .plans{grid-template-columns:minmax(0,1fr)}
+    .plan-card{padding:18px 18px 14px}
+    .pc-purpose p{min-height:0}
+    .pc-stats{margin-top:14px}
+    .mh-right{align-items:flex-start; text-align:left}
+    .masthead{gap:14px}
+    .view-row{grid-template-columns:minmax(0,1fr) auto; gap:8px 14px; align-items:start; padding:15px 2px}
+    .view-sum{grid-column:1 / -1; grid-row:2}
+    .view-badge{grid-column:2; grid-row:1}
+    .sec-title{gap:12px}
+    .sec-num{font-size:38px}
+    .sec-heading h2{font-size:25px}
+    .sec-aside,.view-head{margin-left:0; width:100%; text-align:left; justify-content:flex-start}
+    .foot-grid{grid-template-columns:1fr; gap:26px}
+    .alloc-body{gap:14px}
+    .donut{width:164px; height:164px}
+    .donut-big{font-size:23px}
+  }
+  @media (max-width:600px){
+    .sec{padding:34px 20px}
+    .masthead{padding:22px 20px 18px}
+    .warn-strip{margin:0 20px 8px}
+    .foot{padding:30px 20px 20px}
+    .profile{grid-template-columns:1fr 1fr; gap:0}
+    .pf{padding:0 14px}
+    .pf:nth-child(2){padding-right:0}
+    .pf-money b{font-size:23px}
+    .pf-age b{font-size:38px}
+    .pf:last-child{padding:18px 0 0}
+    .panel-top{align-items:flex-start}
+    .pt-amount b{font-size:18px}
+    .alloc-body{flex-direction:column; align-items:stretch}
+    .alloc-list{width:100%; flex:none}
+    .donut{width:180px; height:180px; margin:0 auto}
+    .hold-alloc{flex-direction:column; align-items:stretch}
+    .hold-alloc .donut{width:176px; height:176px}
+    .primary-l h3{font-size:31px}
+    .primary-r p{font-size:16px}
+    .view-row{grid-template-columns:minmax(0,1fr) auto}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important; transition:none !important; scroll-behavior:auto !important}
+  }
+  @media print{
+    body{background:#fff}
+    .paper{max-width:none; margin:0; box-shadow:none; border-top:none}
+    .plan-panel[hidden]{display:block !important}
+    .plan-panel{animation:none}
+    .sec{padding:24px 20px; break-inside:auto}
+    .plan-card{box-shadow:none !important}
+    .primary,.plan-card{break-inside:avoid}
+    .foot{background:#fff !important; color:#333 !important}
+    .foot h5{color:#000 !important}
+    .foot-bar{color:#555 !important; border-top-color:#ccc !important}
+    .demo-pill{display:none}
+  }
+</style>
+</head>
+<body>
+<main class="paper">
+
+  <!-- ===== Masthead ===== -->
+  <header class="masthead">
+    <div class="mh-brand">
+      <div class="mh-mark" aria-hidden="true">配</div>
+      <div>
+        <div class="mh-name">模拟资配报告</div>
+        <div class="mh-en">SIMULATED ALLOCATION REPORT</div>
+      </div>
+    </div>
+    <div class="mh-right">
+      <span class="demo-pill">页面原型 · 演示样例数据</span>
+      <div class="mh-meta" id="mast-meta"></div>
+    </div>
+  </header>
+
+  <div id="global-warnings"></div>
+
+  <!-- ===== 00 客户画像 ===== -->
+  <section class="sec" id="sec-profile" aria-labelledby="h-profile">
+    <div class="sec-title">
+      <span class="sec-num">00</span>
+      <div class="sec-heading">
+        <div class="sec-en">CLIENT PROFILE</div>
+        <h2 id="h-profile">客户画像</h2>
+      </div>
+      <div class="sec-aside" id="profile-aside"></div>
+    </div>
+    <div class="profile" id="profile"></div>
+  </section>
+
+  <!-- ===== 01 当前持仓与现状组合 ===== -->
+  <section class="sec sec-tint" id="sec-holdings" aria-labelledby="h-holdings">
+    <div class="sec-title">
+      <span class="sec-num">01</span>
+      <div class="sec-heading">
+        <div class="sec-en">CURRENT HOLDINGS &amp; PORTFOLIO</div>
+        <h2 id="h-holdings">当前持仓与现状组合</h2>
+      </div>
+      <div class="sec-aside" id="hold-aside"></div>
+    </div>
+    <p class="sec-desc">客户仅录入可投资资产时，当前持仓直接按 100% 现金/存款展示；录入其他持仓时，按基金净值外推、金额与汇率、保险现金价值计算市值，并汇总为「现阶段的组合」（大类资产与币种分布），同时以基准指数代理口径回测 1–5 年，作为投资方案的对比基准。</p>
+    <div class="scenario-switch" id="scenario-switch" role="group" aria-label="持仓录入情景"></div>
+    <div id="holdings-body"></div>
+  </section>
+
+  <!-- ===== 02 投资配置 ===== -->
+  <section class="sec" id="sec-invest" aria-labelledby="h-invest">
+    <div class="sec-title">
+      <span class="sec-num">02</span>
+      <div class="sec-heading">
+        <div class="sec-en">INVESTMENT ALLOCATION</div>
+        <h2 id="h-invest">投资配置方案</h2>
+      </div>
+      <div class="sec-aside" id="invest-aside"></div>
+    </div>
+    <p class="sec-desc">依据客户的年龄、当前持仓/可投资资产与配置目的，从行内产品池中筛选出 2–3 套风险类型配置思路。每套方案对应明确的配置目的与适配目标，点击卡片可切换查看大类资产、产品清单与 1–5 年历史回测（虚线为现状组合同期累计收益）。</p>
+
+    <div class="plans" id="plan-cards" role="tablist" aria-label="投资配置方案"></div>
+    <div id="plan-panels"></div>
+  </section>
+
+  <!-- ===== 03 保险配置 ===== -->
+  <section class="sec sec-tint" id="sec-insurance" aria-labelledby="h-ins">
+    <div class="sec-title">
+      <span class="sec-num">03</span>
+      <div class="sec-heading">
+        <div class="sec-en">PROTECTION &amp; LIFECYCLE</div>
+        <h2 id="h-ins">保险配置</h2>
+      </div>
+      <div class="sec-aside" id="ins-aside"></div>
+    </div>
+    <p class="sec-desc">结合客户所处的生命周期阶段与所选财务目标，确定当下最重要的保障方向与配置的核心作用，并列出其他优先方向、推荐保险类别及行内候选产品。</p>
+    <div class="lc-wrap" id="lc-timeline"></div>
+    <p class="scroll-hint">左右滑动查看完整生命周期 →</p>
+    <div id="ins-body"></div>
+  </section>
+
+  <!-- ===== 04 月度观点 ===== -->
+  <section class="sec" id="sec-views" aria-labelledby="h-views">
+    <div class="sec-title">
+      <span class="sec-num">04</span>
+      <div class="sec-heading">
+        <div class="sec-en">MONTHLY HOUSE VIEW</div>
+        <h2 id="h-views">月度观点概要</h2>
+      </div>
+      <div class="view-head" id="view-head"></div>
+    </div>
+    <p class="sec-desc">每月维护一张「月度观点映射表」，按资产类别、行业、地区与宏观主题给出看好 / 中性 / 谨慎的判断及一句话说明。当月观点同时标注在 02 投资配置方案的资产类别行内。</p>
+    <div id="views-body"></div>
+  </section>
+
+  <!-- ===== Footer ===== -->
+  <footer class="foot">
+    <div class="foot-grid">
+      <div>
+        <h5>口径与脚注</h5>
+        <ol>
+          <li>报告日期 <b id="fn-date"></b>；回测截止月 <b id="fn-asof"></b>（报告日之前最近一个完整自然月）；期限 H 年取连续 12×H 个月的月度序列。</li>
+          <li>当前持仓：未录入持仓时按可投资资产 100% 现金展示；基金市值 = 成本 ×(1+录入时盈亏)×(1+录入日至最新净值日复权涨幅)，其余产品按金额×汇率、保险按现金价值×汇率；缺净值时冻结在录入日市值并告警。</li>
+          <li>现状组合按各持仓市值占比汇总 6 类大类资产与币种，回测采用基准指数代理（基金按大类资产维表权重合成、理财/资管按回测方向或资产类别映射），作为各方案的「较现状」对比基准。</li>
+          <li>每个方案与现状组合均采用月度再平衡，不计申购赎回费与税费，无风险利率 1.5%；夏普比率按年化超额收益与年化波动计算，波动为零时显示「—」。</li>
+          <li>产品实际序列不足的月份以基准指数（或按固收方向 / 基金大类权重合成的指数组合）逐月替代，回测表标注「含代理 †」并在表下列出本表所用代理指数；实际与代理皆缺的期限标注「不可用」，不构造数据。</li>
+          <li>每个方案均按客户可投资金额全额模拟，方案之间为并列备选；保险配置仅给方向与作用，不占用投资金额。月度观点仅作展示与标注，不改变配置权重与回测口径。</li>
+          <li>本页为页面原型，由 <span class="seq">simulation/sample_output.json</span> 渲染；基金大类资产权重取自《基金大类资产分布与区域分布（非公式版）.xlsx》（2026-09-30，14,852 只基金），收益与指数序列为合成演示数据，不代表任何真实产品业绩。</li>
+        </ol>
+      </div>
+      <div>
+        <h5>合规声明</h5>
+        <ul>
+          <li>模拟资配结果基于客户提供的年龄、可投资金额与配置目的，以及行内产品池与历史公开数据测算，<b>不构成投资建议、收益承诺或产品推荐</b>；历史回测不代表未来表现。</li>
+          <li>回测使用月度再平衡、未扣除申购 / 赎回费与税费；使用代理指数的区段已在回测表标注，现状组合回测完全基于指数代理，不代表客户实际持仓历史收益。</li>
+          <li>产品风险等级、起购金额、在售状态以行内系统为准；起购不足仅供比例参考。</li>
+          <li>保险配置仅提供生命周期下的保障方向与作用说明，<b>不构成投保建议</b>；实际投保需结合健康状况、家庭责任、现有保单、预算、核保与条款。</li>
+          <li>月度观点为投研观点摘要，不构成任何投资承诺。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bar">
+      <span>模拟资配报告 · 页面原型 v2.2</span>
+      <span>模型版本 <b id="fn-model"></b> · 渲染口径见《模拟资配_产品逻辑与技术规格书_v2.md》《模拟资配_v2.1_当前持仓与回测代理_增补规格.md》与《模拟资配_v2.2_算法更新与开发交付清单.md》</span>
+    </div>
+  </footer>
+
+</main>
+
+<script id="report-data" type="application/json">{"meta":{"report_date":"2026-12-19","report_month":"2026-12","backtest_as_of_month":"2026-11","model_version":"sim-2026-12-v2.2","currency":"CNY","index_proxy_version":"v2.2"},"customer":{"customer_id":"C0001","age":38,"investable_assets_cny":1045240.0,"goals":["INVESTMENT_GROWTH","CHILDREN_EDUCATION","RETIREMENT"],"goal_labels":["投资增值","子女教育","退休计划"],"holdings_source":"HOLDINGS","holdings_count":8},"current_holdings":{"source":"HOLDINGS","source_label":"已录入当前持仓","as_of_date":"2026-12-19","total_market_value_cny":1045240.0,"items":[{"holding_id":"H1","product_type":"FUND","product_type_label":"基金相关产品","name":"易方达供给改革灵活配置混合C（示例持仓）","code":"002910","currency":"CNY","market_value_cny":204120.0,"weight_pct":19.53,"asset_class":"CN_EQ","asset_class_label":"中国股票","asset_class_mix":[{"asset_class":"CN_EQ","label":"中国股票","weight_pct":100.0}],"valuation":"成本×(1+录入盈亏)×(1+录入至今涨幅)","theme":"TECH","theme_label":"科技","theme_category":"主动-股票-主题-科技","proxy_note":null},{"holding_id":"H2","product_type":"FUND","product_type_label":"基金相关产品","name":"嘉实科技创新混合（示例持仓）","code":"007343","currency":"CNY","market_value_cny":141120.0,"weight_pct":13.5,"asset_class":"CN_EQ","asset_class_label":"中国股票","asset_class_mix":[{"asset_class":"CN_FI","label":"中国固定收益","weight_pct":7.14},{"asset_class":"CN_EQ","label":"中国股票","weight_pct":92.86}],"valuation":"成本×(1+录入盈亏)×(1+录入至今涨幅)","theme":"TECH","theme_label":"科技","theme_category":"主动-股票-主题-科技","proxy_note":null},{"holding_id":"H3","product_type":"WM","product_type_label":"理财产品","name":"人民币固收理财（示例持仓）","code":"—","currency":"CNY","market_value_cny":270000.0,"weight_pct":25.83,"asset_class":"CN_FI","asset_class_label":"中国固定收益","asset_class_mix":[{"asset_class":"CN_FI","label":"中国固定收益","weight_pct":100.0}],"valuation":"按金额×汇率","theme":null,"theme_label":null,"theme_category":null,"proxy_note":null},{"holding_id":"H4","product_type":"TRUST","product_type_label":"资管计划及信托计划","name":"固收类资管计划（示例持仓）","code":"—","currency":"CNY","market_value_cny":150000.0,"weight_pct":14.35,"asset_class":"CN_FI","asset_class_label":"中国固定收益","asset_class_mix":[{"asset_class":"CN_FI","label":"中国固定收益","weight_pct":100.0}],"valuation":"按金额×汇率","theme":null,"theme_label":null,"theme_category":null,"proxy_note":null},{"holding_id":"H5","product_type":"BOND","product_type_label":"债券","name":"信用债持仓（示例）","code":"—","currency":"CNY","market_value_cny":50000.0,"weight_pct":4.78,"asset_class":"CN_FI","asset_class_label":"中国固定收益","asset_class_mix":[{"asset_class":"CN_FI","label":"中国固定收益","weight_pct":100.0}],"valuation":"按金额×汇率","theme":null,"theme_label":null,"theme_category":null,"proxy_note":null},{"holding_id":"H6","product_type":"STRUCTURED","product_type_label":"结构性存款","name":"结构性存款（1 年内，示例）","code":"—","currency":"CNY","market_value_cny":30000.0,"weight_pct":2.87,"asset_class":"CN_FI","asset_class_label":"中国固定收益","asset_class_mix":[{"asset_class":"CN_FI","label":"中国固定收益","weight_pct":100.0}],"valuation":"按金额×汇率","theme":null,"theme_label":null,"theme_category":null,"proxy_note":null},{"holding_id":"H7","product_type":"INSURANCE","product_type_label":"保险产品","name":"年金保险（示例）","code":"—","currency":"CNY","market_value_cny":80000.0,"weight_pct":7.65,"asset_class":"OTHER","asset_class_label":"其他","asset_class_mix":[{"asset_class":"OTHER","label":"其他","weight_pct":100.0}],"valuation":"按现金价值×汇率","theme":null,"theme_label":null,"theme_category":null,"proxy_note":"产品库未命中：默认按中证货币基金指数+1%/年 近似（参考值）"},{"holding_id":"H8","product_type":"CASH","product_type_label":"现金/存款","name":"活期存款（示例）","code":"—","currency":"CNY","market_value_cny":120000.0,"weight_pct":11.48,"asset_class":"LIQUIDITY","asset_class_label":"流动性资产","asset_class_mix":[{"asset_class":"LIQUIDITY","label":"流动性资产","weight_pct":100.0}],"valuation":"按金额×汇率","theme":null,"theme_label":null,"theme_category":null,"proxy_note":null}],"asset_class_allocation":[{"asset_class":"LIQUIDITY","label":"流动性资产","weight_pct":11.48,"amount_cny":120000.0},{"asset_class":"CN_FI","label":"中国固定收益","weight_pct":48.8,"amount_cny":510077.66},{"asset_class":"CN_EQ","label":"中国股票","weight_pct":32.07,"amount_cny":335162.34},{"asset_class":"OTHER","label":"其他","weight_pct":7.65,"amount_cny":80000.0}],"currency_allocation":[{"currency":"CNY","amount_cny":1045240.0,"weight_pct":100.0}],"theme_allocation":{"basis":"按《全部基金-分类表》主代码页「总分类」归入 7 大主题；仅统计基金持仓，非基金持仓不参与；weight_pct 分母为当前持仓总市值","fund_market_value_cny":345240.0,"classified_market_value_cny":345240.0,"unclassified_fund_amount_cny":0.0,"fund_coverage_pct":100.0,"total_coverage_pct":33.03,"items":[{"theme":"TECH","label":"科技","amount_cny":345240.0,"weight_pct":33.03}]},"insurance_proxy_note":"保险现金价值回测：产品在行内产品库中则复用产品实际月度序列或产品代理配置；不在产品库中则按 中证货币基金指数 + 1%/年 近似（参考值，非实际结算利率或收益承诺）","backtest":[{"horizon_years":1,"available":true,"start_month":"2025-12","end_month":"2026-11","months":12,"cumulative_return_pct":2.06,"annualized_return_pct":2.06,"annualized_volatility_pct":3.38,"max_drawdown_pct":-3.76,"sharpe":0.16,"positive_month_ratio_pct":50.0,"used_proxy":true,"proxy_indices":["IDX_CN_EQ","IDX_CN_FI","IDX_CN_FI_SHORT","IDX_INSURANCE_CASH","IDX_MONEY"]},{"horizon_years":2,"available":true,"start_month":"2024-12","end_month":"2026-11","months":24,"cumulative_return_pct":2.73,"annualized_return_pct":1.36,"annualized_volatility_pct":3.08,"max_drawdown_pct":-3.78,"sharpe":-0.05,"positive_month_ratio_pct":50.0,"used_proxy":true,"proxy_indices":["IDX_CN_EQ","IDX_CN_FI","IDX_CN_FI_SHORT","IDX_INSURANCE_CASH","IDX_MONEY"]},{"horizon_years":3,"available":true,"start_month":"2023-12","end_month":"2026-11","months":36,"cumulative_return_pct":6.92,"annualized_return_pct":2.26,"annualized_volatility_pct":3.22,"max_drawdown_pct":-3.78,"sharpe":0.23,"positive_month_ratio_pct":52.78,"used_proxy":true,"proxy_indices":["IDX_CN_EQ","IDX_CN_FI","IDX_CN_FI_SHORT","IDX_INSURANCE_CASH","IDX_MONEY"]},{"horizon_years":4,"available":true,"start_month":"2022-12","end_month":"2026-11","months":48,"cumulative_return_pct":15.11,"annualized_return_pct":3.58,"annualized_volatility_pct":3.15,"max_drawdown_pct":-3.78,"sharpe":0.66,"positive_month_ratio_pct":58.33,"used_proxy":true,"proxy_indices":["IDX_CN_EQ","IDX_CN_FI","IDX_CN_FI_SHORT","IDX_INSURANCE_CASH","IDX_MONEY"]},{"horizon_years":5,"available":true,"start_month":"2021-12","end_month":"2026-11","months":60,"cumulative_return_pct":22.2,"annualized_return_pct":4.09,"annualized_volatility_pct":3.16,"max_drawdown_pct":-3.78,"sharpe":0.82,"positive_month_ratio_pct":60.0,"used_proxy":true,"proxy_indices":["IDX_CN_EQ","IDX_CN_FI","IDX_CN_FI_SHORT","IDX_INSURANCE_CASH","IDX_MONEY"]}]},"benchmark_indices":{"IDX_MONEY":{"name":"中证货币基金指数","code":"H11025.CSI","currency":"CNY","data_source":"中证指数官网 csindex.com.cn；备选 Wind、Choice","return_type":"月度总回报（全收益口径）","frequency":"M","derived":false},"IDX_CN_FI_SHORT":{"name":"中债-新综合财富(1年以下)指数","code":"CBA00111.CS","currency":"CNY","data_source":"中债估值中心 / 中国债券信息网 chinabond.com.cn；备选 Wind、Choice","return_type":"月度总回报（财富口径，含票息再投资）","frequency":"M","derived":false},"IDX_CN_FI_MID":{"name":"中债-新综合财富(1-3年)指数","code":"CBA00121.CS","currency":"CNY","data_source":"中债估值中心 / 中国债券信息网 chinabond.com.cn；备选 Wind、Choice","return_type":"月度总回报（财富口径，含票息再投资）","frequency":"M","derived":false},"IDX_CN_FI":{"name":"中债-新综合财富(总值)指数","code":"CBA00101.CS","currency":"CNY","data_source":"中债估值中心 / 中国债券信息网 chinabond.com.cn；备选 Wind、Choice","return_type":"月度总回报（财富口径，含票息再投资）","frequency":"M","derived":false},"IDX_CONVERTIBLE":{"name":"中证可转换债券指数","code":"000832.CSI","currency":"CNY","data_source":"中证指数官网 csindex.com.cn；备选 Wind、Choice","return_type":"月度总回报（全收益口径）","frequency":"M","derived":false},"IDX_CN_EQ":{"name":"沪深300全收益指数","code":"H00300.CSI","currency":"CNY","data_source":"中证指数官网 csindex.com.cn；备选 Wind、Choice","return_type":"月度总回报（全收益口径）","frequency":"M","derived":false},"IDX_OS_EQ":{"name":"MSCI 世界指数（人民币口径）","code":"MSCI_WORLD_CNY","currency":"CNY","data_source":"MSCI 官网 msci.com；备选 Wind、Choice","return_type":"月度总回报（净总回报，折人民币）","frequency":"M","derived":false},"IDX_OS_FI":{"name":"中债-投资级中资美元债指数（财富，折人民币）","code":"CBA20101","currency":"CNY","data_source":"中债估值中心 / 中国债券信息网 chinabond.com.cn；备选 Wind、Choice","return_type":"月度总回报（财富口径，折人民币）","frequency":"M","derived":false}},"derived_proxies":{"IDX_INSURANCE_CASH":{"name":"保险现金价值近似（中证货币基金指数+1%/年）","code":"H11025.CSI + 1.00%/年","currency":"CNY","derived":true,"base_index":"IDX_MONEY","annual_spread_pct":1.0,"compounding":"月度派生 r = (1+货币指数月收益)×(1+1%)^(1/12)−1","note":"参考近似值，非产品实际结算利率或收益承诺；保险产品在行内产品池中时优先复用产品实际月度序列或产品代理配置。"}},"themes":[{"code":"TECH","label":"科技"},{"code":"CYCLICAL","label":"周期"},{"code":"CONSUMPTION","label":"消费"},{"code":"MANUFACTURING","label":"制造"},{"code":"INFRASTRUCTURE","label":"基建"},{"code":"FINANCE","label":"金融"},{"code":"HEALTHCARE","label":"医药"}],"theme_table":{"as_of_date":"2026-11-29","source":"全部基金-分类表-2026-11-29.xlsx / 主代码（sheet1）F 列 总分类","count":2,"themed_count":2},"proxy_buckets":{"F_CASH":{"label":"现金管理","components":[{"index_key":"IDX_MONEY","weight_pct":100.0}]},"F_SHORT":{"label":"短债（≤1年）","components":[{"index_key":"IDX_CN_FI_SHORT","weight_pct":100.0}]},"F_MID":{"label":"中短债（1–3年）","components":[{"index_key":"IDX_CN_FI_MID","weight_pct":100.0}]},"F_LONG":{"label":"中长债（3年以上）","components":[{"index_key":"IDX_CN_FI","weight_pct":100.0}]},"F_PLUS_LOW":{"label":"固收+（低波 90/10）","components":[{"index_key":"IDX_CN_FI","weight_pct":90.0},{"index_key":"IDX_CN_EQ","weight_pct":10.0}]},"F_PLUS_MID":{"label":"固收+（中波 70/30）","components":[{"index_key":"IDX_CN_FI","weight_pct":70.0},{"index_key":"IDX_CN_EQ","weight_pct":30.0}]},"F_CONV":{"label":"可转债","components":[{"index_key":"IDX_CONVERTIBLE","weight_pct":100.0}]},"F_USD":{"label":"海外固收/美元债","components":[{"index_key":"IDX_OS_FI","weight_pct":100.0}]}},"investment_plans":[{"risk_type":"CONSERVATIVE","label":"稳健投资","risk_level":2,"max_product_risk":2,"purpose":"以本金安全和控制波动为首要目标，追求稳健的长期增值，作为家庭资产的压舱石。","matched_goals":["RETIREMENT"],"matched_goal_labels":["退休计划"],"plan_amount_cny":1045240.0,"executable":true,"warnings":[],"asset_class_allocation":[{"asset_class":"LIQUIDITY","label":"流动性资产","weight_pct":10.0,"amount_cny":104524.0,"monthly_view":null},{"asset_class":"CN_FI","label":"中国固定收益","weight_pct":50.0,"amount_cny":522620.0,"monthly_view":{"view_code":"NEUTRAL","view_label":"中性","summary":"利率低位震荡，票息价值仍在，作为组合稳定器。"}},{"asset_class":"OS_FI","label":"海外固定收益","weight_pct":25.0,"amount_cny":261310.0,"monthly_view":{"view_code":"NEGATIVE","view_label":"谨慎","summary":"美债利率高位反复，久期维持谨慎。"}},{"asset_class":"CN_EQ","label":"中国股票","weight_pct":8.0,"amount_cny":83619.2,"monthly_view":{"view_code":"POSITIVE","view_label":"看好","summary":"盈利预期修复叠加政策托底，A 股中期配置价值提升，关注科技与高端制造。"}},{"asset_class":"OTHER","label":"其他","weight_pct":7.0,"amount_cny":73166.8,"monthly_view":null}],"theme_allocation":{"basis":"按《全部基金-分类表》主代码页「总分类」归入 7 大主题；仅统计基金类产品槽位，非基金产品不参与；weight_pct 分母为方案金额","fund_amount_cny":418096.0,"classified_amount_cny":0.0,"unclassified_fund_amount_cny":418096.0,"fund_coverage_pct":0.0,"total_coverage_pct":0.0,"items":[]},"product_allocations":[{"product_code":"CASH-001","product_name":"汇丰现金管理类产品（示例）","product_type":"CASH","risk_level":1,"asset_class":"LIQUIDITY","asset_class_label":"流动性资产","weight_pct":10.0,"amount_cny":104524.0},{"product_code":"CNFI-001","product_name":"汇丰稳裕人民币固收理财（示例）","product_type":"WM","risk_level":2,"asset_class":"CN_FI","asset_class_label":"中国固定收益","weight_pct":50.0,"amount_cny":522620.0},{"product_code":"OSFI-001","product_name":"汇丰环球债券基金（示例）","product_type":"FUND","risk_level":2,"asset_class":"OS_FI","asset_class_label":"海外固定收益","weight_pct":25.0,"amount_cny":261310.0},{"product_code":"CNEQ-001","product_name":"汇丰红利低波股票基金（示例）","product_type":"FUND","risk_level":2,"asset_class":"CN_EQ","asset_class_label":"中国股票","weight_pct":8.0,"amount_cny":83619.2},{"product_code":"OTH-001","product_name":"汇丰黄金配置基金（示例）","product_type":"FUND","risk_level":2,"asset_class":"OTHER","asset_class_label":"其他","weight_pct":7.0,"amount_cny":73166.8}],"backtest":[{"horizon_years":1,"available":true,"start_month":"2025-12","end_month":"2026-11","months":12,"cumulative_return_pct":2.43,"annualized_return_pct":2.43,"annualized_volatility_pct":0.34,"max_drawdown_pct":0.0,"sharpe":2.77,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_CN_FI_SHORT"]},{"horizon_years":2,"available":true,"start_month":"2024-12","end_month":"2026-11","months":24,"cumulative_return_pct":5.1,"annualized_return_pct":2.52,"annualized_volatility_pct":0.24,"max_drawdown_pct":0.0,"sharpe":4.21,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_CN_FI_SHORT"]},{"horizon_years":3,"available":true,"start_month":"2023-12","end_month":"2026-11","months":36,"cumulative_return_pct":7.4,"annualized_return_pct":2.41,"annualized_volatility_pct":0.2,"max_drawdown_pct":0.0,"sharpe":4.43,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_CN_FI_SHORT"]},{"horizon_years":4,"available":true,"start_month":"2022-12","end_month":"2026-11","months":48,"cumulative_return_pct":10.33,"annualized_return_pct":2.49,"annualized_volatility_pct":0.21,"max_drawdown_pct":0.0,"sharpe":4.65,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_CN_FI_SHORT"]},{"horizon_years":5,"available":true,"start_month":"2021-12","end_month":"2026-11","months":60,"cumulative_return_pct":13.19,"annualized_return_pct":2.51,"annualized_volatility_pct":0.28,"max_drawdown_pct":0.0,"sharpe":3.55,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_CN_FI_SHORT"]}]},{"risk_type":"BALANCED","label":"平衡投资","risk_level":3,"max_product_risk":3,"purpose":"在控制整体波动的前提下兼顾中期目标与长期资本增值，适合教育、养老等中期规划和长期闲钱的平衡增值。","matched_goals":["INVESTMENT_GROWTH","CHILDREN_EDUCATION","RETIREMENT"],"matched_goal_labels":["投资增值","子女教育","退休计划"],"plan_amount_cny":1045240.0,"executable":true,"warnings":[],"asset_class_allocation":[{"asset_class":"LIQUIDITY","label":"流动性资产","weight_pct":5.0,"amount_cny":52262.0,"monthly_view":null},{"asset_class":"CN_FI","label":"中国固定收益","weight_pct":25.0,"amount_cny":261310.0,"monthly_view":{"view_code":"NEUTRAL","view_label":"中性","summary":"利率低位震荡，票息价值仍在，作为组合稳定器。"}},{"asset_class":"OS_FI","label":"海外固定收益","weight_pct":15.0,"amount_cny":156786.0,"monthly_view":{"view_code":"NEGATIVE","view_label":"谨慎","summary":"美债利率高位反复，久期维持谨慎。"}},{"asset_class":"CN_EQ","label":"中国股票","weight_pct":27.0,"amount_cny":282214.8,"monthly_view":{"view_code":"POSITIVE","view_label":"看好","summary":"盈利预期修复叠加政策托底，A 股中期配置价值提升，关注科技与高端制造。"}},{"asset_class":"OS_EQ","label":"海外股票","weight_pct":23.0,"amount_cny":240405.2,"monthly_view":{"view_code":"NEUTRAL","view_label":"中性","summary":"海外科技股高位分化，估值波动加大，维持均衡配置。"}},{"asset_class":"OTHER","label":"其他","weight_pct":5.0,"amount_cny":52262.0,"monthly_view":null}],"theme_allocation":{"basis":"按《全部基金-分类表》主代码页「总分类」归入 7 大主题；仅统计基金类产品槽位，非基金产品不参与；weight_pct 分母为方案金额","fund_amount_cny":992978.0,"classified_amount_cny":0.0,"unclassified_fund_amount_cny":992978.0,"fund_coverage_pct":0.0,"total_coverage_pct":0.0,"items":[]},"product_allocations":[{"product_code":"CASH-001","product_name":"汇丰现金管理类产品（示例）","product_type":"CASH","risk_level":1,"asset_class":"LIQUIDITY","asset_class_label":"流动性资产","weight_pct":5.0,"amount_cny":52262.0},{"product_code":"CNFI-002","product_name":"汇丰平衡增利债券基金（示例）","product_type":"FUND","risk_level":3,"asset_class":"CN_FI","asset_class_label":"中国固定收益","weight_pct":25.0,"amount_cny":261310.0},{"product_code":"OSFI-002","product_name":"汇丰环球多元债券基金（示例）","product_type":"FUND","risk_level":3,"asset_class":"OS_FI","asset_class_label":"海外固定收益","weight_pct":15.0,"amount_cny":156786.0},{"product_code":"CNEQ-002","product_name":"汇丰沪深300增强基金（示例）","product_type":"FUND","risk_level":3,"asset_class":"CN_EQ","asset_class_label":"中国股票","weight_pct":27.0,"amount_cny":282214.8},{"product_code":"OSEQ-001","product_name":"汇丰全球股票配置基金（示例）","product_type":"FUND","risk_level":3,"asset_class":"OS_EQ","asset_class_label":"海外股票","weight_pct":23.0,"amount_cny":240405.2},{"product_code":"OTH-001","product_name":"汇丰黄金配置基金（示例）","product_type":"FUND","risk_level":2,"asset_class":"OTHER","asset_class_label":"其他","weight_pct":5.0,"amount_cny":52262.0}],"backtest":[{"horizon_years":1,"available":true,"start_month":"2025-12","end_month":"2026-11","months":12,"cumulative_return_pct":3.62,"annualized_return_pct":3.62,"annualized_volatility_pct":2.67,"max_drawdown_pct":-2.17,"sharpe":0.79,"positive_month_ratio_pct":58.33,"used_proxy":false,"proxy_indices":[]},{"horizon_years":2,"available":true,"start_month":"2024-12","end_month":"2026-11","months":24,"cumulative_return_pct":6.16,"annualized_return_pct":3.03,"annualized_volatility_pct":3.23,"max_drawdown_pct":-4.27,"sharpe":0.47,"positive_month_ratio_pct":54.17,"used_proxy":false,"proxy_indices":[]},{"horizon_years":3,"available":true,"start_month":"2023-12","end_month":"2026-11","months":36,"cumulative_return_pct":13.8,"annualized_return_pct":4.4,"annualized_volatility_pct":3.81,"max_drawdown_pct":-4.38,"sharpe":0.76,"positive_month_ratio_pct":58.33,"used_proxy":false,"proxy_indices":[]},{"horizon_years":4,"available":true,"start_month":"2022-12","end_month":"2026-11","months":48,"cumulative_return_pct":25.99,"annualized_return_pct":5.95,"annualized_volatility_pct":3.9,"max_drawdown_pct":-5.54,"sharpe":1.14,"positive_month_ratio_pct":60.42,"used_proxy":false,"proxy_indices":[]},{"horizon_years":5,"available":true,"start_month":"2021-12","end_month":"2026-11","months":60,"cumulative_return_pct":33.39,"annualized_return_pct":5.93,"annualized_volatility_pct":4.06,"max_drawdown_pct":-5.63,"sharpe":1.09,"positive_month_ratio_pct":60.0,"used_proxy":false,"proxy_indices":[]}]},{"risk_type":"GROWTH","label":"积极投资","risk_level":5,"max_product_risk":5,"purpose":"承受较高短期波动，以长期资本增值为核心目标，争取跨越周期的较高回报。","matched_goals":["INVESTMENT_GROWTH"],"matched_goal_labels":["投资增值"],"plan_amount_cny":1045240.0,"executable":true,"warnings":[],"asset_class_allocation":[{"asset_class":"LIQUIDITY","label":"流动性资产","weight_pct":3.0,"amount_cny":31357.2,"monthly_view":null},{"asset_class":"CN_FI","label":"中国固定收益","weight_pct":10.0,"amount_cny":104524.0,"monthly_view":{"view_code":"NEUTRAL","view_label":"中性","summary":"利率低位震荡，票息价值仍在，作为组合稳定器。"}},{"asset_class":"OS_FI","label":"海外固定收益","weight_pct":7.0,"amount_cny":73166.8,"monthly_view":{"view_code":"NEGATIVE","view_label":"谨慎","summary":"美债利率高位反复，久期维持谨慎。"}},{"asset_class":"CN_EQ","label":"中国股票","weight_pct":35.0,"amount_cny":365834.0,"monthly_view":{"view_code":"POSITIVE","view_label":"看好","summary":"盈利预期修复叠加政策托底，A 股中期配置价值提升，关注科技与高端制造。"}},{"asset_class":"OS_EQ","label":"海外股票","weight_pct":40.0,"amount_cny":418096.0,"monthly_view":{"view_code":"NEUTRAL","view_label":"中性","summary":"海外科技股高位分化，估值波动加大，维持均衡配置。"}},{"asset_class":"OTHER","label":"其他","weight_pct":5.0,"amount_cny":52262.0,"monthly_view":null}],"theme_allocation":{"basis":"按《全部基金-分类表》主代码页「总分类」归入 7 大主题；仅统计基金类产品槽位，非基金产品不参与；weight_pct 分母为方案金额","fund_amount_cny":1013882.8,"classified_amount_cny":365834.0,"unclassified_fund_amount_cny":648048.8,"fund_coverage_pct":36.08,"total_coverage_pct":35.0,"items":[{"theme":"TECH","label":"科技","amount_cny":365834.0,"weight_pct":35.0}]},"product_allocations":[{"product_code":"CASH-001","product_name":"汇丰现金管理类产品（示例）","product_type":"CASH","risk_level":1,"asset_class":"LIQUIDITY","asset_class_label":"流动性资产","weight_pct":3.0,"amount_cny":31357.2},{"product_code":"CNFI-003","product_name":"汇丰增强收益债券基金（示例）","product_type":"FUND","risk_level":3,"asset_class":"CN_FI","asset_class_label":"中国固定收益","weight_pct":10.0,"amount_cny":104524.0},{"product_code":"OSFI-003","product_name":"汇丰环球高收益债券基金（示例）","product_type":"FUND","risk_level":4,"asset_class":"OS_FI","asset_class_label":"海外固定收益","weight_pct":7.0,"amount_cny":73166.8},{"product_code":"CNEQ-003","product_name":"易方达供给改革灵活配置混合C（002910）","product_type":"FUND","risk_level":5,"asset_class":"CN_EQ","asset_class_label":"中国股票","weight_pct":17.0,"amount_cny":177690.8},{"product_code":"CNEQ-004","product_name":"嘉实科技创新混合（007343）","product_type":"FUND","risk_level":5,"asset_class":"CN_EQ","asset_class_label":"中国股票","weight_pct":18.0,"amount_cny":188143.2},{"product_code":"OSEQ-002","product_name":"摩根太平洋科技基金-美元-累计（968063）","product_type":"FUND","risk_level":5,"asset_class":"OS_EQ","asset_class_label":"海外股票","weight_pct":15.0,"amount_cny":156786.0},{"product_code":"OSEQ-003","product_name":"汇丰代客境外理财计划-贝莱德世界能源基金-欧元-累计（IPFD2146）","product_type":"FUND","risk_level":5,"asset_class":"OS_EQ","asset_class_label":"海外股票","weight_pct":15.0,"amount_cny":156786.0},{"product_code":"OSEQ-004","product_name":"汇丰代客境外理财计划-百达保安基金-美元-累计（IPFD8043）","product_type":"FUND","risk_level":4,"asset_class":"OS_EQ","asset_class_label":"海外股票","weight_pct":10.0,"amount_cny":104524.0},{"product_code":"OTH-001","product_name":"汇丰黄金配置基金（示例）","product_type":"FUND","risk_level":2,"asset_class":"OTHER","asset_class_label":"其他","weight_pct":5.0,"amount_cny":52262.0}],"backtest":[{"horizon_years":1,"available":true,"start_month":"2025-12","end_month":"2026-11","months":12,"cumulative_return_pct":8.93,"annualized_return_pct":8.93,"annualized_volatility_pct":4.07,"max_drawdown_pct":-2.34,"sharpe":1.83,"positive_month_ratio_pct":66.67,"used_proxy":false,"proxy_indices":[]},{"horizon_years":2,"available":true,"start_month":"2024-12","end_month":"2026-11","months":24,"cumulative_return_pct":14.61,"annualized_return_pct":7.05,"annualized_volatility_pct":3.21,"max_drawdown_pct":-2.34,"sharpe":1.73,"positive_month_ratio_pct":70.83,"used_proxy":true,"proxy_indices":["IDX_CN_EQ"]},{"horizon_years":3,"available":true,"start_month":"2023-12","end_month":"2026-11","months":36,"cumulative_return_pct":20.24,"annualized_return_pct":6.34,"annualized_volatility_pct":3.0,"max_drawdown_pct":-2.34,"sharpe":1.61,"positive_month_ratio_pct":66.67,"used_proxy":true,"proxy_indices":["IDX_CN_EQ","IDX_OS_EQ"]},{"horizon_years":4,"available":true,"start_month":"2022-12","end_month":"2026-11","months":48,"cumulative_return_pct":35.25,"annualized_return_pct":7.84,"annualized_volatility_pct":2.73,"max_drawdown_pct":-2.34,"sharpe":2.32,"positive_month_ratio_pct":75.0,"used_proxy":true,"proxy_indices":["IDX_CN_EQ","IDX_OS_EQ"]},{"horizon_years":5,"available":true,"start_month":"2021-12","end_month":"2026-11","months":60,"cumulative_return_pct":47.76,"annualized_return_pct":8.12,"annualized_volatility_pct":3.86,"max_drawdown_pct":-5.73,"sharpe":1.72,"positive_month_ratio_pct":70.0,"used_proxy":true,"proxy_indices":["IDX_CN_EQ","IDX_OS_EQ"]}]}],"insurance_allocation":{"lifecycle_stage":{"code":"FAMILY_BUILDING","label":"家庭成长期","age_min":30,"age_max":39,"summary":"家庭责任快速上升，优先补足家庭经济支柱的责任保障，同时为子女教育与退休储备提前布局。"},"primary_direction":{"role":"FAMILY_RESPONSIBILITY","label":"家庭责任保障"},"core_role":"以寿险保额匹配房贷、收入中断与家庭刚性支出，确保家庭经济支柱不在时责任可续。","priority_directions":[{"priority":1,"role":"FAMILY_RESPONSIBILITY","label":"家庭责任保障","core_role":"以寿险保额匹配房贷、收入中断与家庭刚性支出，确保家庭经济支柱不在时责任可续。","allowed_insurance_types":["TERM_HEALTH","WHOLE_LIFE_ENDOWMENT_CRITICAL"],"allowed_insurance_type_labels":["定期寿险/健康险","终身寿险/两全险/重疾险"]},{"priority":2,"role":"PROTECTION_BASE","label":"基础风险保障","core_role":"以医疗、重疾、意外、定期寿险等保障型工具，用确定的小额保费转移大额不确定风险，守住家庭财务底线。","allowed_insurance_types":["TERM_HEALTH","WHOLE_LIFE_ENDOWMENT_CRITICAL"],"allowed_insurance_type_labels":["定期寿险/健康险","终身寿险/两全险/重疾险"]},{"priority":3,"role":"EDUCATION_RESERVE","label":"子女教育储备","core_role":"用长期确定给付的年金/寿险安排锁定子女教育金支出时点，降低投资波动对刚性目标的影响。","allowed_insurance_types":["ANNUITY","WHOLE_LIFE_ENDOWMENT_CRITICAL"],"allowed_insurance_type_labels":["年金险","终身寿险/两全险/重疾险"]},{"priority":4,"role":"RETIREMENT_RESERVE","label":"养老储备","core_role":"把部分资产转化为与生命等长的确定现金流，补充退休后的生活与医疗支出。","allowed_insurance_types":["ANNUITY","WHOLE_LIFE_ENDOWMENT_CRITICAL"],"allowed_insurance_type_labels":["年金险","终身寿险/两全险/重疾险"]}],"recommended_insurance_types":[{"code":"TERM_HEALTH","label":"定期寿险/健康险"},{"code":"WHOLE_LIFE_ENDOWMENT_CRITICAL","label":"终身寿险/两全险/重疾险"},{"code":"ANNUITY","label":"年金险"}],"candidate_products":[{"product_code":"INS-TERM-001","product_name":"汇丰守护定期寿险（示例）","insurance_type":"TERM_HEALTH","insurance_type_label":"定期寿险/健康险","risk_level":1},{"product_code":"@E84","product_name":"都会至臻(2026)终身寿险(分红型)","insurance_type":"WHOLE_LIFE_ENDOWMENT_CRITICAL","insurance_type_label":"终身寿险/两全险/重疾险","risk_level":1},{"product_code":"@E85","product_name":"汇丰汇裕盈家C款终身寿险（分红型）","insurance_type":"WHOLE_LIFE_ENDOWMENT_CRITICAL","insurance_type_label":"终身寿险/两全险/重疾险","risk_level":1},{"product_code":"@E82","product_name":"汇丰汇盈精彩年金保险（分红型）","insurance_type":"ANNUITY","insurance_type_label":"年金险","risk_level":1},{"product_code":"@E93","product_name":"大都会人寿都会长盈(2027)年金保险(分红型)","insurance_type":"ANNUITY","insurance_type_label":"年金险","risk_level":1}],"disclaimer":"保险配置方向基于年龄、所选财务目标与生命周期规则生成，仅作规划参考，不构成投保建议；实际方案需结合健康状况、家庭责任、现有保单、预算与核保结果综合确定。"},"monthly_view":{"available":true,"requested_month":"2026-12","view_month":"2026-12","fallback":false,"items":[{"scope":"ASSET_CLASS","target_code":"CN_EQ","target_label":"中国股票","view_code":"POSITIVE","view_label":"看好","summary":"盈利预期修复叠加政策托底，A 股中期配置价值提升，关注科技与高端制造。","display_order":10},{"scope":"ASSET_CLASS","target_code":"OS_EQ","target_label":"海外股票","view_code":"NEUTRAL","view_label":"中性","summary":"海外科技股高位分化，估值波动加大，维持均衡配置。","display_order":20},{"scope":"ASSET_CLASS","target_code":"CN_FI","target_label":"中国固定收益","view_code":"NEUTRAL","view_label":"中性","summary":"利率低位震荡，票息价值仍在，作为组合稳定器。","display_order":30},{"scope":"ASSET_CLASS","target_code":"OS_FI","target_label":"海外固定收益","view_code":"NEGATIVE","view_label":"谨慎","summary":"美债利率高位反复，久期维持谨慎。","display_order":40},{"scope":"INDUSTRY","target_code":"TECH","target_label":"科技","view_code":"POSITIVE","view_label":"看好","summary":"AI 资本开支持续，科技板块景气度相对占优。","display_order":50}]},"warnings":[],"scenario_cash_only":{"customer":{"customer_id":"C0001","age":38,"investable_assets_cny":1045240.0,"goals":["INVESTMENT_GROWTH","CHILDREN_EDUCATION","RETIREMENT"],"goal_labels":["投资增值","子女教育","退休计划"],"holdings_source":"CASH_ONLY","holdings_count":1},"current_holdings":{"source":"CASH_ONLY","source_label":"仅录入可投资资产（按现金持有处理）","as_of_date":"2026-12-19","total_market_value_cny":1045240.0,"items":[{"holding_id":"CASH-AUTO","product_type":"CASH","product_type_label":"现金/存款","name":"现金/存款（未录入其他持仓）","code":"—","currency":"CNY","market_value_cny":1045240.0,"weight_pct":100.0,"asset_class":"LIQUIDITY","asset_class_label":"流动性资产","asset_class_mix":[{"asset_class":"LIQUIDITY","label":"流动性资产","weight_pct":100.0}],"valuation":"仅录入可投资资产，现阶段按现金 100% 处理","theme":null,"theme_label":null,"theme_category":null,"proxy_note":null}],"asset_class_allocation":[{"asset_class":"LIQUIDITY","label":"流动性资产","weight_pct":100.0,"amount_cny":1045240.0}],"currency_allocation":[{"currency":"CNY","amount_cny":1045240.0,"weight_pct":100.0}],"theme_allocation":{"basis":"无基金持仓，主题分布为空；权重分母为当前持仓总市值","fund_market_value_cny":0.0,"classified_market_value_cny":0.0,"unclassified_fund_amount_cny":0.0,"fund_coverage_pct":0.0,"total_coverage_pct":0.0,"items":[]},"insurance_proxy_note":null,"backtest":[{"horizon_years":1,"available":true,"start_month":"2025-12","end_month":"2026-11","months":12,"cumulative_return_pct":1.57,"annualized_return_pct":1.57,"annualized_volatility_pct":0.05,"max_drawdown_pct":0.0,"sharpe":1.39,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_MONEY"]},{"horizon_years":2,"available":true,"start_month":"2024-12","end_month":"2026-11","months":24,"cumulative_return_pct":3.17,"annualized_return_pct":1.57,"annualized_volatility_pct":0.05,"max_drawdown_pct":0.0,"sharpe":1.42,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_MONEY"]},{"horizon_years":3,"available":true,"start_month":"2023-12","end_month":"2026-11","months":36,"cumulative_return_pct":4.79,"annualized_return_pct":1.57,"annualized_volatility_pct":0.05,"max_drawdown_pct":0.0,"sharpe":1.43,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_MONEY"]},{"horizon_years":4,"available":true,"start_month":"2022-12","end_month":"2026-11","months":48,"cumulative_return_pct":6.43,"annualized_return_pct":1.57,"annualized_volatility_pct":0.05,"max_drawdown_pct":0.0,"sharpe":1.44,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_MONEY"]},{"horizon_years":5,"available":true,"start_month":"2021-12","end_month":"2026-11","months":60,"cumulative_return_pct":8.11,"annualized_return_pct":1.57,"annualized_volatility_pct":0.05,"max_drawdown_pct":0.0,"sharpe":1.44,"positive_month_ratio_pct":100.0,"used_proxy":true,"proxy_indices":["IDX_MONEY"]}]}}}</script>
+<script>
+(function () {
+  'use strict';
+
+  var DATA = JSON.parse(document.getElementById('report-data').textContent);
+  var meta = DATA.meta || {};
+  var customer = DATA.customer || {};
+  var plans = DATA.investment_plans || [];
+  var ins = DATA.insurance_allocation || {};
+  var mv = DATA.monthly_view || { items: [] };
+  var HOLD_MAIN = DATA.current_holdings || null;
+  var HOLD_CASH = (DATA.scenario_cash_only && DATA.scenario_cash_only.current_holdings) || null;
+  var HOLD = HOLD_MAIN || HOLD_CASH;
+  var IDX = Object.assign({}, DATA.derived_proxies || {}, DATA.benchmark_indices || {});
+  var CCY_LABEL = { CNY: '人民币 CNY', USD: '美元 USD', HKD: '港币 HKD', EUR: '欧元 EUR' };
+
+  function idxLabel(k) {
+    var m = IDX[k];
+    return m ? (m.name + '（' + m.code + '）') : k;
+  }
+
+  /* ---------- constants ---------- */
+  var AC_COLORS = {
+    LIQUIDITY: '#AEB8C6', CN_FI: '#44546A', OS_FI: '#8FA1B8',
+    CN_EQ: '#DB0011', OS_EQ: '#F58E86', OTHER: '#6B5B4E'
+  };
+  var RISK_LABEL = { 1: '低风险', 2: '中低风险', 3: '中风险', 4: '中高风险', 5: '高风险' };
+  var RISK_SHORT = { 1: '低', 2: '中低', 3: '中', 4: '中高', 5: '高' };
+  var TYPE_LABEL = {
+    FUND: '基金', WM: '理财', CASH: '现金管理', DEPOSIT: '存款',
+    TRUST: '资管 / 信托', BOND: '债券', STRUCTURED: '结构性存款', INSURANCE: '保险'
+  };
+  var SCOPE_LABEL = { ASSET_CLASS: '资产类别', INDUSTRY: '行业', REGION: '地区', MACRO: '宏观' };
+  var VIEW_CLS = { POSITIVE: 'pos', NEUTRAL: 'neu', NEGATIVE: 'neg' };
+  var STAGES = [
+    { code: 'EARLY_CAREER', label: '青年起步期', min: 18, max: 29 },
+    { code: 'FAMILY_BUILDING', label: '家庭成长期', min: 30, max: 39 },
+    { code: 'FAMILY_MATURITY', label: '家庭成熟期', min: 40, max: 49 },
+    { code: 'PRE_RETIREMENT', label: '准退休期', min: 50, max: 59 },
+    { code: 'RETIREMENT', label: '退休颐养期', min: 60, max: 80 }
+  ];
+  var GOAL_ICONS = {
+    INVESTMENT_GROWTH: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7.5-7.5"/><path d="M15 7.5h5.5V13"/></svg>',
+    CHILDREN_EDUCATION: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 9.5L12 4.5l9.5 5L12 14.5z"/><path d="M6.5 11.6v4.1c0 1.9 11 1.9 11 0v-4.1"/><path d="M21.5 9.5v4.8"/></svg>',
+    RETIREMENT: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="10" r="3.4"/><path d="M3 18.5h18"/><path d="M6.6 15.4l-1.1-1.1M17.4 15.4l1.1-1.1M12 4.2V3"/></svg>',
+    FAMILY_PROTECTION: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v5.8c0 4.6-3.2 7.7-7.5 9.2-4.3-1.5-7.5-4.6-7.5-9.2V6z"/><path d="M8.7 12.1l2.3 2.3 4.3-4.5"/></svg>',
+    WEALTH_LEGACY: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8.5" width="17" height="3.8" rx="1"/><path d="M5.2 12.3V20h13.6v-7.7"/><path d="M12 8.5V20"/><path d="M12 8.5c-1.6 0-3.6-.5-3.6-2.2 0-1.1.9-1.8 1.9-1.6 1.3.2 1.7 2 1.7 3.8zm0 0c1.6 0 3.6-.5 3.6-2.2 0-1.1-.9-1.8-1.9-1.6-1.3.2-1.7 2-1.7 3.8z"/></svg>'
+  };
+
+  /* ---------- helpers ---------- */
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function norm(v) { return Math.abs(v) < 1e-9 ? 0 : v; }
+  function nf(v, d) {
+    d = d == null ? 2 : d;
+    return norm(Number(v)).toLocaleString('zh-CN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function money(v) { return '¥' + nf(v, 2); }
+  function money0(v) { return '¥' + nf(v, 0); }
+  function pct(v, d) { return norm(Number(v)).toLocaleString('zh-CN', { minimumFractionDigits: d == null ? 2 : d, maximumFractionDigits: d == null ? 2 : d }) + '%'; }
+  function signed(v, d) {
+    d = d == null ? 2 : d;
+    var s = nf(v, d).replace('-', '−');
+    return (v > 0 ? '+' : '') + s + '%';
+  }
+  function retCls(v) { return v > 0 ? 'ret-pos' : (v < 0 ? 'ret-neg' : 'ret-zero'); }
+  function fdate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || '');
+    return m ? m[1] + ' 年 ' + Number(m[2]) + ' 月 ' + Number(m[3]) + ' 日' : esc(s);
+  }
+  function fmonth(s) {
+    var m = /^(\d{4})-(\d{2})$/.exec(s || '');
+    return m ? m[1] + ' 年 ' + Number(m[2]) + ' 月' : esc(s);
+  }
+  function $id(id) { return document.getElementById(id); }
+
+  /* ---------- masthead / meta ---------- */
+  $id('mast-meta').innerHTML =
+    '报告日期 <b>' + esc(meta.report_date) + '</b><i>·</i>' +
+    '回测截至 <b>' + esc(meta.backtest_as_of_month) + '</b><i>·</i>' +
+    '模型版本 <b>' + esc(meta.model_version) + '</b>';
+
+  var warns = DATA.warnings || [];
+  if (warns.length) {
+    $id('global-warnings').innerHTML = '<div class="warn-strip"><b>提示（' + warns.length + ' 条）</b>：' +
+      warns.map(function (w) { return esc(w.message || w.code); }).join('；') + '</div>';
+  }
+
+  /* ---------- 00 profile ---------- */
+  var goalChips = (customer.goals || []).map(function (g, i) {
+    var label = (customer.goal_labels || [])[i] || g;
+    return '<span class="goal-chip">' + (GOAL_ICONS[g] || '') + esc(label) + '</span>';
+  }).join('');
+
+  $id('profile').innerHTML =
+    '<div class="pf pf-age"><div class="pf-k">年龄</div><div class="pf-v"><b>' + esc(customer.age) + '</b><span>岁</span></div></div>' +
+    '<div class="pf pf-money"><div class="pf-k">可投资资产</div><div class="pf-v"><span class="cur">¥</span><b>' + nf(customer.investable_assets_cny, 0) + '</b></div></div>' +
+    '<div class="pf pf-goals"><div class="pf-k">配置目的</div><div class="goal-chips">' + goalChips + '</div></div>';
+
+  $id('profile-aside').innerHTML = customer.customer_id ? ('客户编号 ' + esc(customer.customer_id)) : '';
+
+  /* ---------- 01 current holdings ---------- */
+  function mixTags(it) {
+    return (it.asset_class_mix || []).map(function (m) {
+      return '<span class="mix-tag">' + esc(m.label) + ' ' + pct(m.weight_pct, 1) + '</span>';
+    }).join('');
+  }
+  function renderHoldings() {
+    if (!HOLD) return;
+    var isCash = HOLD.source === 'CASH_ONLY';
+    $id('hold-aside').innerHTML = (isCash ? '仅录入可投资资产 · 按现金 100% 展示' : '已录入当前持仓 · ' + (HOLD.items || []).length + ' 项')
+      + ' · 合计 ' + money(HOLD.total_market_value_cny);
+
+    var rows = (HOLD.items || []).map(function (it) {
+      return '<tr>' +
+        '<td><div class="pn">' + esc(it.name) + '</div><div class="pc">' + esc(it.holding_id) + ' · ' + esc(it.product_type_label) +
+          (it.code && it.code !== '—' ? ' · ' + esc(it.code) : '') + '</div></td>' +
+        '<td>' + esc(it.currency) + '</td>' +
+        '<td class="num" style="font-weight:700">' + money(it.market_value_cny) + '</td>' +
+        '<td class="num" style="font-weight:700">' + pct(it.weight_pct, 2) + '</td>' +
+        '<td><div class="mix-tags">' + mixTags(it) + '</div><div class="hold-val">' + esc(it.valuation) + '</div></td>' +
+      '</tr>';
+    }).join('');
+    var itemsHtml = '<h4 class="blk-title">当前持仓明细 <span class="blk-sub">市值 · 占比 · 资产类别映射</span></h4>' +
+      '<p class="scroll-hint">左右滑动查看完整持仓表 →</p>' +
+      '<div class="tbl-wrap hold"><table class="tbl">' +
+      '<thead><tr><th>持仓名称 / 类型</th><th>币种</th><th class="num">市值（元）</th><th class="num">占比</th><th>资产类别构成 · 估值口径</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody>' +
+      '<tfoot><tr><td colspan="2">合计 · ' + (HOLD.items || []).length + ' 项</td>' +
+      '<td class="num">' + money(HOLD.total_market_value_cny) + '</td><td class="num">100.00%</td><td></td></tr></tfoot>' +
+      '</table></div>';
+
+    var acs = HOLD.asset_class_allocation || [];
+    var listRows = acs.map(function (a) {
+      return '<li style="--c:' + (AC_COLORS[a.asset_class] || '#999') + '">' +
+        '<span class="dot"></span>' +
+        '<div class="al-main"><div class="al-row1"><span class="al-name">' + esc(a.label) + '</span></div></div>' +
+        '<div class="al-num"><b>' + pct(a.weight_pct, 1) + '</b><span>' + money0(a.amount_cny) + '</span></div>' +
+      '</li>';
+    }).join('');
+    var ccyChips = (HOLD.currency_allocation || []).map(function (c) {
+      return '<span class="ccy-chip">' + esc(CCY_LABEL[c.currency] || c.currency) + ' <b>' + pct(c.weight_pct, 1) + '</b><span>' + money0(c.amount_cny) + '</span></span>';
+    }).join('');
+    var allocHtml = '<h4 class="blk-title">现阶段的组合 <span class="blk-sub">大类资产 · 币种分布</span></h4>' +
+      '<div class="hold-alloc">' + donutSvg(acs, '现状权重') + '<ul class="alloc-list">' + listRows + '</ul></div>' +
+      '<div class="ccy-list">' + ccyChips + '</div>';
+
+    var note = isCash
+      ? '<div class="hold-note"><b>仅录入可投资资产</b>客户未录入其他持仓，当前持仓环节直接显示为现金/存款 ' + money(HOLD.total_market_value_cny) +
+        '（占比 100%）；现状组合即 100% 流动性资产，回测按中证货币基金指数（H11025.CSI）代理。</div>'
+      : '<div class="hold-note"><b>已录入当前持仓</b>基金按「成本 ×(1+录入时盈亏)×(1+录入日至最新净值日复权涨幅)」外推市值，其余产品按金额×汇率、保险按现金价值；基金大类权重取自 2026-09-30 维表。现状组合回测全部采用基准指数代理，作为下方方案的对比基准。</div>';
+
+    var btHtml = '<section class="sub-sec">' +
+      '<h4 class="blk-title">现状组合 1–5 年回测 <span class="blk-sub">指数代理口径 · 月度再平衡 · 对照各方案「较现状」列</span></h4>' +
+      backtestTable(HOLD.backtest || [], null) +
+      '</section>';
+
+    $id('holdings-body').innerHTML = note +
+      '<div class="hold-grid"><section>' + itemsHtml + '</section><section class="hold-right">' + allocHtml + '</section></div>' +
+      btHtml;
+  }
+  function buildScenarioSwitch() {
+    var el = $id('scenario-switch');
+    if (!el) return;
+    if (!HOLD_MAIN || !HOLD_CASH) { el.innerHTML = ''; return; }
+    el.innerHTML =
+      '<button type="button" class="scen-btn" data-scen="cash" aria-pressed="' + (HOLD === HOLD_CASH ? 'true' : 'false') + '">情景 A · 仅录入可投资资产</button>' +
+      '<button type="button" class="scen-btn" data-scen="hold" aria-pressed="' + (HOLD === HOLD_MAIN ? 'true' : 'false') + '">情景 B · 已录入当前持仓</button>';
+    Array.prototype.forEach.call(el.querySelectorAll('.scen-btn'), function (b) {
+      b.addEventListener('click', function () {
+        var next = b.getAttribute('data-scen') === 'cash' ? HOLD_CASH : HOLD_MAIN;
+        if (next === HOLD) return;
+        HOLD = next;
+        buildScenarioSwitch();
+        renderHoldings();
+        $id('plan-panels').innerHTML = plans.map(planPanel).join('');
+        Array.prototype.forEach.call(document.querySelectorAll('.plan-panel'), function (pnl) { pnl.style.animation = 'none'; });
+      });
+    });
+  }
+  buildScenarioSwitch();
+  renderHoldings();
+
+  /* ---------- 02 plan cards ---------- */
+  function ringSvg(level) {
+    var size = 72, r = 26, c = 2 * Math.PI * r;
+    var frac = Math.max(0, Math.min(1, Number(level) / 5));
+    return '<svg class="ring" viewBox="0 0 ' + size + ' ' + size + '" aria-hidden="true">' +
+      '<circle cx="36" cy="36" r="' + r + '" fill="none" stroke="#E9E6E1" stroke-width="6"/>' +
+      '<circle cx="36" cy="36" r="' + r + '" fill="none" stroke="#DB0011" stroke-width="6" ' +
+      'stroke-dasharray="' + (c * frac).toFixed(2) + ' ' + c.toFixed(2) + '" transform="rotate(-90 36 36)"/>' +
+      '<text x="36" y="39" text-anchor="middle" class="ring-num">' + esc(level) + '</text>' +
+      '</svg>';
+  }
+  function acSum(acs, codes) {
+    return acs.filter(function (a) { return codes.indexOf(a.asset_class) >= 0; })
+      .reduce(function (s, a) { return s + Number(a.weight_pct); }, 0);
+  }
+
+  var activeIdx = -1;
+  plans.forEach(function (p, i) { if (p.risk_type === 'BALANCED') activeIdx = i; });
+  if (activeIdx < 0) activeIdx = 0;
+
+  var cardsHtml = plans.map(function (p, i) {
+    var acs = p.asset_class_allocation || [];
+    var eq = acSum(acs, ['CN_EQ', 'OS_EQ']);
+    var fi = acSum(acs, ['CN_FI', 'OS_FI']);
+    var bt5 = (p.backtest || []).filter(function (b) { return b.horizon_years === 5; })[0];
+    var goals = (p.matched_goal_labels || []);
+    var goalHtml = goals.length
+      ? goals.map(function (g) { return '<span class="g-chip">' + esc(g) + '</span>'; }).join('')
+      : '<span class="g-chip none">与所选目标无直接匹配，可作为组合参考</span>';
+    return '<button type="button" class="plan-card" role="tab" id="plan-tab-' + i + '" ' +
+      'aria-controls="plan-panel-' + i + '" aria-selected="' + (i === activeIdx ? 'true' : 'false') + '" ' +
+      'data-plan="' + i + '" tabindex="' + (i === activeIdx ? '0' : '-1') + '">' +
+      '<span class="pc-live">查看中</span>' +
+      '<div class="pc-head">' + ringSvg(p.risk_level) +
+        '<div class="pc-id"><h3>' + esc(p.label) + '</h3>' +
+        '<div class="pc-risk">风险档 ' + esc(p.risk_level) + ' · 产品上限 R' + esc(p.max_product_risk) + '</div></div>' +
+      '</div>' +
+      '<div class="pc-purpose"><span class="k">配置目的</span><p>' + esc(p.purpose) + '</p></div>' +
+      '<div class="pc-goals"><span class="k">匹配您的目标</span><div class="chips">' + goalHtml + '</div></div>' +
+      '<div class="pc-stats">' +
+        '<div><span>权益仓位</span><b>' + pct(eq, 1) + '</b></div>' +
+        '<div><span>固收仓位</span><b>' + pct(fi, 1) + '</b></div>' +
+        '<div><span>5 年累计</span><b>' + (bt5 && bt5.available ? signed(bt5.cumulative_return_pct) : '—') + '</b></div>' +
+      '</div>' +
+    '</button>';
+  }).join('');
+  $id('plan-cards').innerHTML = cardsHtml;
+
+  $id('invest-aside').innerHTML = '共 ' + plans.length + ' 套风险类型方案 · 回测截至 ' + esc(meta.backtest_as_of_month);
+
+  /* ---------- donut & chart svg ---------- */
+  function arcPath(cx, cy, r0, r1, a0, a1) {
+    if (a1 - a0 >= Math.PI * 2 - 1e-6) { a1 = a0 + Math.PI * 2 - 0.0001; }
+    var large = (a1 - a0) > Math.PI ? 1 : 0;
+    function pt(r, a) { return (cx + r * Math.cos(a)).toFixed(2) + ' ' + (cy + r * Math.sin(a)).toFixed(2); }
+    return 'M ' + pt(r1, a0) + ' A ' + r1 + ' ' + r1 + ' 0 ' + large + ' 1 ' + pt(r1, a1) +
+      ' L ' + pt(r0, a1) + ' A ' + r0 + ' ' + r0 + ' 0 ' + large + ' 0 ' + pt(r0, a0) + ' Z';
+  }
+  function donutSvg(acs, subLabel) {
+    var size = 200, cx = 100, cy = 100, r1 = 98, r0 = 66;
+    var total = acs.reduce(function (s, a) { return s + Number(a.weight_pct); }, 0) || 100;
+    var angle = -Math.PI / 2, paths = '';
+    acs.forEach(function (a, i) {
+      var wt = Number(a.weight_pct);
+      if (wt <= 0) return;
+      var sweep = wt / total * Math.PI * 2;
+      var a0 = angle, a1 = angle + sweep; angle = a1;
+      var color = AC_COLORS[a.asset_class] || (i % 2 ? '#8C8C8C' : '#BFBFBF');
+      paths += '<path d="' + arcPath(cx, cy, r0, r1, a0, a1) + '" fill="' + color + '">' +
+        '<title>' + esc(a.label) + ' ' + pct(wt, 1) + ' · ' + money0(a.amount_cny) + '</title></path>';
+    });
+    return '<svg class="donut" viewBox="0 0 ' + size + ' ' + size + '" role="img" aria-label="大类资产配置环形图">' +
+      paths +
+      '<text x="' + cx + '" y="' + (cy - 1) + '" text-anchor="middle" class="donut-big">' + Math.round(total) + '%</text>' +
+      '<text x="' + cx + '" y="' + (cy + 17) + '" text-anchor="middle" class="donut-sub">' + esc(subLabel || '配置权重') + '</text>' +
+      '</svg>';
+  }
+  function backtestChart(bt, uid, baseline) {
+    var W = 520, H = 236, ml = 40, mr = 10, mt = 24, mb = 30;
+    var baseMap = {};
+    (baseline || []).forEach(function (b) { if (b.available) baseMap[b.horizon_years] = Number(b.cumulative_return_pct); });
+    var vals = [0];
+    bt.forEach(function (b) {
+      if (b.available) { vals.push(Number(b.cumulative_return_pct)); vals.push(Number(b.annualized_return_pct)); }
+    });
+    Object.keys(baseMap).forEach(function (h) { vals.push(baseMap[h]); });
+    var maxV = Math.max.apply(null, vals), minV = Math.min.apply(null, vals);
+    var yMax = Math.max(20, Math.ceil(maxV * 1.12 / 10) * 10);
+    var yMin = Math.min(0, Math.floor(minV * 1.12 / 10) * 10);
+    if (yMax <= yMin) yMax = yMin + 20;
+    var plotW = W - ml - mr, plotH = H - mt - mb;
+    function Y(v) { return mt + (yMax - v) / (yMax - yMin) * plotH; }
+    var band = plotW / Math.max(bt.length, 1);
+    var bw = Math.min(42, band * 0.40);
+    var grid = '', bars = '', labels = '', pts = [], basePts = [];
+    for (var v = yMin; v <= yMax + 0.001; v += 10) {
+      grid += '<line x1="' + ml + '" y1="' + Y(v).toFixed(1) + '" x2="' + (W - mr) + '" y2="' + Y(v).toFixed(1) + '" stroke="' + (v === 0 ? '#CFCBC4' : '#EEECE8') + '" stroke-width="1"/>';
+      grid += '<text x="' + (ml - 8) + '" y="' + (Y(v) + 3.5).toFixed(1) + '" text-anchor="end" class="ax">' + v + '%</text>';
+    }
+    var y0 = Y(0);
+    bt.forEach(function (b, i) {
+      var cx = ml + band * i + band / 2;
+      var x0 = cx - bw / 2;
+      labels += '<text x="' + cx.toFixed(1) + '" y="' + (H - 9) + '" text-anchor="middle" class="xl">' + esc(b.horizon_years) + ' 年</text>';
+      if (!b.available) {
+        bars += '<rect x="' + x0.toFixed(1) + '" y="' + (y0 - 2).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="2" fill="#DDD9D2"/>';
+        labels += '<text x="' + cx.toFixed(1) + '" y="' + (y0 - 9).toFixed(1) + '" text-anchor="middle" class="bar-l na">—</text>';
+        return;
+      }
+      var yy = Y(b.cumulative_return_pct);
+      var top = Math.min(yy, y0), h = Math.max(Math.abs(yy - y0), 0.8);
+      var fill = b.used_proxy ? 'url(#hatch' + uid + ')' : '#DB0011';
+      bars += '<rect x="' + x0.toFixed(1) + '" y="' + top.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + fill + '">' +
+        '<title>' + esc(b.horizon_years) + ' 年累计收益 ' + signed(b.cumulative_return_pct) + (b.used_proxy ? '（含代理模拟段）' : '') + '</title></rect>';
+      var ly = b.cumulative_return_pct >= 0 ? top - 7 : top + h + 13;
+      labels += '<text x="' + cx.toFixed(1) + '" y="' + ly.toFixed(1) + '" text-anchor="middle" class="bar-l">' + signed(b.cumulative_return_pct) + '</text>';
+      pts.push({ cx: cx, cy: Y(b.annualized_return_pct), v: b.annualized_return_pct, hz: b.horizon_years });
+      if (baseMap[b.horizon_years] != null) basePts.push({ cx: cx, cy: Y(baseMap[b.horizon_years]), v: baseMap[b.horizon_years], hz: b.horizon_years });
+    });
+    var line = '', dots = '';
+    if (pts.length > 1) {
+      line = '<polyline points="' + pts.map(function (p) { return p.cx.toFixed(1) + ',' + p.cy.toFixed(1); }).join(' ') +
+        '" fill="none" stroke="#1F2937" stroke-width="1.6" stroke-linejoin="round"/>';
+    }
+    dots = pts.map(function (p) {
+      return '<circle cx="' + p.cx.toFixed(1) + '" cy="' + p.cy.toFixed(1) + '" r="3.4" fill="#fff" stroke="#1F2937" stroke-width="1.8">' +
+        '<title>' + esc(p.hz) + ' 年年化收益 ' + signed(p.v) + '</title></circle>';
+    }).join('');
+    var baseLine = '', baseDots = '';
+    if (basePts.length > 1) {
+      baseLine = '<polyline points="' + basePts.map(function (p) { return p.cx.toFixed(1) + ',' + p.cy.toFixed(1); }).join(' ') +
+        '" fill="none" stroke="#8A8780" stroke-width="1.6" stroke-dasharray="5 4" stroke-linejoin="round"/>';
+    }
+    baseDots = basePts.map(function (p) {
+      return '<circle cx="' + p.cx.toFixed(1) + '" cy="' + p.cy.toFixed(1) + '" r="3.2" fill="#fff" stroke="#8A8780" stroke-width="1.6">' +
+        '<title>现状组合 ' + esc(p.hz) + ' 年累计 ' + signed(p.v) + '</title></circle>';
+    }).join('');
+    return '<svg class="bt-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="1 至 5 年回测收益图">' +
+      '<defs><pattern id="hatch' + uid + '" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<rect width="5" height="5" fill="#F7D6D6"/><line x1="0" y1="0" x2="0" y2="5" stroke="#DB0011" stroke-width="2"/></pattern></defs>' +
+      grid + bars + labels + baseLine + line + baseDots + dots + '</svg>';
+  }
+
+  /* ---------- plan panel ---------- */
+  function viewInline(v) {
+    if (!v) return '';
+    var cls = VIEW_CLS[v.view_code] || 'neu';
+    return '<span class="vb ' + cls + '">' + esc(v.view_label) + '</span>';
+  }
+  function backtestTable(bt, baseline) {
+    var extra = baseline ? 1 : 0;
+    var baseMap = {};
+    (baseline || []).forEach(function (b) { if (b.available) baseMap[b.horizon_years] = Number(b.cumulative_return_pct); });
+    var rows = bt.map(function (b) {
+      if (!b.available) {
+        return '<tr><td class="t-strong">' + esc(b.horizon_years) + ' 年</td>' +
+          '<td class="na" colspan="' + (8 + extra) + '">不可用 — 需 ' + esc(b.months_required) + ' 个月，缺 ' + esc(b.missing_months) + ' 个月' +
+          (b.reason ? '（' + esc(b.reason) + '）' : '') + '</td></tr>';
+      }
+      var dd = b.max_drawdown_pct === 0 ? '<span class="ret-zero">0.00%</span>'
+        : '<span class="ret-neg">' + nf(b.max_drawdown_pct, 2).replace('-', '−') + '%</span>';
+      var names = (b.proxy_indices || []).map(idxLabel);
+      var src = b.used_proxy
+        ? '<span class="proxy-flag" title="' + esc(names.join('；')) + '">含代理 †</span>'
+        : '实际序列';
+      var cmp = '';
+      if (extra) {
+        var base = baseMap[b.horizon_years];
+        if (base == null) cmp = '<td class="num seq">—</td>';
+        else {
+          var diff = Number(b.cumulative_return_pct) - base;
+          cmp = '<td class="num ' + retCls(diff) + '">' + signed(diff) + '</td>';
+        }
+      }
+      return '<tr>' +
+        '<td class="t-strong">' + esc(b.horizon_years) + ' 年</td>' +
+        '<td class="t-range">' + esc(b.start_month) + ' — ' + esc(b.end_month) + '</td>' +
+        '<td class="num ' + retCls(b.cumulative_return_pct) + '">' + signed(b.cumulative_return_pct) + '</td>' +
+        cmp +
+        '<td class="num ' + retCls(b.annualized_return_pct) + '">' + signed(b.annualized_return_pct) + '</td>' +
+        '<td class="num">' + pct(b.annualized_volatility_pct) + '</td>' +
+        '<td class="num">' + dd + '</td>' +
+        '<td class="num">' + (b.sharpe == null ? '<span class="seq">—</span>' : nf(b.sharpe, 2)) + '</td>' +
+        '<td class="num">' + pct(b.positive_month_ratio_pct) + '</td>' +
+        '<td>' + src + '</td></tr>';
+    }).join('');
+    var used = {};
+    bt.forEach(function (b) { (b.proxy_indices || []).forEach(function (k) { used[k] = true; }); });
+    var usedKeys = Object.keys(used).sort();
+    var foot = usedKeys.length
+      ? '<p class="bt-foot">† 含代理指数模拟段（实际序列 / 净值不足的月份逐月以代理指数替代）—— 本表所用代理指数：' +
+        usedKeys.map(function (k) { return esc(idxLabel(k)); }).join('、') + '。</p>'
+      : '<p class="bt-foot">† 本表 1–5 年回测均使用产品实际月度序列，未使用代理指数。</p>';
+    return '<p class="scroll-hint">左右滑动查看完整回测表 →</p>' +
+      '<div class="tbl-wrap wide"><table class="tbl">' +
+      '<thead><tr><th>期限</th><th>回测区间</th><th class="num">累计收益</th>' +
+      (extra ? '<th class="num">较现状</th>' : '') +
+      '<th class="num">年化收益</th>' +
+      '<th class="num">年化波动</th><th class="num">最大回撤</th><th class="num">夏普比率</th>' +
+      '<th class="num">正收益月占比</th><th>数据来源</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody></table>' + foot + '</div>';
+  }
+  function productTable(p) {
+    var rows = (p.product_allocations || []).map(function (pr) {
+      var rl = Math.max(1, Math.min(5, Number(pr.risk_level) || 1));
+      return '<tr>' +
+        '<td><div class="pn">' + esc(pr.product_name) + '</div><div class="pc">' + esc(pr.product_code) + '</div></td>' +
+        '<td><span class="ptype">' + esc(TYPE_LABEL[pr.product_type] || pr.product_type) + '</span></td>' +
+        '<td><span class="risk rl' + rl + '" title="' + RISK_LABEL[rl] + '">R' + rl + ' · ' + RISK_SHORT[rl] + '</span></td>' +
+        '<td>' + esc(pr.asset_class_label) + '</td>' +
+        '<td class="num" style="font-weight:700">' + pct(pr.weight_pct, 1) + '</td>' +
+        '<td class="num" style="font-weight:700">' + money(pr.amount_cny) + '</td></tr>';
+    }).join('');
+    var sumW = (p.product_allocations || []).reduce(function (s, x) { return s + Number(x.weight_pct); }, 0);
+    var sumA = (p.product_allocations || []).reduce(function (s, x) { return s + Number(x.amount_cny); }, 0);
+    return '<p class="scroll-hint">左右滑动查看完整产品清单 →</p>' +
+      '<div class="tbl-wrap mid"><table class="tbl">' +
+      '<thead><tr><th>产品名称 / 代码</th><th>产品类型</th><th>风险等级</th><th>资产类别</th>' +
+      '<th class="num">权重</th><th class="num">金额（元）</th></tr></thead>' +
+      '<tbody>' + rows + '</tbody>' +
+      '<tfoot><tr><td colspan="4">合计 · ' + (p.product_allocations || []).length + ' 只产品</td>' +
+      '<td class="num">' + pct(sumW, 1) + '</td><td class="num">' + money(sumA) + '</td></tr></tfoot>' +
+      '</table></div>' +
+      '<p class="tbl-note">风险等级 R1–R5 对应 低 / 中低 / 中 / 中高 / 高风险，均为行内产品池标注口径；金额由方案金额按权重分摊、逐项四舍五入到分，尾差归入金额最大的产品，保证合计等于方案金额。</p>';
+  }
+
+  function planPanel(p, i) {
+    var acs = p.asset_class_allocation || [];
+    var baseBt = (HOLD && HOLD.backtest && HOLD.backtest.length) ? HOLD.backtest : null;
+    var baseLegend = baseBt ? '<span><i class="lg-dash"></i>现状组合累计</span>' : '';
+    var allocRows = acs.map(function (a) {
+      var v = a.monthly_view;
+      return '<li style="--c:' + (AC_COLORS[a.asset_class] || '#999') + '">' +
+        '<span class="dot"></span>' +
+        '<div class="al-main">' +
+          '<div class="al-row1"><span class="al-name">' + esc(a.label) + '</span>' + viewInline(v) + '</div>' +
+          (v ? '<div class="al-sum" title="' + esc(v.summary) + '">' + esc(v.summary) + '</div>' : '') +
+        '</div>' +
+        '<div class="al-num"><b>' + pct(a.weight_pct, 1) + '</b><span>' + money0(a.amount_cny) + '</span></div>' +
+      '</li>';
+    }).join('');
+
+    var warnBox = '';
+    if (p.warnings && p.warnings.length) {
+      warnBox = '<div class="plan-warn"><b>执行提示</b>' +
+        p.warnings.map(function (w) { return esc(w.message || w.code); }).join('；') + '</div>';
+    }
+
+    return '<article class="plan-panel" id="plan-panel-' + i + '" role="tabpanel" aria-labelledby="plan-tab-' + i + '" data-plan="' + i + '"' + (i === activeIdx ? '' : ' hidden') + '>' +
+      '<div class="panel-top">' +
+        '<div class="pt-left"><h3>' + esc(p.label) + '</h3>' +
+          '<span class="tag red">模型风险档 ' + esc(p.risk_level) + '</span>' +
+          '<span class="tag">产品风险上限 R' + esc(p.max_product_risk) + '</span>' +
+          '<span class="tag">' + esc((p.matched_goal_labels || []).length ? '匹配目标：' + p.matched_goal_labels.join('、') : '通用组合参考') + '</span>' +
+        '</div>' +
+        '<div class="pt-right"><span class="pt-amount">方案金额<b>' + money(p.plan_amount_cny) + '</b></span>' +
+          (p.executable ? '<span class="status ok">可执行</span>' : '<span class="status warn">低于起购门槛</span>') +
+        '</div>' +
+      '</div>' + warnBox +
+      '<div class="alloc-grid">' +
+        '<section class="alloc">' +
+          '<h4 class="blk-title">大类资产配置 <span class="blk-sub">权重 · 金额 · 当月观点标注</span></h4>' +
+          '<div class="alloc-body">' + donutSvg(acs) + '<ul class="alloc-list">' + allocRows + '</ul></div>' +
+        '</section>' +
+        '<section class="bt">' +
+          '<h4 class="blk-title">1–5 年历史回测 <span class="blk-sub">月度再平衡 · 未扣费税</span></h4>' +
+          '<div class="bt-legend">' +
+            '<span><i class="lg-bar"></i>累计收益（实际序列）</span>' +
+            '<span><i class="lg-bar proxy"></i>含代理模拟段</span>' +
+            '<span><i class="lg-line"></i>年化收益</span>' +
+            baseLegend +
+          '</div>' +
+          backtestChart(p.backtest || [], 'p' + i, baseBt) +
+        '</section>' +
+      '</div>' +
+      '<section class="sub-sec">' +
+        '<h4 class="blk-title">回测明细 <span class="blk-sub">期限 · 收益 · 风险 · 数据来源' + (baseBt ? ' · 较现状' : '') + '</span></h4>' +
+        backtestTable(p.backtest || [], baseBt) +
+      '</section>' +
+      '<section class="sub-sec">' +
+        '<h4 class="blk-title">产品配置清单 <span class="blk-sub">行内产品池 · 按模型槽位顺序</span></h4>' +
+        productTable(p) +
+      '</section>' +
+    '</article>';
+  }
+
+  $id('plan-panels').innerHTML = plans.map(planPanel).join('');
+
+  /* ---------- tab switching ---------- */
+  var tablist = $id('plan-cards');
+  var tabs = Array.prototype.slice.call(tablist.querySelectorAll('.plan-card'));
+  function selectPlan(idx, focus) {
+    idx = String(idx);
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-plan') === idx;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.setAttribute('tabindex', on ? '0' : '-1');
+      if (on && focus) t.focus();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.plan-panel'), function (pnl) {
+      pnl.hidden = pnl.getAttribute('data-plan') !== idx;
+    });
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { selectPlan(t.getAttribute('data-plan'), false); });
+  });
+  tablist.addEventListener('keydown', function (e) {
+    var cur = tabs.findIndex(function (t) { return t.getAttribute('aria-selected') === 'true'; });
+    if (cur < 0) return;
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+      e.preventDefault(); selectPlan(tabs[(cur + 1) % tabs.length].getAttribute('data-plan'), true);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+      e.preventDefault(); selectPlan(tabs[(cur - 1 + tabs.length) % tabs.length].getAttribute('data-plan'), true);
+    }
+  });
+
+  /* ---------- 02 insurance ---------- */
+  (function renderInsurance() {
+    if (!ins || !ins.lifecycle_stage) return;
+    var cur = ins.lifecycle_stage;
+    var curMin = Number(cur.age_min), curMax = Number(cur.age_max);
+    var tl = '<ol class="lifecycle" aria-label="生命周期阶段">' + STAGES.map(function (s) {
+      var active = s.code === cur.code || (curMin === s.min && curMax === s.max);
+      var past = s.max < curMin;
+      return '<li class="lc' + (active ? ' is-active' : '') + (past ? ' is-past' : '') + '">' +
+        '<span class="lc-dot" aria-hidden="true"></span>' +
+        '<span class="lc-age">' + s.min + '–' + s.max + ' 岁</span>' +
+        '<span class="lc-name">' + esc(s.label) + (active ? '<em>当前</em>' : '') + '</span>' +
+      '</li>';
+    }).join('') + '</ol>';
+    $id('lc-timeline').innerHTML = tl;
+
+    $id('ins-aside').innerHTML = '生命周期阶段 · ' + esc(cur.label) + '（' + esc(cur.age_min) + '–' + esc(cur.age_max) + ' 岁）';
+
+    var others = (ins.priority_directions || []).slice(1);
+    var dirHtml = others.length ? others.map(function (d) {
+      var types = (d.allowed_insurance_type_labels || []).map(function (t) {
+        return '<span class="type-tag">' + esc(t) + '</span>';
+      }).join('');
+      return '<div class="dir">' +
+        '<span class="dir-no">' + (d.priority < 10 ? '0' : '') + esc(d.priority) + '</span>' +
+        '<div class="dir-body">' +
+          '<h4>' + esc(d.label) + '</h4>' +
+          '<p>' + esc(d.core_role || '') + '</p>' +
+          (types ? '<div class="dir-types"><span class="lbl">适配类别</span>' + types + '</div>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('') : '<p class="tbl-note" style="margin-top:8px">当前画像下仅命中一个优先方向。</p>';
+
+    var recTypes = (ins.recommended_insurance_types || []).map(function (t) {
+      return '<span class="type-chip">' + esc(t.label) + '</span>';
+    }).join('');
+
+    var candRows = (ins.candidate_products || []).map(function (c) {
+      var rl = Math.max(1, Math.min(5, Number(c.risk_level) || 1));
+      return '<tr>' +
+        '<td><div class="pn">' + esc(c.product_name) + '</div><div class="pc">' + esc(c.product_code) + '</div></td>' +
+        '<td>' + esc(c.insurance_type_label || '') + '</td>' +
+        '<td class="num"><span class="risk rl' + rl + '">R' + rl + '</span></td>' +
+      '</tr>';
+    }).join('');
+
+    $id('ins-body').innerHTML =
+      '<div class="primary">' +
+        '<div class="primary-l">' +
+          '<div class="eyebrow">当下最重要的配置方向 · 优先顺位 01</div>' +
+          '<h3>' + esc(ins.primary_direction ? ins.primary_direction.label : '') + '</h3>' +
+          '<div class="primary-meta">' + esc(cur.label) + '（' + esc(cur.age_min) + '–' + esc(cur.age_max) + ' 岁）· ' + esc(cur.summary || '') + '</div>' +
+        '</div>' +
+        '<div class="primary-r">' +
+          '<div class="eyebrow">配置的核心作用</div>' +
+          '<p>' + esc(ins.core_role || '') + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="ins-grid">' +
+        '<section>' +
+          '<h4 class="ins-sub">其他优先方向</h4>' +
+          dirHtml +
+        '</section>' +
+        '<section>' +
+          '<h4 class="ins-sub">推荐保险类别</h4>' +
+          '<div class="rec-types">' + recTypes + '</div>' +
+          '<h4 class="ins-sub">行内候选产品</h4>' +
+          '<div class="cand-tbl tbl-wrap"><table class="tbl">' +
+            '<thead><tr><th>产品名称 / 代码</th><th>保险类别</th><th class="num">风险</th></tr></thead>' +
+            '<tbody>' + candRows + '</tbody>' +
+          '</table></div>' +
+          '<p class="tbl-note">按推荐类别顺序、每类最多 2 只、合计最多 8 只，仅按类别与产品代码排序，不按收益排序，不构成个别产品推荐；产品在售状态与条款以行内系统为准。</p>' +
+        '</section>' +
+      '</div>' +
+      '<div class="disclaimer"><b>免责声明</b>' + esc(ins.disclaimer || '') + '</div>';
+  })();
+
+  /* ---------- 03 monthly view ---------- */
+  (function renderViews() {
+    var head = '';
+    if (mv.available && mv.view_month) {
+      var fallback = !!mv.fallback || (mv.view_month !== mv.requested_month);
+      head = '<span class="month-pill' + (fallback ? ' fallback' : '') + '">' +
+        (fallback ? '回退展示：' + fmonth(mv.view_month) : '观点月份：' + fmonth(mv.view_month)) + '</span>';
+    }
+    $id('view-head').innerHTML = head;
+
+    if (!mv.available) {
+      $id('views-body').innerHTML = '<div class="view-empty">暂无本月观点数据（' + esc(mv.requested_month || '') + '），投资配置与保险配置模块不受影响。</div>';
+      return;
+    }
+    var fallbackNote = mv.fallback
+      ? '<div class="fallback-note">未配置 ' + fmonth(mv.requested_month) + ' 观点，当前展示为 ' + fmonth(mv.view_month) + ' 观点（最近可用月份）。</div>'
+      : '';
+
+    var items = (mv.items || []).slice().sort(function (a, b) { return (a.display_order || 0) - (b.display_order || 0); });
+    var rows = items.map(function (it) {
+      var cls = VIEW_CLS[it.view_code] || 'neu';
+      return '<div class="view-row">' +
+        '<div class="view-id"><span class="scope">' + esc(SCOPE_LABEL[it.scope] || it.scope) + '</span>' +
+          '<span class="target">' + esc(it.target_label) + '</span></div>' +
+        '<p class="view-sum">' + esc(it.summary) + '</p>' +
+        '<span class="view-badge ' + cls + '">' + esc(it.view_label) + '</span>' +
+      '</div>';
+    }).join('');
+
+    $id('views-body').innerHTML = fallbackNote +
+      '<div class="view-list">' + rows + '</div>' +
+      '<div class="view-note">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><path d="M12 7.6v.6"/></svg>' +
+        '<span>以上观点按展示顺序排列，并已同步标注在 02 投资配置方案的大类资产行内；观点为投研摘要，仅作展示，不改变配置权重与回测口径。</span>' +
+      '</div>';
+  })();
+
+  /* ---------- footer meta ---------- */
+  $id('fn-date').textContent = meta.report_date || '';
+  $id('fn-asof').textContent = meta.backtest_as_of_month || '';
+  $id('fn-model').textContent = meta.model_version || '';
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>一页通 · 成长型队伍版</title>
+<style>
+  :root{
+    --ink:#16202E;
+    --sub:#5B6878;
+    --accent:#1D4E89;
+    --line:#DCE3EC;
+    --tint:#F5F8FC;
+  }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  html,body{ background:#E8EDF3; }
+  body{
+    font-family:"Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+    color:var(--ink);
+    -webkit-print-color-adjust:exact; print-color-adjust:exact;
+  }
+  .page{
+    width:297mm; height:210mm;
+    margin:10mm auto; padding:11mm 13mm 8mm;
+    background:#fff;
+    box-shadow:0 5mm 14mm rgba(22,32,46,.16);
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+
+  header{ display:flex; justify-content:space-between; align-items:flex-start; gap:8mm; }
+  .label{
+    font-size:8.6pt; letter-spacing:1.2pt; color:var(--accent);
+    font-weight:700; margin-bottom:2.4mm;
+  }
+  h1{ font-size:25pt; line-height:1.2; letter-spacing:.4pt; font-weight:800; }
+  .sub{ margin-top:2.2mm; font-size:11pt; color:var(--sub); line-height:1.5; }
+  .meta{ text-align:right; font-size:8.4pt; color:#7A8797; line-height:1.9; white-space:nowrap; padding-top:1mm; }
+  .meta b{ display:block; color:var(--ink); font-size:9pt; font-weight:700; }
+
+  .band{
+    margin-top:5.5mm; padding:2.8mm 0;
+    border-top:1px solid var(--line); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:3.2mm;
+    font-size:9.2pt; color:var(--sub);
+  }
+  .band b{ color:var(--ink); font-weight:700; }
+  .band .sep{ color:#B9C4D2; }
+  .band .note{ margin-left:auto; color:#8A96A6; font-size:8.2pt; }
+
+  .grid{
+    margin-top:5mm; flex:1;
+    display:grid; grid-template-columns:1fr 1.2fr 1fr;
+  }
+  .col{ padding:0 8mm; display:flex; flex-direction:column; }
+  .col:first-child{ padding-left:0; }
+  .col:last-child{ padding-right:0; }
+  .col + .col{ border-left:1px solid var(--line); }
+  .col.spread{ justify-content:space-between; }
+  h2{
+    font-size:11.2pt; font-weight:800; letter-spacing:.4pt;
+    padding-bottom:2.2mm; margin-bottom:4mm;
+    border-bottom:2px solid var(--accent);
+    display:flex; align-items:baseline; gap:2.2mm;
+  }
+  h2 span{ font-size:8.3pt; color:#8A96A6; font-weight:400; letter-spacing:0; }
+
+  .moment{ margin-bottom:2.8mm; display:flex; gap:3mm; }
+  .moment.bottom{ margin-top:auto; margin-bottom:0; }
+  .moment .t{
+    flex:0 0 13mm; font-size:9pt; font-weight:700; color:var(--accent);
+    line-height:1.78; letter-spacing:.2pt;
+  }
+  .moment p{ font-size:9.2pt; line-height:1.78; color:#33404F; }
+  .moment p b{ color:var(--ink); font-weight:700; }
+
+  .item{ margin-bottom:2.8mm; }
+  .item h3{
+    font-size:9.7pt; font-weight:700; color:var(--accent);
+    margin-bottom:.7mm; letter-spacing:.3pt;
+  }
+  .item p{ font-size:9.2pt; line-height:1.78; color:#33404F; }
+  .item p b{ font-weight:700; color:var(--ink); }
+
+  .quote{
+    margin-top:auto; padding:2.8mm 3.4mm;
+    background:var(--tint); border-left:2.6px solid #9DB6D6;
+    font-size:9pt; line-height:1.75; color:#3C4A5B;
+  }
+  .quote b{ color:var(--ink); }
+
+  .trial{ font-size:9.6pt; line-height:1.9; color:#33404F; }
+  .trial b{ color:var(--ink); }
+  .trial .big{
+    font-size:11.4pt; font-weight:700; color:var(--ink); letter-spacing:.2pt;
+    padding-bottom:3mm; margin-bottom:3mm; border-bottom:1px dashed #CBD6E4;
+  }
+  .trial .big em{ font-style:normal; color:#B9C4D2; margin:0 1.6mm; }
+  .rows{ margin:2.6mm 0 3.4mm; }
+  .rows div{ display:flex; gap:2.4mm; font-size:9.3pt; line-height:1.8; margin-bottom:1.2mm; }
+  .rows span:first-child{ color:#8A96A6; flex:0 0 17mm; }
+  .rows span:last-child{ color:#33404F; }
+  .ask{
+    margin-top:auto; padding:3mm 3.4mm;
+    background:#F3F6FA; border:1px solid #E1E8F1;
+    font-size:9.2pt; line-height:1.8;
+  }
+  .ask b{ color:var(--accent); }
+
+  footer{
+    margin-top:3.6mm; padding-top:2.4mm; border-top:1px solid var(--line);
+    display:flex; justify-content:space-between; gap:6mm;
+    font-size:8.2pt; color:#7A8797;
+  }
+  footer b{ color:#4A5768; font-weight:700; }
+
+  @page{ size:A4 landscape; margin:0; }
+  @media print{
+    html,body{ background:#fff; }
+    .page{ margin:0; box-shadow:none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header>
+    <div>
+      <div class="label">一页通　·　成长型队伍版</div>
+      <h1>不是不努力，是每天都在从零开始</h1>
+      <div class="sub">小智在成长型队伍的用法：把下一步递到手边，让他先跑起来。</div>
+    </div>
+    <div class="meta">
+      <b>小智银行宣讲 · 管理者与培训负责人版</b>
+      2026 年 12 月　｜　金智东博（北京）教育科技有限公司
+    </div>
+  </header>
+
+  <div class="band">
+    <b>四方没变：</b>
+    <span>行方定目标</span><span class="sep">·</span>
+    <span>导师出方法</span><span class="sep">·</span>
+    <span>理财经理面对客户</span><span class="sep">·</span>
+    <span>小智在中间，把方法变成成果</span>
+    <span class="note">配套图《什么是小智》另附，图内文字不改</span>
+  </div>
+
+  <div class="grid">
+
+    <section class="col">
+      <h2>一位经理的一天<span>问题不在人</span></h2>
+
+      <div class="moment">
+        <div class="t">08:30</div>
+        <p>打开系统，几百个客户，不知道先找谁。</p>
+      </div>
+
+      <div class="moment">
+        <div class="t">挑一个</div>
+        <p>家里什么情况、上次聊到哪、这次开口说什么、他问收益怎么答——从零想一遍，一上午过去了，一个电话没打。</p>
+      </div>
+
+      <div class="moment">
+        <div class="t">下午</div>
+        <p>打了两个，一个没接，一个说再考虑。想记一笔，不知道记在哪，索性不记了。<b>第二天，还是从零开始。</b></p>
+      </div>
+
+      <div class="moment">
+        <div class="t">早会</div>
+        <p>会上目标讲得很清楚，散会以后每个人面对的，还是自己那几百个客户。中间那一段，没人帮他接。</p>
+      </div>
+
+      <div class="moment bottom">
+        <div class="t">培训</div>
+        <p>课上听得懂，因为给的是完整案例；回到网点，手里只有半截信息。不是没学，是没人把它接到具体这个客户身上。</p>
+      </div>    </section>
+
+    <section class="col">
+      <h2>小智接的四个动作<span>不是替他做客户</span></h2>
+
+      <div class="item">
+        <h3>找谁</h3>
+        <p>到期、波动、提过的家事、三个月没联系——不用他记，按客户归到一起。</p>
+      </div>
+
+      <div class="item">
+        <h3>为什么找</h3>
+        <p>第一行是依据，不是话术：12 月 25 日定存到期，上次提过想给孙子留一笔教育金。<b>有依据，开口才不心虚。</b></p>
+      </div>
+
+      <div class="item">
+        <h3>怎么开口</h3>
+        <p>这次的目标、从哪句话切进去、哪句话别说，加一段话术初稿。初稿必须改成自己的话，照念客户一听就出来。</p>
+      </div>
+
+      <div class="item">
+        <h3>记一句</h3>
+        <p>接通记结果，没接通就记没接通，待办照样完成。看的是有没有及时去试，不是有没有成交。</p>
+      </div>
+
+      <div class="item">
+        <h3>卡住时</h3>
+        <p>可以不带客户信息发一个求助，只说自己试过什么。导师回一句示范、留一个练习要求，回复完权限收回；下次遇到同类客户，卡片里就有这条示范。</p>
+      </div>
+
+      <div class="quote">
+        记完这一句，<b>17:00 出一份反馈</b>：今天哪类动作最少、明天改哪一个动作。它不是日报，是第二天要用的东西——所以我们也从不拿“打开率”当指标。
+      </div>
+    </section>
+
+    <section class="col">
+      <h2>怎么试<span>不铺全行</span></h2>
+
+      <div class="trial">
+        <div class="big">一个网点<em>·</em>一批经理<em>·</em>四周</div>
+
+        <div class="rows">
+          <div><span>公开看</span><span>客户经营数量、经营动作、经营结果</span></div>
+          <div><span>过程数</span><span>记录率、求助闭环</span></div>
+          <div><span>不排名</span><span>不翻客户明细，不碰行方考核，不逼成交</span></div>
+          <div><span>先交四样</span><span>账号、名单、一轮培训、一条链的真实记录</span></div>
+          <div><span>四种失败</span><span>不用、假用、越界、承诺过头，各有检查办法</span></div>
+        </div>
+
+        <div class="ask">
+          <b>请行方定三件事：</b>哪个网点、哪批经理、四周后谁来听结果。<br>
+          四周后先看一条链：客户多了几个、动作有没有做、结果有没有动。
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <div><b>边界：</b>不承诺销量与收益　·　不排名不通报　·　未接通照实记　·　不直连行内 CRM　·　不自动入库　·　不群发</div>
+    <div>不替经理做决定　｜　不把 AI 建议说成投资建议</div>
+  </footer>
+
+</div>
+</body>
+</html>

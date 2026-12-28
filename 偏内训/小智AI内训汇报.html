@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从 AI 到小智｜内部培训现场演示</title>
+<style>
+  :root {
+    --bg: #f1ede4;
+    --bg-accent: #e7e0d2;
+    --paper: #fffdf8;
+    --paper-2: #faf7ef;
+    --paper-3: #f3eee2;
+    --ink: #1b2733;
+    --ink-2: #3f4b57;
+    --muted: #74808c;
+    --line: #e2dacb;
+    --line-strong: #cfc4b0;
+    --accent: #1f5c57;
+    --accent-strong: #164641;
+    --accent-soft: #e6f1ef;
+    --amber: #a86612;
+    --amber-soft: #fbf1df;
+    --blue: #2f5da8;
+    --blue-soft: #eaf1fb;
+    --red: #b42318;
+    --red-soft: #fdecea;
+    --green: #1e6b4a;
+    --green-soft: #e6f2eb;
+    --violet: #6b4fa3;
+    --violet-soft: #f1ecfa;
+    --watch: #8a3d5c;
+    --watch-soft: #f7e9ef;
+    --shadow: 0 2px 4px rgba(27, 39, 51, .03), 0 18px 40px rgba(27, 39, 51, .07);
+    --shadow-sm: 0 1px 2px rgba(27, 39, 51, .04), 0 6px 18px rgba(27, 39, 51, .05);
+    --radius: 16px;
+    --chrome-top: 97px;
+    --chrome-bottom: 58px;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: #0f161d;
+    color: var(--ink);
+    font-family: "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", "Segoe UI", sans-serif;
+    font-size: 14px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+  }
+  /* 固定 1366×768 设计画布，由 JS 等比缩放铺满任意 16:9 全屏 */
+  #app {
+    position: absolute; left: 0; top: 0; width: 1366px; height: 768px;
+    transform-origin: top left; overflow: hidden;
+    background: radial-gradient(1200px 500px at 15% -10%, var(--bg-accent), transparent 70%), var(--bg);
+  }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus-visible, a:focus-visible { outline: 3px solid rgba(31, 92, 87, .32); outline-offset: 2px; }
+  h1, h2, h3, h4 { margin: 0; line-height: 1.32; letter-spacing: -.01em; }
+  p { margin: 0; }
+  strong { color: var(--ink); font-weight: 700; }
+  code { font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; font-size: .92em; background: var(--paper-3); padding: 1px 5px; border-radius: 5px; }
+
+  /* ---------- 顶部 ---------- */
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+    background: rgba(255, 253, 248, .93);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1480px; margin: 0 auto; height: 55px; padding: 0 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .brand-mark {
+    width: 34px; height: 34px; flex: 0 0 34px; border-radius: 10px;
+    background: var(--accent); color: #fff; display: grid; place-items: center;
+    font-weight: 800; font-size: 16px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15);
+  }
+  .brand-title { font-weight: 800; font-size: 15px; line-height: 1.2; white-space: nowrap; }
+  .brand-sub { font-size: 11.5px; color: var(--muted); line-height: 1.3; white-space: nowrap; }
+  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+  .seg {
+    display: inline-flex; background: var(--paper-3); border: 1px solid var(--line);
+    border-radius: 10px; padding: 2px; gap: 2px;
+  }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted);
+    padding: 5px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .seg button[aria-pressed="true"] { background: var(--paper); color: var(--accent); box-shadow: var(--shadow-sm); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink-2);
+    padding: 6px 11px; border-radius: 9px; font-size: 12.5px; font-weight: 600; white-space: nowrap;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+  .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 8px; }
+  .part-rail {
+    max-width: 1480px; margin: 0 auto; padding: 0 22px 6px;
+    display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none;
+  }
+  .part-rail::-webkit-scrollbar { display: none; }
+  .rail-item {
+    flex: 0 0 auto; border: 0; background: transparent; color: var(--muted);
+    font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 999px; white-space: nowrap;
+    transition: background .15s, color .15s;
+  }
+  .rail-item:hover { background: var(--paper-3); color: var(--ink-2); }
+  .rail-item.active { background: var(--accent); color: #fff; }
+  .progress-track { height: 3px; background: transparent; }
+  .progress-bar { height: 100%; width: 0; background: linear-gradient(90deg, var(--accent), #3f8f86); transition: width .25s ease; }
+
+  /* ---------- 舞台与幻灯片 ---------- */
+  #stage {
+    height: 100%; padding-top: var(--chrome-top); padding-bottom: var(--chrome-bottom);
+    display: flex; justify-content: center; align-items: stretch;
+  }
+  .slide { display: none; width: 100%; max-width: 1460px; height: 100%; padding: 10px 22px; }
+  .slide.active { display: block; animation: fadeIn .2s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .slide.active { animation: none; } }
+  .slide-inner {
+    height: 100%; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 18px;
+    box-shadow: var(--shadow); padding: 20px 28px 18px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .slide-head { flex: 0 0 auto; }
+  .eyebrow {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; font-weight: 800;
+    letter-spacing: .07em; color: var(--accent); background: var(--accent-soft);
+    padding: 3px 10px; border-radius: 999px; margin-bottom: 7px;
+  }
+  .slide-title { font-size: clamp(22px, 2.25vw, 31px); font-weight: 850; letter-spacing: -.02em; }
+  .slide-title .accent { color: var(--accent); }
+  .slide-lead { color: var(--ink-2); font-size: 13.6px; line-height: 1.65; margin-top: 6px; max-width: 1180px; }
+  .slide-body { flex: 1 0 auto; display: flex; flex-direction: column; justify-content: space-evenly; gap: 10px; }
+  .sec-title { font-size: 14.5px; font-weight: 800; margin: 4px 0 0; display: flex; align-items: center; gap: 7px; color: var(--ink); }
+  .sec-title::before { content: ""; width: 4px; height: 15px; border-radius: 4px; background: var(--accent); display: inline-block; }
+
+  /* ---------- 卡片与网格 ---------- */
+  .grid { display: grid; gap: 10px; }
+  .grid.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .card {
+    position: relative; display: flex; flex-direction: column; gap: 5px; text-align: left;
+    background: var(--paper-2); border: 1px solid var(--line); border-radius: 13px;
+    padding: 11px 13px; color: var(--ink);
+    transition: border-color .15s, transform .15s, box-shadow .15s, background .15s;
+  }
+  button.card { width: 100%; font: inherit; }
+  button.card:hover, .card.clickable:hover { border-color: var(--accent); background: #fff; transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .card h3 { font-size: 15px; font-weight: 800; line-height: 1.35; }
+  .card-summary { font-size: 12.6px; line-height: 1.62; color: var(--ink-2); }
+  .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; padding-top: 3px; }
+  .card-open { font-size: 11px; color: var(--muted); white-space: nowrap; }
+  button.card:hover .card-open { color: var(--accent); }
+  .compact .card { padding: 9px 12px; }
+  .compact .card h3 { font-size: 13.8px; }
+  .compact .card-summary { font-size: 12px; }
+  .compact .card-open { display: none; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap; line-height: 1.5;
+    background: var(--paper-3); color: var(--ink-2);
+  }
+  .chip.ok { background: var(--green-soft); color: var(--green); }
+  .chip.warn { background: var(--amber-soft); color: var(--amber); }
+  .chip.risk { background: var(--red-soft); color: var(--red); }
+  .chip.plan { background: var(--violet-soft); color: var(--violet); }
+  .chip.watch { background: var(--watch-soft); color: var(--watch); }
+  .chip.info { background: var(--blue-soft); color: var(--blue); }
+  .status-chip { align-self: flex-start; margin-top: auto; }
+
+  /* ---------- 流程节点 ---------- */
+  .pipeline { display: grid; gap: 9px; }
+  .pipe-item {
+    position: relative; display: flex; flex-direction: column; gap: 4px; text-align: left;
+    background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px 11px; color: var(--ink); font: inherit; width: 100%;
+    transition: border-color .15s, transform .15s, box-shadow .15s, background .15s;
+  }
+  button.pipe-item:hover { border-color: var(--accent); background: #fff; transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .pipe-num {
+    display: inline-grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px;
+    border-radius: 7px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 800; align-self: flex-start;
+  }
+  .pipe-item h4 { font-size: 13.6px; font-weight: 800; }
+  .pipe-sub { font-size: 11.8px; line-height: 1.55; color: var(--ink-2); }
+  .pipe-item .chip { align-self: flex-start; margin-top: auto; white-space: normal; }
+  .pipe-open { position: absolute; top: 10px; right: 10px; font-size: 11px; color: var(--muted); }
+
+  /* ---------- 三个维度 ---------- */
+  .dims { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+  .dim-card {
+    display: flex; flex-direction: column; gap: 7px; text-align: left; font: inherit; color: var(--ink);
+    background: var(--paper-2); border: 1px solid var(--line); border-top: 4px solid var(--accent);
+    border-radius: 13px; padding: 12px 13px;
+    transition: border-color .15s, transform .15s, box-shadow .15s, background .15s;
+  }
+  .dim-card:hover { background: #fff; transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .dim-card[data-kind="warn"] { border-top-color: var(--amber); }
+  .dim-card[data-kind="risk"] { border-top-color: var(--red); }
+  .dim-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .dim-name { font-size: 17px; font-weight: 850; }
+  .dim-headline { font-size: 13.4px; font-weight: 800; color: var(--accent); }
+  .dim-summary { font-size: 12.2px; line-height: 1.58; color: var(--ink-2); }
+  .dim-list { display: flex; flex-direction: column; gap: 4px; margin: 1px 0; padding: 0; list-style: none; }
+  .dim-list li { display: flex; gap: 6px; align-items: flex-start; font-size: 11.8px; line-height: 1.5; color: var(--ink-2); }
+  .dim-list li::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--green); flex: 0 0 6px; margin-top: 5px; }
+  .dim-list li[data-kind="warn"]::before { background: var(--amber); }
+  .dim-list li[data-kind="risk"]::before { background: var(--red); }
+  .dim-list li[data-kind="plan"]::before { background: var(--violet); }
+  .dim-list li[data-kind="watch"]::before { background: var(--watch); }
+  .dim-list li[data-kind="info"]::before { background: var(--blue); }
+  .dim-echo {
+    margin-top: auto; font-size: 11.8px; line-height: 1.55; color: var(--accent-strong);
+    background: var(--accent-soft); border-radius: 9px; padding: 7px 9px;
+  }
+  .dim-open { font-size: 11px; color: var(--muted); text-align: right; }
+
+  /* ---------- 行列表 ---------- */
+  .rows { display: flex; flex-direction: column; gap: 7px; }
+  .row-item {
+    display: grid; grid-template-columns: 72px minmax(0, 1fr) auto 16px; align-items: center; gap: 10px;
+    width: 100%; text-align: left; font: inherit; color: var(--ink);
+    background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 12px;
+    transition: border-color .15s, background .15s, transform .15s, box-shadow .15s;
+  }
+  .row-item:hover { border-color: var(--accent); background: #fff; transform: translateX(2px); box-shadow: var(--shadow-sm); }
+  .row-tag { font-size: 11.5px; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 7px; padding: 3px 6px; text-align: center; }
+  .row-main { min-width: 0; }
+  .row-title { font-size: 14px; font-weight: 800; }
+  .row-summary { font-size: 12.2px; line-height: 1.5; color: var(--ink-2); margin-top: 1px; }
+  .row-arrow { color: var(--muted); font-size: 13px; }
+
+  /* ---------- 易错说法 ---------- */
+  .pair-item {
+    display: flex; flex-direction: column; gap: 5px; text-align: left; font: inherit; color: var(--ink);
+    background: var(--paper-2); border: 1px solid var(--line); border-radius: 13px; padding: 10px 13px;
+    transition: border-color .15s, background .15s, transform .15s, box-shadow .15s;
+  }
+  .pair-item:hover { border-color: var(--accent); background: #fff; transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .pair-title { font-size: 13.4px; font-weight: 800; line-height: 1.42; }
+  .pair-line { font-size: 12.2px; line-height: 1.55; padding-left: 8px; border-left: 3px solid var(--line-strong); }
+  .pair-line.wrong { border-left-color: var(--red); color: var(--ink-2); }
+  .pair-line.right { border-left-color: var(--green); color: var(--ink-2); }
+  .pair-line b { font-weight: 800; }
+  .pair-line.wrong b { color: var(--red); }
+  .pair-line.right b { color: var(--green); }
+
+  /* ---------- 运行飞轮 ---------- */
+  .flywheel { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 12px; align-items: stretch; }
+  .flywheel-fig { margin: 0; background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 8px 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .flywheel-fig img { display: block; width: 100%; height: auto; max-height: 335px; object-fit: contain; border-radius: 8px; }
+  .flywheel-caption { font-size: 11px; color: var(--muted); margin-top: 5px; text-align: center; line-height: 1.4; }
+  .flywheel-side { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .fw-role-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .fw-card { padding: 7px 10px; gap: 3px; text-align: left; font: inherit; color: var(--ink); width: 100%; }
+  .fw-card h3 { font-size: 13px; }
+  .fw-card .card-summary { font-size: 11.5px; line-height: 1.45; }
+  .fw-rings { display: flex; flex-direction: column; gap: 4px; }
+  .fw-rings-title { font-size: 11.5px; font-weight: 800; color: var(--accent); }
+  .fw-ring-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .fw-ring { display: flex; align-items: center; gap: 5px; width: 100%; text-align: left; font: inherit; color: var(--ink-2); background: var(--paper-2); border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; font-size: 11.5px; font-weight: 700; transition: border-color .15s, background .15s, color .15s; }
+  .fw-ring:hover { border-color: var(--accent); background: #fff; color: var(--accent); }
+  .fw-ring-num { flex: 0 0 16px; width: 16px; height: 16px; border-radius: 5px; background: var(--accent); color: #fff; display: grid; place-items: center; font-size: 10px; font-weight: 800; }
+  .flywheel-note { margin-top: auto; font-size: 11.3px; line-height: 1.48; color: var(--ink-2); background: var(--amber-soft); border-radius: 9px; padding: 6px 9px; }
+
+  /* ---------- 练习清单（分组列表） ---------- */
+  .groups { display: grid; gap: 10px; }
+  .group-col { display: flex; flex-direction: column; gap: 6px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; }
+  .group-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding-bottom: 5px; border-bottom: 1px solid var(--line); }
+  .group-title { font-size: 12.6px; font-weight: 800; color: var(--ink); }
+  .drill-list { display: flex; flex-direction: column; gap: 2px; }
+  .drill-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) 12px; align-items: center; gap: 6px; width: 100%; text-align: left; font: inherit; color: var(--ink-2); background: transparent; border: 1px solid transparent; border-radius: 7px; padding: 3px 5px; transition: background .12s, border-color .12s, color .12s; }
+  .drill-item:hover { background: #fff; border-color: var(--line); color: var(--accent); }
+  .drill-code { font-size: 10.5px; font-weight: 800; color: var(--accent); background: var(--accent-soft); border-radius: 5px; padding: 1px 4px; text-align: center; }
+  .drill-title { font-size: 11.9px; font-weight: 600; line-height: 1.35; }
+  .drill-arrow { font-size: 11px; color: var(--muted); }
+  .table-sub { font-size: 10.5px; font-weight: 400; color: var(--muted); margin-top: 2px; white-space: normal; }
+
+  /* ---------- 对比 ---------- */
+  .compare-q {
+    display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-2);
+    background: var(--paper-3); border-radius: 10px; padding: 8px 12px;
+  }
+  .compare-q b { color: var(--accent); }
+  .compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .compare-col { border: 1px solid var(--line); border-radius: 13px; padding: 11px 12px; background: var(--paper-2); display: flex; flex-direction: column; gap: 8px; }
+  .compare-col[data-tone="risk"] { border-top: 4px solid var(--red); }
+  .compare-col[data-tone="ok"] { border-top: 4px solid var(--green); background: #fff; }
+  .compare-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .compare-head h3 { font-size: 15px; font-weight: 850; }
+  .compare-head span { font-size: 11.5px; color: var(--muted); }
+  .bubble { border-radius: 11px; padding: 7px 10px; font-size: 12.4px; line-height: 1.58; max-width: 94%; }
+  .bubble.user { align-self: flex-end; background: var(--accent-soft); color: var(--accent-strong); border-bottom-right-radius: 4px; }
+  .bubble.ai { align-self: flex-start; background: var(--paper-3); color: var(--ink-2); border-bottom-left-radius: 4px; }
+  .compare-col[data-tone="ok"] .bubble.ai { background: var(--green-soft); color: #164a33; }
+  .compare-note { font-size: 11.8px; line-height: 1.55; color: var(--muted); margin-top: auto; }
+  .takeaway { font-size: 13px; font-weight: 700; color: var(--accent-strong); background: var(--accent-soft); border-radius: 10px; padding: 8px 12px; }
+
+  /* ---------- 沙盘 ---------- */
+  .sandbox { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 12px; }
+  .sandbox-scenario { font-size: 12.2px; line-height: 1.58; color: var(--ink-2); background: var(--amber-soft); border-radius: 10px; padding: 8px 11px; margin-bottom: 8px; }
+  .switch-list { display: flex; flex-direction: column; gap: 6px; }
+  .switch-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; }
+  .switch-text b { font-size: 13px; display: block; }
+  .switch-text span { font-size: 11.4px; color: var(--muted); }
+  .toggle {
+    position: relative; width: 42px; height: 24px; flex: 0 0 42px; border-radius: 999px; border: 0;
+    background: #c9c1b2; transition: background .15s;
+  }
+  .toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.25); transition: transform .15s; }
+  .toggle[aria-pressed="true"] { background: var(--accent); }
+  .toggle[aria-pressed="true"]::after { transform: translateX(18px); }
+  .sandbox-out { display: flex; flex-direction: column; gap: 7px; }
+  .out-lines { display: flex; flex-direction: column; gap: 5px; }
+  .out-line { font-size: 12px; line-height: 1.55; color: var(--ink-2); padding: 6px 9px; border-radius: 9px; background: var(--paper-2); border: 1px solid var(--line); }
+  .out-line.off { background: var(--red-soft); border-color: #f3c9c4; color: #6d1d15; }
+  .out-line b { font-weight: 800; }
+  .status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .status-cell { background: var(--paper-3); border-radius: 9px; padding: 6px 9px; font-size: 11.4px; color: var(--muted); }
+  .status-cell b { display: block; font-size: 13.5px; color: var(--green); margin-top: 1px; }
+  .status-cell.bad b { color: var(--red); }
+  .sandbox-conclusion { font-size: 12.2px; line-height: 1.55; font-weight: 700; color: var(--accent-strong); background: var(--accent-soft); border-radius: 9px; padding: 7px 10px; }
+
+  /* ---------- 公式 / 提示框 / 表格 ---------- */
+  .formula { background: var(--ink); color: #f5f1e7; border-radius: 12px; padding: 10px 14px; }
+  .formula-main { font-size: 13.6px; font-weight: 800; line-height: 1.5; letter-spacing: .01em; }
+  .formula-sub { font-size: 11.8px; color: #c9c2b2; margin-top: 3px; line-height: 1.5; }
+  .callout { border-radius: 12px; padding: 9px 12px; border-left: 4px solid var(--accent); background: var(--accent-soft); }
+  .callout-title { font-size: 12.8px; font-weight: 800; color: var(--accent-strong); margin-bottom: 2px; }
+  .callout-text { font-size: 12.4px; line-height: 1.58; color: var(--ink-2); }
+  .callout.ok { border-left-color: var(--green); background: var(--green-soft); }
+  .callout.ok .callout-title { color: var(--green); }
+  .callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+  .callout.warn .callout-title { color: var(--amber); }
+  .callout.risk { border-left-color: var(--red); background: var(--red-soft); }
+  .callout.risk .callout-title { color: var(--red); }
+  .callout.info { border-left-color: var(--blue); background: var(--blue-soft); }
+  .callout.info .callout-title { color: var(--blue); }
+  .table-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: auto; background: var(--paper-2); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; font-weight: 800; color: var(--ink-2); background: var(--paper-3); padding: 7px 9px; position: sticky; top: 0; z-index: 1; }
+  td { padding: 6px 9px; border-top: 1px solid var(--line); vertical-align: top; line-height: 1.5; color: var(--ink-2); }
+  td.no { font-weight: 800; color: var(--accent); white-space: nowrap; }
+  td.area { font-weight: 800; color: var(--ink); white-space: nowrap; }
+
+  /* ---------- 每屏底部：说法条 / 口播 / 讲稿 ---------- */
+  .slide-foot { flex: 0 0 auto; display: flex; flex-direction: column; gap: 7px; margin-top: 2px; }
+  .say-bar {
+    display: flex; align-items: flex-start; gap: 9px;
+    background: var(--paper-3); border: 1px solid var(--line); border-radius: 11px; padding: 7px 11px;
+  }
+  .say-label {
+    flex: 0 0 auto; font-size: 11px; font-weight: 800; color: var(--accent); background: var(--accent-soft);
+    border-radius: 999px; padding: 2px 8px; white-space: nowrap; margin-top: 1px;
+  }
+  .say-text { font-size: 12.2px; line-height: 1.55; color: var(--ink-2); }
+  .script-box { background: var(--paper-2); border: 1px dashed var(--line-strong); border-radius: 11px; padding: 8px 11px; }
+  .script-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+  .script-head .chip { white-space: normal; }
+  .script-text { font-size: 12.2px; line-height: 1.62; color: var(--ink-2); }
+  .speaker-note { display: none; font-size: 12px; line-height: 1.58; color: var(--ink-2); background: var(--amber-soft); border-radius: 10px; padding: 8px 11px; }
+  body.show-notes .speaker-note { display: block; }
+
+  /* ---------- 封面 ---------- */
+  .cover-wrap { display: flex; flex-direction: column; justify-content: center; gap: 14px; height: 100%; flex: 1; }
+  .cover-grid { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 22px; align-items: center; }
+  .cover-kicker { color: var(--accent); font-weight: 800; font-size: 12.5px; letter-spacing: .08em; margin-bottom: 6px; }
+  .cover-title { font-size: clamp(38px, 4.6vw, 58px); font-weight: 900; line-height: 1.12; letter-spacing: -.035em; }
+  .cover-title .accent { color: var(--accent); }
+  .cover-sub { font-size: 18px; font-weight: 700; color: var(--ink-2); margin-top: 8px; }
+  .cover-lead { font-size: 13.6px; line-height: 1.65; color: var(--ink-2); margin-top: 8px; max-width: 640px; }
+  .cover-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .goals { display: flex; flex-direction: column; gap: 8px; }
+  .goals-title { font-size: 12.5px; font-weight: 800; color: var(--muted); letter-spacing: .05em; }
+  .goal {
+    display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 10px; align-items: start;
+    background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px;
+  }
+  .goal-num { width: 30px; height: 30px; border-radius: 9px; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 13px; }
+  .goal h3 { font-size: 14px; font-weight: 800; }
+  .goal p { font-size: 12px; line-height: 1.52; color: var(--ink-2); margin-top: 2px; }
+  .cover-parts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 2px; }
+  .part-card {
+    display: flex; flex-direction: column; gap: 3px; text-align: left; font: inherit; color: var(--ink);
+    background: var(--paper-2); border: 1px solid var(--line); border-radius: 11px; padding: 9px 10px;
+    transition: border-color .15s, background .15s, transform .15s, box-shadow .15s;
+  }
+  .part-card:hover { border-color: var(--accent); background: #fff; transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .part-card .num { font-size: 11px; font-weight: 800; color: var(--accent); }
+  .part-card .name { font-size: 13.2px; font-weight: 800; }
+  .part-card .desc { font-size: 11.2px; line-height: 1.45; color: var(--muted); }
+  .cover-note { font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+
+  /* ---------- 底部翻页条 ---------- */
+  .deckbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; height: var(--chrome-bottom);
+    background: rgba(255, 253, 248, .95); backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 22px;
+  }
+  .deck-btn {
+    display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); background: var(--paper);
+    color: var(--ink-2); padding: 6px 13px; border-radius: 9px; font-size: 12.5px; font-weight: 700; white-space: nowrap;
+    transition: border-color .15s, color .15s, background .15s;
+  }
+  .deck-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+  .deck-btn:disabled { opacity: .38; cursor: not-allowed; }
+  .deck-meta { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); min-width: 0; }
+  .deck-meta b { color: var(--accent); font-variant-numeric: tabular-nums; }
+  .deck-dots { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; justify-content: center; }
+  .dot { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 50%; background: var(--line-strong); transition: transform .15s, background .15s; }
+  .dot:hover { background: var(--accent); transform: scale(1.3); }
+  .dot.active { background: var(--accent); width: 18px; border-radius: 999px; }
+
+  /* ---------- 遮罩层：目录 / 弹窗 ---------- */
+  .overlay {
+    position: fixed; inset: 0; z-index: 100; background: rgba(20, 28, 36, .52);
+    display: flex; align-items: center; justify-content: center; padding: 24px;
+  }
+  .overlay[hidden] { display: none; }
+  .toc-panel {
+    width: min(1080px, 96vw); max-height: 88vh; overflow: auto; background: var(--paper);
+    border-radius: 18px; box-shadow: 0 30px 80px rgba(0,0,0,.3); padding: 20px 24px;
+  }
+  .toc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+  .toc-head h3 { font-size: 18px; font-weight: 850; }
+  .toc-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .toc-group { background: var(--paper-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .toc-group h4 { font-size: 12px; color: var(--accent); margin-bottom: 5px; letter-spacing: .04em; }
+  .toc-link {
+    display: flex; align-items: baseline; gap: 7px; width: 100%; text-align: left; font: inherit;
+    border: 0; background: transparent; color: var(--ink-2); padding: 5px 6px; border-radius: 7px; font-size: 12.4px; line-height: 1.45;
+  }
+  .toc-link:hover { background: var(--accent-soft); color: var(--accent); }
+  .toc-link.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+  .toc-link .idx { flex: 0 0 22px; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .toc-hint { font-size: 11.5px; color: var(--muted); margin-top: 10px; }
+
+  .modal {
+    width: min(780px, 94vw); max-height: 86vh; overflow: auto; background: var(--paper);
+    border-radius: 16px; box-shadow: 0 30px 80px rgba(0,0,0,.32); padding: 18px 22px 20px;
+  }
+  .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .modal-tags { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+  .modal-title { font-size: 20px; font-weight: 850; line-height: 1.35; }
+  .modal-close { flex: 0 0 auto; border: 1px solid var(--line); background: var(--paper-2); color: var(--ink-2); width: 30px; height: 30px; border-radius: 9px; font-size: 16px; line-height: 1; }
+  .modal-close:hover { border-color: var(--accent); color: var(--accent); }
+  .modal-summary { font-size: 13px; line-height: 1.65; color: var(--ink-2); margin-top: 7px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .modal-sec { margin-top: 11px; }
+  .modal-sec h4 { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: .04em; margin-bottom: 4px; }
+  .modal-sec p, .modal-sec li { font-size: 12.6px; line-height: 1.62; color: var(--ink-2); }
+  .modal-sec ul { margin: 0; padding-left: 18px; }
+  .modal-sec li + li { margin-top: 3px; }
+  .view-box { border: 1px solid var(--line); border-radius: 10px; padding: 7px 10px; background: var(--paper-2); margin-top: 5px; }
+  .view-box.current { border-color: var(--accent); background: var(--accent-soft); }
+  .view-box b { display: block; font-size: 11.5px; color: var(--accent); margin-bottom: 2px; }
+  .view-box span { font-size: 12.4px; line-height: 1.58; color: var(--ink-2); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 76px; transform: translate(-50%, 10px); z-index: 200;
+    background: var(--ink); color: #fff; font-size: 12.5px; padding: 8px 14px; border-radius: 999px;
+    opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  .row-between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .row-main, .row-title, .row-summary { display: block; }
+
+  /* ---------- 矮屏（1366×768 等投屏）紧凑模式 ---------- */
+  @media (min-width: 0px) { /* 设计画布固定 1366×768，紧凑样式始终生效 */
+    .slide { padding: 8px 18px; }
+    .slide-inner { padding: 13px 22px 11px; gap: 6px; }
+    .eyebrow { margin-bottom: 4px; padding: 2px 8px; font-size: 11px; }
+    .slide-title { font-size: clamp(20px, 2vw, 27px); }
+    .slide-lead { font-size: 12.4px; line-height: 1.52; margin-top: 4px; }
+    .slide-body { gap: 7px; }
+    .sec-title { font-size: 13px; }
+    .card { padding: 8px 11px; gap: 3px; }
+    .card h3 { font-size: 13.6px; }
+    .card-summary { font-size: 11.7px; line-height: 1.5; }
+    .compact .card { padding: 7px 10px; }
+    .compact .card h3 { font-size: 12.8px; }
+    .compact .card-summary { font-size: 11.2px; line-height: 1.45; }
+    .pipe-item { padding: 7px 9px; gap: 3px; }
+    .pipe-item h4 { font-size: 12.8px; }
+    .pipe-sub { font-size: 11px; line-height: 1.45; }
+    .pipe-num { min-width: 19px; height: 19px; font-size: 10px; }
+    .pair-item { padding: 7px 10px; gap: 3px; }
+    .pair-title { font-size: 12.4px; }
+    .pair-line { font-size: 11.3px; line-height: 1.45; }
+    .dim-card { padding: 9px 10px; gap: 5px; }
+    .dim-name { font-size: 15px; }
+    .dim-headline { font-size: 12.2px; }
+    .dim-summary { font-size: 11.4px; line-height: 1.48; }
+    .dim-list li { font-size: 11px; line-height: 1.42; }
+    .dim-echo { font-size: 11px; line-height: 1.45; padding: 5px 7px; }
+    .row-item { padding: 6px 10px; }
+    .row-title { font-size: 13px; }
+    .row-summary { font-size: 11.4px; line-height: 1.42; }
+    .formula { padding: 7px 11px; }
+    .formula-main { font-size: 12.4px; }
+    .formula-sub { font-size: 11px; }
+    .callout { padding: 6px 10px; }
+    .callout-title { font-size: 12px; }
+    .callout-text { font-size: 11.6px; line-height: 1.48; }
+    .slide-foot { gap: 5px; }
+    .say-bar { padding: 5px 9px; }
+    .say-text { font-size: 11.5px; line-height: 1.45; }
+    .script-box { padding: 6px 9px; }
+    .script-text { font-size: 11.6px; line-height: 1.5; }
+    .sandbox-scenario { font-size: 11.4px; line-height: 1.48; padding: 6px 9px; margin-bottom: 5px; }
+    .switch-item { padding: 5px 8px; }
+    .switch-text b { font-size: 12px; }
+    .switch-text span { font-size: 10.6px; }
+    .out-line { font-size: 11.3px; line-height: 1.45; padding: 5px 8px; }
+    .status-cell { padding: 5px 8px; font-size: 10.8px; }
+    .status-cell b { font-size: 12.5px; }
+    .sandbox-conclusion { font-size: 11.4px; padding: 5px 8px; }
+    .bubble { font-size: 11.8px; line-height: 1.5; padding: 6px 9px; }
+    .compare-col { padding: 8px 10px; gap: 6px; }
+    .takeaway { font-size: 12px; padding: 6px 10px; }
+    .flywheel { gap: 8px; }
+    .flywheel-fig { padding: 5px 5px 4px; }
+    .flywheel-fig img { max-height: 285px; }
+    .flywheel-caption { font-size: 10px; margin-top: 3px; }
+    .flywheel-side { gap: 4px; }
+    .fw-role-grid { gap: 4px; }
+    .fw-card { padding: 5px 8px; }
+    .fw-card h3 { font-size: 11.8px; }
+    .fw-card .card-summary { font-size: 10.8px; line-height: 1.38; }
+    .fw-rings { gap: 3px; }
+    .fw-rings-title { font-size: 10.8px; }
+    .fw-ring-grid { gap: 3px; }
+    .fw-ring { font-size: 10.8px; padding: 3px 5px; gap: 4px; }
+    .fw-ring-num { flex: 0 0 14px; width: 14px; height: 14px; font-size: 9px; }
+    .flywheel-note { font-size: 10.6px; padding: 5px 7px; line-height: 1.4; }
+    .groups { gap: 7px; }
+    .group-col { padding: 6px 8px; gap: 4px; }
+    .group-head { padding-bottom: 3px; }
+    .group-title { font-size: 11.4px; }
+    .drill-item { padding: 2px 4px; grid-template-columns: 25px minmax(0, 1fr) 10px; }
+    .drill-code { font-size: 9.8px; padding: 1px 3px; }
+    .drill-title { font-size: 10.9px; line-height: 1.3; }
+    .slide .table-wrap { max-height: 310px !important; }
+    table { font-size: 11.3px; }
+    th { padding: 5px 7px; }
+    td { padding: 4px 7px; line-height: 1.42; }
+    .cover-wrap { gap: 8px; }
+    .cover-title { font-size: 46px; }
+    .cover-sub { font-size: 16px; margin-top: 5px; }
+    .cover-lead { font-size: 12.6px; margin-top: 5px; }
+    .cover-badges { margin-top: 7px; }
+    .goals { gap: 6px; }
+    .goal { padding: 7px 9px; }
+    .goal h3 { font-size: 13px; }
+    .goal p { font-size: 11.4px; line-height: 1.45; }
+    .part-card { padding: 7px 8px; }
+    .part-card .name { font-size: 12.4px; }
+    .part-card .desc { font-size: 10.6px; }
+  }
+
+</style>
+</head>
+<body data-audience="marketing">
+<div id="app">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" id="brandMark">智</div>
+        <div>
+          <div class="brand-title" id="brandTitle">从 AI 到小智</div>
+          <div class="brand-sub" id="brandSub">营销人员 + 老师 · 内部培训现场演示</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="seg" role="group" aria-label="切换听众视角">
+          <button type="button" id="audMarketing" data-aud="marketing" aria-pressed="true">营销人员</button>
+          <button type="button" id="audTeacher" data-aud="teacher" aria-pressed="false">老师</button>
+        </div>
+        <button type="button" class="btn" id="tocBtn" title="打开目录（快捷键 G）">目录</button>
+        <button type="button" class="btn" id="notesBtn" aria-pressed="false" title="显示或隐藏每屏底部的讲稿提示">讲稿</button>
+        <button type="button" class="btn" id="fsBtn" title="进入或退出全屏（快捷键 F）">全屏</button>
+      </div>
+    </div>
+    <nav class="part-rail" id="partRail" aria-label="六段主线导航"></nav>
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+  </header>
+
+  <main id="stage" aria-live="polite"></main>
+
+  <footer class="deckbar">
+    <button type="button" class="deck-btn" id="prevBtn">← 上一屏</button>
+    <div class="deck-meta">
+      <span><b id="deckCounter">01 / 01</b></span>
+      <span class="part-label" id="deckPart"></span>
+    </div>
+    <div class="deck-dots" id="deckDots" aria-label="屏幕快速跳转"></div>
+    <button type="button" class="deck-btn" id="nextBtn">下一屏 →</button>
+  </footer>
+
+  <div class="overlay" id="tocOverlay" hidden>
+    <div class="toc-panel" role="dialog" aria-modal="true" aria-label="目录">
+      <div class="toc-head">
+        <h3>目录 · 点击任意一屏直达</h3>
+        <button type="button" class="btn btn-sm" id="tocClose">关闭</button>
+      </div>
+      <div class="toc-groups" id="tocGroups"></div>
+      <div class="toc-hint">键盘：← / → 翻页 · Home / End 首尾 · F 全屏 · G 目录 · Esc 关闭弹窗 · 讲稿按钮显示提词提示</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="modalOverlay" hidden>
+    <div class="modal" id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalTitle"></div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+  <script src="小智AI内训汇报_数据.js"></script>
+<script>
+  (function () {
+    "use strict";
+
+    var DATA = window.XIAOZHI_DECK;
+    var stage = document.getElementById("stage");
+    if (!DATA) {
+      stage.innerHTML = '<div style="padding:48px;font-size:16px;">数据文件未加载：请确认「小智AI内训汇报_数据.js」与本页面放在同一目录。</div>';
+      return;
+    }
+
+    var slides = DATA.slides;
+    var total = slides.length;
+    var registry = {};
+    var sandboxBlocks = {};
+    var uid = 0;
+    var state = { current: 0, audience: "marketing", sandbox: {} };
+    var toastTimer = null;
+
+    /* ==================== 基础工具 ==================== */
+    function $(id) { return document.getElementById(id); }
+
+    function esc(value) {
+      return String(value == null ? "" : value).replace(/[&<>"']/g, function (ch) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch];
+      });
+    }
+
+    function fmt(value) {
+      var s = esc(value);
+      s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      s = s.replace(/`([^`]+)`/g, "<code>$1</code>");
+      s = s.replace(/\n/g, "<br>");
+      return s;
+    }
+
+    function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+    function chip(text, kind, extra) {
+      if (!text) return "";
+      return '<span class="chip ' + (kind || "info") + (extra ? " " + extra : "") + '">' + esc(text) + "</span>";
+    }
+
+    function showToast(msg) {
+      var el = $("toast");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { el.classList.remove("show"); }, 1800);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+      }
+      return Promise.resolve(legacyCopy(text));
+    }
+
+    function legacyCopy(text) {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.top = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (err) {
+        return false;
+      }
+    }
+
+    /* ==================== 数据登记与标准化 ==================== */
+    function normalizeItem(item, type) {
+      var out = {};
+      for (var k in item) { if (Object.prototype.hasOwnProperty.call(item, k)) out[k] = item[k]; }
+      if (type === "pipeline") {
+        out.tag = item.num != null ? ("步骤 " + item.num) : item.tag;
+        out.summary = item.summary || item.sub || "";
+        if (item.tag) out.status = { text: item.tag, kind: item.tagKind || "info" };
+      } else if (type === "dims") {
+        out.tag = item.name + " · " + item.badge;
+        out.title = item.name + "：" + item.headline;
+        out.summary = item.summary;
+        out.status = { text: item.badge, kind: item.badgeKind || "info" };
+      } else if (type === "pairs") {
+        out.summary = "**容易说错：**" + item.wrong + "\n**真实机制：**" + item.right;
+        out.tag = item.tag || "易错说法";
+        out.tagKind = "warn";
+      } else if (type === "rows") {
+        out.tag = item.tag;
+        out.tagKind = item.tagKind || "info";
+      }
+      return out;
+    }
+
+    function register(item, slide, slideIdx, type) {
+      var key = "item-" + (uid++);
+      registry[key] = { item: normalizeItem(item, type), slide: slide, slideIdx: slideIdx, type: type };
+      return key;
+    }
+
+    function viewOf(item, aud) {
+      if (item && item.views && item.views[aud]) return item.views[aud];
+      return item && item.summary ? item.summary : "";
+    }
+
+    /* ==================== 各类块渲染 ==================== */
+    function renderCards(block, slide, slideIdx) {
+      var cols = block.cols || 3;
+      var items = (block.items || []).map(function (item) {
+        var key = register(item, slide, slideIdx, "card");
+        var summary = viewOf(item, state.audience);
+        var status = item.status ? chip(item.status.text, item.status.kind || "info", "status-chip") : "";
+        return ''
+          + '<button type="button" class="card" data-detail="' + key + '">'
+          + '  <div class="card-top">' + chip(item.tag, item.tagKind || "info") + '<span class="card-open">点开看细节 →</span></div>'
+          + '  <h3>' + fmt(item.title) + '</h3>'
+          + '  <p class="card-summary">' + fmt(summary) + '</p>'
+          + (status ? '<div class="card-foot">' + status + '</div>' : '')
+          + '</button>';
+      }).join("");
+      return '<div class="grid cols-' + cols + (block.compact ? ' compact' : '') + '">' + items + '</div>';
+    }
+
+    function renderRows(block, slide, slideIdx) {
+      var items = (block.items || []).map(function (item) {
+        var key = register(item, slide, slideIdx, "rows");
+        return ''
+          + '<button type="button" class="row-item" data-detail="' + key + '">'
+          + '  <span class="row-tag">' + esc(item.tag || "") + '</span>'
+          + '  <span class="row-main"><span class="row-title">' + fmt(item.title) + '</span><span class="row-summary">' + fmt(item.summary || "") + '</span></span>'
+          + '  ' + (item.status ? chip(item.status.text, item.status.kind || "info") : "")
+          + '  <span class="row-arrow">→</span>'
+          + '</button>';
+      }).join("");
+      return '<div class="rows">' + items + '</div>';
+    }
+
+    function renderPipeline(block, slide, slideIdx) {
+      var cols = block.cols || (block.items || []).length || 4;
+      var items = (block.items || []).map(function (item) {
+        var key = register(item, slide, slideIdx, "pipeline");
+        return ''
+          + '<button type="button" class="pipe-item" data-detail="' + key + '">'
+          + '  <span class="pipe-num">' + esc(item.num != null ? item.num : "·") + '</span>'
+          + '  <span class="pipe-open">→</span>'
+          + '  <h4>' + fmt(item.title) + '</h4>'
+          + '  <div class="pipe-sub">' + fmt(item.sub || "") + '</div>'
+          + '  ' + chip(item.tag, item.tagKind || "info")
+          + '</button>';
+      }).join("");
+      return '<div class="pipeline" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));">' + items + '</div>';
+    }
+
+    function renderDims(block, slide, slideIdx) {
+      var items = (block.items || []).map(function (item) {
+        var key = register(item, slide, slideIdx, "dims");
+        var list = (item.statusItems || []).map(function (s) {
+          return '<li data-kind="' + esc(s.kind || "info") + '">' + fmt(s.text) + '</li>';
+        }).join("");
+        return ''
+          + '<button type="button" class="dim-card" data-kind="' + esc(item.badgeKind || "ok") + '" data-detail="' + key + '">'
+          + '  <div class="dim-head"><span class="dim-name">' + esc(item.name) + '</span>' + chip(item.badge, item.badgeKind || "info") + '</div>'
+          + '  <div class="dim-headline">' + fmt(item.headline) + '</div>'
+          + '  <p class="dim-summary">' + fmt(item.summary) + '</p>'
+          + '  <ul class="dim-list">' + list + '</ul>'
+          + '  <div class="dim-echo">' + fmt(item.echo) + '</div>'
+          + '  <div class="dim-open">点开看细节 →</div>'
+          + '</button>';
+      }).join("");
+      return '<div class="dims">' + items + '</div>';
+    }
+
+    function renderPairs(block, slide, slideIdx) {
+      var cols = block.cols || 2;
+      var items = (block.items || []).map(function (item) {
+        var key = register(item, slide, slideIdx, "pairs");
+        return ''
+          + '<button type="button" class="pair-item" data-detail="' + key + '">'
+          + '  <div class="card-top">' + chip(item.tag || "易错说法", "warn") + '<span class="card-open">点开看怎么改口 →</span></div>'
+          + '  <div class="pair-title">' + fmt(item.title) + '</div>'
+          + '  <div class="pair-line wrong"><b>错：</b>' + fmt(item.wrong) + '</div>'
+          + '  <div class="pair-line right"><b>对：</b>' + fmt(item.right) + '</div>'
+          + '</button>';
+      }).join("");
+      return '<div class="grid cols-' + cols + '">' + items + '</div>';
+    }
+
+    function renderCompare(block) {
+      function col(data) {
+        var bubbles = (data.bubbles || []).map(function (b) {
+          var who = b.who === "user" ? "经理" : "AI";
+          return '<div class="bubble ' + (b.who === "user" ? "user" : "ai") + '"><b>' + who + '：</b>' + fmt(b.text) + '</div>';
+        }).join("");
+        return ''
+          + '<div class="compare-col" data-tone="' + esc(data.tone || "info") + '">'
+          + '  <div class="compare-head"><h3>' + esc(data.label) + '</h3><span>' + esc(data.sub || "") + '</span></div>'
+          + '  ' + bubbles
+          + '  <div class="compare-note">' + fmt(data.note || "") + '</div>'
+          + '</div>';
+      }
+      return ''
+        + '<div class="compare-q"><b>同一句提问</b><span>' + fmt(block.question) + '</span></div>'
+        + '<div class="compare-grid">' + col(block.thin) + col(block.thick) + '</div>'
+        + (block.takeaway ? '<div class="takeaway">' + fmt(block.takeaway) + '</div>' : '');
+    }
+
+    function renderSandbox(block, slide, slideIdx) {
+      var sbId = "sb-" + slideIdx;
+      sandboxBlocks[sbId] = block;
+      if (!state.sandbox[sbId]) {
+        state.sandbox[sbId] = {};
+        (block.keys || []).forEach(function (k) { state.sandbox[sbId][k.id] = true; });
+      }
+      var switches = (block.keys || []).map(function (k) {
+        return ''
+          + '<div class="switch-item">'
+          + '  <div class="switch-text"><b>' + esc(k.label) + ' <span style="font-weight:400;color:var(--muted);">' + esc(k.sub || "") + '</span></b><span>' + esc(k.desc || "") + '</span></div>'
+          + '  <button type="button" class="toggle" data-sb="' + sbId + '" data-key="' + esc(k.id) + '" aria-pressed="true" aria-label="开关：' + esc(k.label) + '"></button>'
+          + '</div>';
+      }).join("");
+      var lines = (block.keys || []).map(function (k) {
+        return '<div class="out-line" data-line="' + esc(k.id) + '"></div>';
+      }).join("");
+      var cells = (block.statusCells || []).map(function (c) {
+        return '<div class="status-cell" data-status="' + esc(c.id) + '">' + esc(c.label) + '<b>' + esc(c.onText) + '</b></div>';
+      }).join("");
+      return ''
+        + '<div class="sandbox" data-sb-root="' + sbId + '">'
+        + '  <div class="card">'
+        + '    <div class="row-between"><h3>四个开关</h3><button type="button" class="btn btn-sm" data-sb-reset="' + sbId + '">' + esc(block.resetLabel || "全部打开") + '</button></div>'
+        + '    <div class="sandbox-scenario">' + fmt(block.scenario) + '</div>'
+        + '    <div class="switch-list">' + switches + '</div>'
+        + '  </div>'
+        + '  <div class="card">'
+        + '    <div class="sandbox-out">'
+        + '      <div class="out-lines">' + lines + '</div>'
+        + '      <div class="status-grid">' + cells + '</div>'
+        + '      <div class="sandbox-conclusion" data-conclusion></div>'
+        + '      <p class="compare-note">' + fmt(block.note || "") + '</p>'
+        + '    </div>'
+        + '  </div>'
+        + '</div>';
+    }
+
+    function renderTable(block) {
+      var head = (block.head || []).map(function (h) { return '<th>' + esc(h) + '</th>'; }).join("");
+      var rows = (block.rows || []).map(function (row) {
+        return '<tr>' + row.map(function (cell) { return '<td>' + fmt(cell) + '</td>'; }).join("") + '</tr>';
+      }).join("");
+      var style = block.maxHeight ? ' style="max-height:' + esc(block.maxHeight) + ';"' : "";
+      return '<div class="table-wrap"' + style + '><table><thead><tr>' + head + '</tr></thead><tbody>' + rows + '</tbody></table></div>';
+    }
+
+    function renderConfirmTable(block) {
+      var rows = (DATA.confirmList || []).map(function (c) {
+        var resolved = c.status === "resolved";
+        return ''
+          + '<tr>'
+          + '  <td class="no">' + esc(c.no) + '</td>'
+          + '  <td class="area">' + esc(c.area) + '<div class="table-sub">影响：' + esc(c.impact || "") + '</div></td>'
+          + '  <td>' + fmt(c.question) + '</td>'
+          + '  <td>' + fmt(c.current) + '</td>'
+          + '  <td>' + chip(resolved ? "已落地" : "待确认", resolved ? "ok" : "watch") + '</td>'
+          + '</tr>';
+      }).join("");
+      var style = block.maxHeight ? ' style="max-height:' + esc(block.maxHeight) + ';"' : "";
+      return ''
+        + '<div class="table-wrap"' + style + '>'
+        + '  <table>'
+        + '    <thead><tr><th style="width:42px;">#</th><th style="width:126px;">领域 / 影响</th><th style="width:32%;">问题</th><th style="width:38%;">当前正文处理</th><th style="width:68px;">状态</th></tr></thead>'
+        + '    <tbody>' + rows + '</tbody>'
+        + '  </table>'
+        + '</div>';
+    }
+
+    function renderFlywheel(block, slide, slideIdx) {
+      var side = (block.side || []).map(function (item) {
+        var key = register(item, slide, slideIdx, "card");
+        return ''
+          + '<button type="button" class="card fw-card" data-detail="' + key + '">'
+          + '  <div class="card-top">' + chip(item.tag, item.tagKind || "info") + '<span class="card-open">点开 →</span></div>'
+          + '  <h3>' + fmt(item.title) + '</h3>'
+          + '  <p class="card-summary">' + fmt(item.summary) + '</p>'
+          + '</button>';
+      }).join("");
+      var rings = (block.rings || []).map(function (item) {
+        var key = register(item, slide, slideIdx, "card");
+        var shortName = String(item.title || "").split("：")[0];
+        return ''
+          + '<button type="button" class="fw-ring" data-detail="' + key + '">'
+          + '  <span class="fw-ring-num">' + esc(item.num || "") + '</span>'
+          + '  <span class="fw-ring-name">' + fmt(shortName) + '</span>'
+          + '</button>';
+      }).join("");
+      return ''
+        + '<div class="flywheel">'
+        + '  <figure class="flywheel-fig">'
+        + '    <img src="' + esc(block.image) + '" alt="' + esc(block.alt || "") + '">'
+        + (block.caption ? '    <figcaption class="flywheel-caption">' + fmt(block.caption) + '</figcaption>' : '')
+        + '  </figure>'
+        + '  <div class="flywheel-side">'
+        + '    <div class="fw-role-grid">' + side + '</div>'
+        + (rings ? '    <div class="fw-rings"><div class="fw-rings-title">' + esc(block.ringsTitle || "六个圆环（点开看细节）") + '</div><div class="fw-ring-grid">' + rings + '</div></div>' : '')
+        + (block.note ? '    <div class="flywheel-note">' + fmt(block.note) + '</div>' : '')
+        + '  </div>'
+        + '</div>';
+    }
+
+    function renderGroups(block, slide, slideIdx) {
+      var cols = block.cols || 3;
+      var groups = (block.groups || []).map(function (g) {
+        var items = (g.items || []).map(function (item) {
+          var data = {};
+          for (var k in item) { if (Object.prototype.hasOwnProperty.call(item, k)) data[k] = item[k]; }
+          data.tag = item.tag || item.code;
+          data.tagKind = item.tagKind || "info";
+          var key = register(data, slide, slideIdx, "card");
+          return ''
+            + '<button type="button" class="drill-item" data-detail="' + key + '">'
+            + '  <span class="drill-code">' + esc(item.code || "") + '</span>'
+            + '  <span class="drill-title">' + fmt(item.title) + '</span>'
+            + '  <span class="drill-arrow">→</span>'
+            + '</button>';
+        }).join("");
+        return ''
+          + '<div class="group-col">'
+          + '  <div class="group-head"><span class="group-title">' + esc(g.title) + '</span>' + chip(g.sub, g.kind || "info") + '</div>'
+          + '  <div class="drill-list">' + items + '</div>'
+          + '</div>';
+      }).join("");
+      return '<div class="groups" style="grid-template-columns:repeat(' + cols + ',minmax(0,1fr));">' + groups + '</div>';
+    }
+
+    function renderMaintenanceGrid(slide, slideIdx) {
+      var items = (DATA.maintenance || []).map(function (item) {
+        var key = register(item, slide, slideIdx, "card");
+        return ''
+          + '<button type="button" class="card" data-detail="' + key + '">'
+          + '  <div class="card-top">' + chip(item.tag, item.tagKind || "ok") + '<span class="card-open">点开看细节 →</span></div>'
+          + '  <h3>' + fmt(item.title) + '</h3>'
+          + '  <p class="card-summary">' + fmt(item.summary) + '</p>'
+          + '</button>';
+      }).join("");
+      return '<div class="grid cols-2">' + items + '</div>';
+    }
+
+    function renderFilesGrid(slide, slideIdx) {
+      var items = (DATA.files || []).map(function (item) {
+        var key = register(item, slide, slideIdx, "card");
+        return ''
+          + '<button type="button" class="card" data-detail="' + key + '">'
+          + '  <div class="card-top">' + chip(item.tag, item.tagKind || "info") + '</div>'
+          + '  <h3>' + fmt(item.title) + '</h3>'
+          + '  <p class="card-summary">' + fmt(item.summary) + '</p>'
+          + '</button>';
+      }).join("");
+      return '<div class="grid cols-4 compact">' + items + '</div>';
+    }
+
+    function renderBlocks(slide, slideIdx) {
+      return (slide.blocks || []).map(function (block, blockIdx) {
+        switch (block.type) {
+          case "cards": return renderCards(block, slide, slideIdx);
+          case "rows": return renderRows(block, slide, slideIdx);
+          case "pipeline": return renderPipeline(block, slide, slideIdx);
+          case "dims": return renderDims(block, slide, slideIdx);
+          case "pairs": return renderPairs(block, slide, slideIdx);
+          case "compare": return renderCompare(block);
+          case "sandbox": return renderSandbox(block, slide, slideIdx);
+          case "formula":
+            return '<div class="formula"><div class="formula-main">' + fmt(block.main) + '</div>' + (block.sub ? '<div class="formula-sub">' + fmt(block.sub) + '</div>' : '') + '</div>';
+          case "callout":
+            return '<div class="callout ' + esc(block.kind || "info") + '">' + (block.title ? '<div class="callout-title">' + fmt(block.title) + '</div>' : '') + '<div class="callout-text">' + fmt(block.text || "") + '</div></div>';
+          case "secTitle":
+            return '<h3 class="sec-title">' + fmt(block.text) + '</h3>';
+          case "table": return renderTable(block);
+          case "confirmTable": return renderConfirmTable(block);
+          case "maintenanceGrid": return renderMaintenanceGrid(slide, slideIdx);
+          case "filesGrid": return renderFilesGrid(slide, slideIdx);
+          case "groups": return renderGroups(block, slide, slideIdx);
+          case "flywheel": return renderFlywheel(block, slide, slideIdx);
+          default:
+            return "";
+        }
+      }).join("");
+    }
+
+    function renderScript(script, idx) {
+      if (!script) return "";
+      var id = "scriptText-" + idx;
+      return ''
+        + '<div class="script-box">'
+        + '  <div class="script-head"><span class="chip ok">' + esc(script.label || "口播稿") + '</span><button type="button" class="btn btn-sm" data-copy="#' + id + '">复制这段话</button></div>'
+        + '  <p class="script-text" id="' + id + '">' + fmt(script.text) + '</p>'
+        + '</div>';
+    }
+
+    function renderSay(slide) {
+      if (!slide.say) return "";
+      var aud = state.audience;
+      var label = DATA.meta.audienceLabels[aud] || aud;
+      var text = slide.say[aud] || "";
+      if (!text) return "";
+      return ''
+        + '<div class="say-bar">'
+        + '  <span class="say-label">' + esc(label) + '版说法</span>'
+        + '  <span class="say-text">' + fmt(text) + '</span>'
+        + '</div>';
+    }
+
+    function renderTitle(slide) {
+      var safeTitle = esc(slide.title || "");
+      if (slide.titleAccent) {
+        var safeAcc = esc(slide.titleAccent);
+        if (safeTitle.indexOf(safeAcc) >= 0) {
+          safeTitle = safeTitle.replace(safeAcc, '<span class="accent">' + safeAcc + '</span>');
+        }
+      }
+      return safeTitle;
+    }
+
+    function renderCover(slide, idx) {
+      var goals = (slide.goals || []).map(function (g) {
+        return ''
+          + '<div class="goal">'
+          + '  <div class="goal-num">' + esc(g.num) + '</div>'
+          + '  <div><h3>' + fmt(g.title) + '</h3><p>' + fmt(g.text) + '</p></div>'
+          + '</div>';
+      }).join("");
+      var parts = [];
+      slides.forEach(function (s, i) {
+        if (s.partCard) {
+          parts.push(''
+            + '<button type="button" class="part-card" data-goto="' + i + '">'
+            + '  <span class="num">' + esc(s.partCard.num) + '</span>'
+            + '  <span class="name">' + esc(s.partCard.title) + '</span>'
+            + '  <span class="desc">' + esc(s.partCard.desc) + '</span>'
+            + '</button>');
+        }
+      });
+      var badges = (slide.badges || []).map(function (b) { return chip(b, "info"); }).join("");
+      return ''
+        + '<section class="slide" id="slide-' + idx + '" data-idx="' + idx + '">'
+        + '  <div class="slide-inner">'
+        + '    <div class="cover-wrap">'
+        + '      <div class="cover-grid">'
+        + '        <div>'
+        + '          <div class="cover-kicker">' + esc(slide.eyebrow || "") + '</div>'
+        + '          <h1 class="cover-title">' + renderTitle(slide) + '</h1>'
+        + '          <div class="cover-sub">' + fmt(slide.subtitle || "") + '</div>'
+        + (slide.lead ? '          <p class="cover-lead">' + fmt(slide.lead) + '</p>' : '')
+        + '          <div class="cover-badges">' + badges + '</div>'
+        + '        </div>'
+        + '        <div class="goals">'
+        + '          <div class="goals-title">' + esc(slide.goalsTitle || "本次内训通关要达成三件事") + '</div>'
+        + '          ' + goals
+        + '        </div>'
+        + '      </div>'
+        + '      <div>'
+        + '        <div class="goals-title" style="margin-bottom:5px;">' + esc(slide.tocHint || "六段主线（点击直达）") + '</div>'
+        + '        <div class="cover-parts">' + parts.join("") + '</div>'
+        + '      </div>'
+        + '      <div class="cover-note">'
+        + '        <span>' + fmt(slide.coverNote || "") + '</span>'
+        + '      </div>'
+        + '      <div class="slide-foot">'
+        + renderScript(slide.script, idx)
+        + (slide.speakerNote ? '<div class="speaker-note"><strong>讲稿提示：</strong>' + fmt(slide.speakerNote) + '</div>' : '')
+        + '      </div>'
+        + '    </div>'
+        + '  </div>'
+        + '</section>';
+    }
+
+    function renderSlide(slide, idx) {
+      if (slide.kind === "cover") return renderCover(slide, idx);
+      var blocks = renderBlocks(slide, idx);
+      return ''
+        + '<section class="slide" id="slide-' + idx + '" data-idx="' + idx + '" aria-label="' + esc(slide.nav || slide.title || "") + '">'
+        + '  <div class="slide-inner">'
+        + '    <header class="slide-head">'
+        + '      <div class="eyebrow">' + esc(slide.eyebrow || slide.part || "") + '</div>'
+        + '      <h2 class="slide-title">' + renderTitle(slide) + '</h2>'
+        + (slide.lead ? '<p class="slide-lead">' + fmt(slide.lead) + '</p>' : '')
+        + '    </header>'
+        + '    <div class="slide-body">' + blocks + '</div>'
+        + '    <div class="slide-foot">'
+        + renderScript(slide.script, idx)
+        + renderSay(slide)
+        + (slide.speakerNote ? '<div class="speaker-note"><strong>讲稿提示：</strong>' + fmt(slide.speakerNote) + '</div>' : '')
+        + '    </div>'
+        + '  </div>'
+        + '</section>';
+    }
+
+    function renderAll() {
+      registry = {};
+      sandboxBlocks = {};
+      uid = 0;
+      stage.innerHTML = slides.map(renderSlide).join("");
+      renderRail();
+      renderDots();
+      renderToc();
+      Object.keys(sandboxBlocks).forEach(function (id) { updateSandbox(id); });
+    }
+
+    /* ==================== 沙盘交互 ==================== */
+    function updateSandbox(sbId) {
+      var block = sandboxBlocks[sbId];
+      var st = state.sandbox[sbId];
+      if (!block || !st) return;
+      var root = document.querySelector('[data-sb-root="' + sbId + '"]');
+      if (!root) return;
+      (block.keys || []).forEach(function (k) {
+        var on = !!st[k.id];
+        var line = root.querySelector('[data-line="' + k.id + '"]');
+        if (line) {
+          line.classList.toggle("off", !on);
+          line.innerHTML = "<b>" + esc(k.label) + "：</b>" + fmt(on ? k.on : k.off);
+        }
+        var t = root.querySelector('.toggle[data-sb="' + sbId + '"][data-key="' + k.id + '"]');
+        if (t) t.setAttribute("aria-pressed", String(on));
+      });
+      (block.statusCells || []).forEach(function (c) {
+        var ok = (c.depends || []).every(function (d) { return !!st[d]; });
+        var cell = root.querySelector('[data-status="' + c.id + '"]');
+        if (cell) {
+          cell.classList.toggle("bad", !ok);
+          var b = cell.querySelector("b");
+          if (b) b.textContent = ok ? c.onText : c.offText;
+        }
+      });
+      var allOn = (block.keys || []).every(function (k) { return !!st[k.id]; });
+      var allOff = (block.keys || []).every(function (k) { return !st[k.id]; });
+      var concl = root.querySelector("[data-conclusion]");
+      if (concl) {
+        concl.textContent = allOn ? block.conclusionAllOn : (allOff ? block.conclusionAllOff : block.conclusionMixed);
+      }
+    }
+
+    /* ==================== 弹窗 ==================== */
+    var modalOverlay = $("modalOverlay");
+    var modalBox = $("modalBox");
+    var tocOverlay = $("tocOverlay");
+    var railEl = $("partRail");
+    var dotsEl = $("deckDots");
+    var tocGroups = $("tocGroups");
+    var counterEl = $("deckCounter");
+    var partEl = $("deckPart");
+    var barEl = $("progressBar");
+    var prevBtn = $("prevBtn");
+    var nextBtn = $("nextBtn");
+
+    function modalSection(title, bodyHtml) {
+      return '<div class="modal-sec"><h4>' + esc(title) + '</h4>' + bodyHtml + '</div>';
+    }
+
+    function openModal(key) {
+      var rec = registry[key];
+      if (!rec) return;
+      var item = rec.item;
+      var d = (item.detail && typeof item.detail === "object") ? item.detail : {};
+      var aud = state.audience;
+      var tags = "";
+      if (item.tag) tags += chip(item.tag, item.tagKind || "info");
+      if (item.status && item.status.text) tags += chip(item.status.text, item.status.kind || "info");
+      var html = ""
+        + '<div class="modal-head"><div><div class="modal-tags">' + tags + '</div><h3 class="modal-title" id="modalTitle">' + fmt(item.title || "") + '</h3></div><button type="button" class="modal-close" id="modalClose" aria-label="关闭">×</button></div>'
+        + '<div class="modal-summary">' + fmt(item.summary || "") + '</div>';
+      if (d.points && d.points.length) {
+        html += modalSection("要点", "<ul>" + d.points.map(function (p) { return "<li>" + fmt(p) + "</li>"; }).join("") + "</ul>");
+      }
+      if (d.now) html += modalSection("小智现状", "<p>" + fmt(d.now) + "</p>");
+      if (d.boundary) html += modalSection("边界 / 易错点", "<p>" + fmt(d.boundary) + "</p>");
+      var views = d.views || item.views;
+      if (views) {
+        var vhtml = ["marketing", "teacher"].map(function (a) {
+          var isCur = a === aud;
+          return '<div class="view-box' + (isCur ? " current" : "") + '"><b>' + esc(DATA.meta.audienceLabels[a]) + '版' + (isCur ? "（当前）" : "") + '</b><span>' + fmt(views[a] || "—") + '</span></div>';
+        }).join("");
+        html += modalSection("两种说法", vhtml);
+      }
+      if (d.demo) html += modalSection("现场演示提示", "<p>" + fmt(d.demo) + "</p>");
+      if (typeof item.detail === "string") html += modalSection("说明", "<p>" + fmt(item.detail) + "</p>");
+      if (!d.points && !d.now && !d.boundary && !views && !d.demo && typeof item.detail !== "string") {
+        html += '<p class="compare-note" style="margin-top:12px;">这一条没有更多展开内容；需要补充时，改数据文件里对应条目的 detail 即可。</p>';
+      }
+      modalBox.innerHTML = html;
+      modalOverlay.hidden = false;
+      var closeBtn = $("modalClose");
+      if (closeBtn) closeBtn.focus();
+    }
+
+    function closeModal() {
+      modalOverlay.hidden = true;
+      modalBox.innerHTML = "";
+    }
+
+    /* ==================== 导航：五段导航 / 圆点 / 目录 ==================== */
+    function partList() {
+      var list = [];
+      slides.forEach(function (s, i) {
+        var name = s.part || "未分组";
+        var found = null;
+        for (var j = 0; j < list.length; j++) {
+          if (list[j].name === name) { found = list[j]; break; }
+        }
+        if (!found) {
+          found = { name: name, short: s.partShort || name, first: i };
+          list.push(found);
+        }
+      });
+      return list;
+    }
+
+    function renderRail() {
+      var parts = partList();
+      railEl.innerHTML = parts.map(function (p) {
+        return '<button type="button" class="rail-item" data-part="' + esc(p.name) + '" data-goto="' + p.first + '">' + esc(p.short) + '</button>';
+      }).join("");
+    }
+
+    function renderDots() {
+      dotsEl.innerHTML = slides.map(function (s, i) {
+        return '<button type="button" class="dot" data-goto="' + i + '" title="' + esc((i + 1) + " · " + (s.nav || s.title || "")) + '" aria-label="第 ' + (i + 1) + ' 屏"></button>';
+      }).join("");
+    }
+
+    function renderToc() {
+      var parts = partList();
+      var html = parts.map(function (p) {
+        var links = [];
+        slides.forEach(function (s, i) {
+          if ((s.part || "未分组") === p.name) {
+            links.push('<button type="button" class="toc-link" data-goto="' + i + '"><span class="idx">' + pad(i + 1) + '</span><span>' + esc(s.nav || s.title || "") + '</span></button>');
+          }
+        });
+        return '<div class="toc-group"><h4>' + esc(p.name) + '</h4>' + links.join("") + '</div>';
+      }).join("");
+      tocGroups.innerHTML = html;
+    }
+
+    function showSlide(idx, opts) {
+      idx = Math.max(0, Math.min(total - 1, Number(idx) || 0));
+      state.current = idx;
+      var slideEls = stage.querySelectorAll(".slide");
+      for (var i = 0; i < slideEls.length; i++) slideEls[i].classList.toggle("active", i === idx);
+      counterEl.textContent = pad(idx + 1) + " / " + pad(total);
+      partEl.textContent = slides[idx].part || "";
+      barEl.style.width = ((idx + 1) / total * 100) + "%";
+      var partName = slides[idx].part || "";
+      var rails = railEl.querySelectorAll(".rail-item");
+      for (var r = 0; r < rails.length; r++) rails[r].classList.toggle("active", rails[r].getAttribute("data-part") === partName);
+      var dots = dotsEl.querySelectorAll(".dot");
+      for (var d = 0; d < dots.length; d++) dots[d].classList.toggle("active", d === idx);
+      var links = tocGroups.querySelectorAll(".toc-link");
+      for (var t = 0; t < links.length; t++) links[t].classList.toggle("active", Number(links[t].getAttribute("data-goto")) === idx);
+      prevBtn.disabled = idx === 0;
+      nextBtn.disabled = idx === total - 1;
+      var inner = slideEls[idx] ? slideEls[idx].querySelector(".slide-inner") : null;
+      if (inner) inner.scrollTop = 0;
+      if (!opts || opts.hash !== false) {
+        try { history.replaceState(null, "", "#slide-" + idx); } catch (e) {}
+      }
+      document.title = pad(idx + 1) + " / " + pad(total) + " · " + (slides[idx].nav || DATA.meta.title);
+    }
+
+    function openToc() { tocOverlay.hidden = false; }
+    function closeToc() { tocOverlay.hidden = true; }
+
+    /* ==================== 听众视角切换 ==================== */
+    function setAudience(aud) {
+      if (aud !== "marketing" && aud !== "teacher") aud = "marketing";
+      state.audience = aud;
+      document.body.setAttribute("data-audience", aud);
+      $("audMarketing").setAttribute("aria-pressed", String(aud === "marketing"));
+      $("audTeacher").setAttribute("aria-pressed", String(aud === "teacher"));
+      try { localStorage.setItem("xz-deck-audience", aud); } catch (e) {}
+      var cur = state.current;
+      renderAll();
+      showSlide(cur, { hash: false });
+      showToast(DATA.meta.audienceHints[aud] || ("已切换到" + aud + "版说法"));
+    }
+
+    /* ==================== 全屏 ==================== */
+    function toggleFullscreen() {
+      var doc = document;
+      if (!doc.fullscreenElement) {
+        if (doc.documentElement.requestFullscreen) {
+          try {
+            var p = doc.documentElement.requestFullscreen();
+            if (p && p.catch) p.catch(function () { showToast("当前浏览器环境不允许网页全屏，可按 F11 全屏"); });
+          } catch (err) {
+            showToast("当前浏览器环境不允许网页全屏，可按 F11 全屏");
+          }
+        } else {
+          showToast("当前浏览器不支持网页全屏接口，可按 F11 全屏");
+        }
+      } else if (doc.exitFullscreen) {
+        doc.exitFullscreen();
+      }
+    }
+
+    /* ==================== 事件 ==================== */
+    document.addEventListener("click", function (e) {
+      var target = e.target;
+      if (!target || !target.closest) return;
+      if (target.closest("#modalClose")) { closeModal(); return; }
+      var detailEl = target.closest("[data-detail]");
+      if (detailEl) { openModal(detailEl.getAttribute("data-detail")); return; }
+      var gotoEl = target.closest("[data-goto]");
+      if (gotoEl) {
+        closeToc();
+        closeModal();
+        showSlide(Number(gotoEl.getAttribute("data-goto")));
+        return;
+      }
+      var toggleEl = target.closest(".toggle[data-sb]");
+      if (toggleEl) {
+        var sbId = toggleEl.getAttribute("data-sb");
+        var key = toggleEl.getAttribute("data-key");
+        if (!state.sandbox[sbId]) state.sandbox[sbId] = {};
+        state.sandbox[sbId][key] = !state.sandbox[sbId][key];
+        updateSandbox(sbId);
+        return;
+      }
+      var resetEl = target.closest("[data-sb-reset]");
+      if (resetEl) {
+        var rid = resetEl.getAttribute("data-sb-reset");
+        var block = sandboxBlocks[rid];
+        if (block) {
+          state.sandbox[rid] = {};
+          (block.keys || []).forEach(function (k) { state.sandbox[rid][k.id] = true; });
+          updateSandbox(rid);
+        }
+        return;
+      }
+      var copyEl = target.closest("[data-copy]");
+      if (copyEl) {
+        var sel = copyEl.getAttribute("data-copy");
+        var src = document.querySelector(sel);
+        if (src) {
+          copyText(src.textContent).then(function (ok) {
+            showToast(ok ? "已复制到剪贴板" : "复制失败，请手动选择文字复制");
+          });
+        }
+        return;
+      }
+      if (target === tocOverlay) { closeToc(); return; }
+      if (target === modalOverlay) { closeModal(); return; }
+    });
+
+    $("tocBtn").addEventListener("click", function () {
+      if (tocOverlay.hidden) openToc(); else closeToc();
+    });
+    $("tocClose").addEventListener("click", closeToc);
+    $("notesBtn").addEventListener("click", function () {
+      var on = document.body.classList.toggle("show-notes");
+      this.setAttribute("aria-pressed", String(on));
+      this.textContent = on ? "收起讲稿" : "讲稿";
+    });
+    $("fsBtn").addEventListener("click", toggleFullscreen);
+    prevBtn.addEventListener("click", function () { showSlide(state.current - 1); });
+    nextBtn.addEventListener("click", function () { showSlide(state.current + 1); });
+    $("audMarketing").addEventListener("click", function () { setAudience("marketing"); });
+    $("audTeacher").addEventListener("click", function () { setAudience("teacher"); });
+
+    document.addEventListener("keydown", function (e) {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var key = e.key;
+      if (key === "Escape") {
+        if (!modalOverlay.hidden) { closeModal(); return; }
+        if (!tocOverlay.hidden) { closeToc(); return; }
+        return;
+      }
+      if (!modalOverlay.hidden || !tocOverlay.hidden) return;
+      var onButton = e.target && e.target.closest && e.target.closest("button");
+      if (key === "ArrowRight" || key === "PageDown") {
+        e.preventDefault();
+        showSlide(state.current + 1);
+      } else if (key === "ArrowLeft" || key === "PageUp") {
+        e.preventDefault();
+        showSlide(state.current - 1);
+      } else if (key === "Home") {
+        e.preventDefault();
+        showSlide(0);
+      } else if (key === "End") {
+        e.preventDefault();
+        showSlide(total - 1);
+      } else if (key === "f" || key === "F") {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (key === "g" || key === "G") {
+        e.preventDefault();
+        if (tocOverlay.hidden) openToc(); else closeToc();
+      } else if (key === " " || key === "Enter") {
+        if (onButton) return;
+        e.preventDefault();
+        showSlide(state.current + 1);
+      }
+    });
+
+    /* ==================== 全屏等比缩放：1366×768 设计画布 ==================== */
+    var appEl = document.getElementById("app");
+    function fitApp() {
+      if (!appEl) return;
+      var W = 1366, H = 768;
+      var vw = window.innerWidth || W;
+      var vh = window.innerHeight || H;
+      var scale = Math.min(vw / W, vh / H);
+      var x = (vw - W * scale) / 2;
+      var y = (vh - H * scale) / 2;
+      appEl.style.transform = "translate(" + x + "px," + y + "px) scale(" + scale + ")";
+    }
+    window.addEventListener("resize", fitApp);
+    document.addEventListener("fullscreenchange", function () {
+      fitApp();
+      setTimeout(fitApp, 80);
+    });
+    fitApp();
+
+    /* ==================== 初始化 ==================== */
+    $("brandMark").textContent = DATA.meta.brandMark || "智";
+    $("brandTitle").textContent = DATA.meta.brandTitle || DATA.meta.title;
+    $("brandSub").textContent = DATA.meta.brandSub || DATA.meta.subtitle;
+    var savedAud = null;
+    try { savedAud = localStorage.getItem("xz-deck-audience"); } catch (e) {}
+    if (savedAud === "teacher" || savedAud === "marketing") state.audience = savedAud;
+    document.body.setAttribute("data-audience", state.audience);
+    $("audMarketing").setAttribute("aria-pressed", String(state.audience === "marketing"));
+    $("audTeacher").setAttribute("aria-pressed", String(state.audience === "teacher"));
+    renderAll();
+    var hashMatch = (location.hash || "").match(/slide-(\d+)/);
+    showSlide(hashMatch ? Number(hashMatch[1]) : 0);
+  })();
+  </script>
+</body>
+</html>

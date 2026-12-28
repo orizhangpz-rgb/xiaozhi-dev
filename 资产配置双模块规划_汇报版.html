@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>资产配置双模块规划 · 汇报版</title>
+<style>
+:root {
+  --navy-900: #0E1E38;
+  --navy-800: #162C4E;
+  --navy-700: #1E3A66;
+  --bg: #F2F5FA;
+  --surface: #FFFFFF;
+  --surface-soft: #F8FAFD;
+  --text: #1A2436;
+  --text-2: #4A5568;
+  --text-3: #7A8699;
+  --border: #E3E8F0;
+  --blue: #2456A6;
+  --blue-soft: #EDF3FE;
+  --blue-border: #CFDEFB;
+  --teal: #0F766E;
+  --teal-soft: #E9F8F5;
+  --teal-border: #BEEAE3;
+  --amber: #B45309;
+  --amber-soft: #FFF6E8;
+  --amber-border: #F5DDB8;
+  --navy-soft: #EEF2F8;
+  --navy-border: #D3DCEB;
+  --danger: #DC2626;
+  --shadow-sm: 0 1px 3px rgba(15, 30, 56, .05);
+  --shadow-md: 0 6px 24px rgba(15, 30, 56, .07);
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+button { font-family: inherit; cursor: pointer; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+
+/* ---------- 顶部工具栏 ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 60;
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1480px; margin: 0 auto; padding: 10px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.brand-mini { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--navy-800); font-size: 15px; }
+.brand-dot { width: 10px; height: 10px; border-radius: 3px; background: var(--blue); box-shadow: 14px 0 0 var(--teal); margin-right: 14px; }
+.top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid var(--border); background: #fff; color: var(--text);
+  border-radius: 8px; padding: 7px 12px; font-size: 13px; font-weight: 500;
+  transition: all .15s ease; white-space: nowrap;
+}
+.btn:hover { border-color: #B8C4D8; background: #F8FAFD; }
+.btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+.btn-primary:hover { background: #1D4690; border-color: #1D4690; }
+.btn-add { background: var(--teal); border-color: var(--teal); color: #fff; }
+.btn-add:hover { background: #0B5D57; border-color: #0B5D57; }
+.btn-edit-active { background: #1E293B; border-color: #1E293B; color: #fff; }
+.btn-danger-ghost { color: var(--danger); }
+.save-status { font-size: 12px; color: var(--text-3); display: inline-flex; align-items: center; gap: 5px; margin-right: 4px; }
+.save-dot { width: 7px; height: 7px; border-radius: 50%; background: #10B981; display: inline-block; }
+
+.dropdown { position: relative; }
+.dropdown-menu {
+  position: absolute; right: 0; top: calc(100% + 6px); width: 230px;
+  background: #fff; border: 1px solid var(--border); border-radius: 10px;
+  box-shadow: var(--shadow-md); padding: 6px; display: none; z-index: 80;
+}
+.dropdown.open .dropdown-menu { display: block; }
+.dropdown-menu button {
+  display: flex; width: 100%; text-align: left; border: 0; background: transparent;
+  padding: 9px 10px; border-radius: 7px; font-size: 13px; color: var(--text); gap: 8px; align-items: center;
+}
+.dropdown-menu button:hover { background: var(--surface-soft); }
+.dropdown-menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 0; }
+
+/* ---------- Hero 头部 ---------- */
+.page-wrap { max-width: 1480px; margin: 0 auto; padding: 22px 24px 60px; }
+.hero {
+  position: relative; overflow: hidden;
+  background: var(--navy-900);
+  background-image: radial-gradient(circle at 88% 12%, rgba(36, 86, 166, .42), transparent 42%),
+                    radial-gradient(circle at 65% 95%, rgba(15, 118, 110, .28), transparent 45%);
+  color: #fff; border-radius: 20px; padding: 34px 38px 30px;
+  box-shadow: var(--shadow-md);
+}
+.hero-kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; letter-spacing: 2px; color: #9FC2FF; font-weight: 600; margin-bottom: 12px;
+}
+.hero-kicker::before { content: ""; width: 20px; height: 2px; background: #60A5FA; display: inline-block; }
+.hero h1 { margin: 0 0 10px; font-size: 32px; line-height: 1.3; letter-spacing: 1px; font-weight: 700; }
+.hero-sub { margin: 0 0 22px; font-size: 16px; color: #C8D6EE; max-width: 860px; }
+.hero-meta { display: flex; gap: 20px; flex-wrap: wrap; font-size: 13px; color: #93A8CC; margin-bottom: 24px; }
+.hero-meta span b { color: #E2E8F0; font-weight: 500; margin-left: 4px; }
+.kpi-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; max-width: 980px; }
+.kpi-card {
+  background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 12px; padding: 14px 18px;
+}
+.kpi-num { font-size: 26px; font-weight: 700; color: #fff; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.kpi-num small { font-size: 13px; font-weight: 400; color: #9FB6DE; margin-left: 4px; }
+.kpi-label { font-size: 12px; color: #A9BEE3; margin-top: 5px; }
+
+.edit-hint {
+  display: none; margin-top: 16px; padding: 10px 14px; border-radius: 10px;
+  background: rgba(96, 165, 250, .16); border: 1px dashed rgba(147, 197, 253, .55);
+  color: #DBEAFE; font-size: 13px;
+}
+body.editing .edit-hint { display: block; }
+
+.hero-editable { border-radius: 6px; transition: background .15s, outline .15s; }
+body.editing .hero-editable:hover { outline: 1px dashed rgba(147,197,253,.6); }
+
+/* ---------- 主体布局 ---------- */
+.layout { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
+.sidebar { position: sticky; top: 76px; max-height: calc(100vh - 96px); overflow-y: auto; }
+.nav-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 10px; box-shadow: var(--shadow-sm); }
+.nav-title { font-size: 12px; font-weight: 600; color: var(--text-3); padding: 0 10px 10px; letter-spacing: 1px; }
+.nav-list { list-style: none; margin: 0; padding: 0; }
+.nav-item a {
+  display: flex; align-items: flex-start; gap: 8px; text-decoration: none; color: var(--text-2);
+  padding: 8px 10px; border-radius: 8px; font-size: 13px; line-height: 1.4; transition: all .12s;
+}
+.nav-item a:hover { background: var(--surface-soft); color: var(--text); }
+.nav-item.active a { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+.nav-dot { width: 7px; height: 7px; border-radius: 50%; margin-top: 6px; flex-shrink: 0; }
+.nav-idx { color: var(--text-3); font-size: 11px; font-variant-numeric: tabular-nums; margin-top: 1px; min-width: 18px; }
+.nav-item.active .nav-idx { color: var(--blue); }
+
+.mobile-nav { display: none; overflow-x: auto; gap: 8px; padding-bottom: 10px; margin-bottom: 14px; }
+.mobile-nav a {
+  flex-shrink: 0; background: #fff; border: 1px solid var(--border); border-radius: 999px;
+  padding: 6px 14px; font-size: 12px; color: var(--text-2); text-decoration: none;
+}
+
+/* ---------- 架构总览横幅 ---------- */
+.arch-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 24px 26px 18px; box-shadow: var(--shadow-sm); margin-bottom: 22px; scroll-margin-top: 76px;
+}
+.arch-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.arch-title { font-size: 18px; font-weight: 700; color: var(--navy-800); margin: 0; }
+.arch-sub { font-size: 12px; color: var(--text-3); }
+.arch-svg-box { width: 100%; max-width: 1060px; margin: 0 auto; }
+.arch-svg-box svg { width: 100%; height: auto; display: block; }
+.svg-click { cursor: pointer; transition: opacity .15s; }
+.svg-click:hover { opacity: .88; }
+
+/* ---------- 板块与表格 ---------- */
+.section-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  margin-bottom: 22px; box-shadow: var(--shadow-sm); overflow: hidden; scroll-margin-top: 76px;
+  border-top: 4px solid var(--blue);
+}
+.section-card.theme-blue { border-top-color: var(--blue); }
+.section-card.theme-teal { border-top-color: var(--teal); }
+.section-card.theme-amber { border-top-color: #D97706; }
+.section-card.theme-navy { border-top-color: var(--navy-700); }
+.section-head { padding: 20px 24px 14px; }
+.sec-top-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.sec-kicker { font-size: 12px; font-weight: 700; letter-spacing: .8px; margin-bottom: 5px; display: inline-flex; align-items: center; gap: 6px; }
+.theme-blue .sec-kicker { color: var(--blue); }
+.theme-teal .sec-kicker { color: var(--teal); }
+.theme-amber .sec-kicker { color: var(--amber); }
+.theme-navy .sec-kicker { color: var(--navy-700); }
+.sec-title { margin: 0; font-size: 20px; font-weight: 700; color: var(--navy-900); line-height: 1.4; }
+.sec-count {
+  display: inline-block; vertical-align: middle; margin-left: 8px; font-size: 12px; font-weight: 600;
+  background: var(--surface-soft); border: 1px solid var(--border); color: var(--text-2);
+  padding: 1px 9px; border-radius: 999px; position: relative; top: -2px;
+}
+.sec-desc { margin: 8px 0 0; color: var(--text-2); font-size: 14px; line-height: 1.7; white-space: pre-line; }
+.sec-note {
+  margin: 0 24px 20px; padding: 11px 14px; border-radius: 9px;
+  background: var(--surface-soft); border-left: 3px solid #CBD5E1;
+  color: var(--text-2); font-size: 13px; line-height: 1.65; white-space: pre-line;
+}
+.sec-note:empty { display: none; }
+body.editing .sec-note { border-left-color: var(--blue); outline: 1px dashed transparent; }
+
+.sec-tools { display: none; flex-wrap: wrap; gap: 6px; justify-content: flex-end; flex-shrink: 0; }
+body.editing .sec-tools { display: flex; }
+.tool-btn {
+  border: 1px solid var(--border); background: #fff; color: var(--text-2);
+  font-size: 12px; padding: 4px 9px; border-radius: 6px; white-space: nowrap;
+}
+.tool-btn:hover { background: var(--surface-soft); color: var(--text); border-color: #B8C4D8; }
+.tool-btn.primary { color: var(--blue); border-color: var(--blue-border); background: var(--blue-soft); }
+.tool-btn.del:hover { color: var(--danger); border-color: #FCA5A5; background: #FEF2F2; }
+
+.table-scroll { overflow-x: auto; padding: 0 24px; }
+table.grid { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13.5px; }
+table.grid th, table.grid td { border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); padding: 12px 14px; text-align: left; vertical-align: top; }
+table.grid th:first-child, table.grid td:first-child { border-left: 1px solid var(--border); }
+table.grid tr:first-child th { border-top: 1px solid var(--border); }
+table.grid th:first-child { border-top-left-radius: 10px; }
+table.grid th:last-child { border-top-right-radius: 10px; }
+table.grid tbody tr:last-child td:first-child { border-bottom-left-radius: 10px; }
+table.grid tbody tr:last-child td:last-child { border-bottom-right-radius: 10px; }
+
+.theme-blue table.grid thead th { background: var(--blue-soft); color: #1D4ED8; border-color: var(--blue-border); font-weight: 700; }
+.theme-teal table.grid thead th { background: var(--teal-soft); color: #0F766E; border-color: var(--teal-border); font-weight: 700; }
+.theme-amber table.grid thead th { background: var(--amber-soft); color: #B45309; border-color: var(--amber-border); font-weight: 700; }
+.theme-navy table.grid thead th { background: var(--navy-soft); color: var(--navy-700); border-color: var(--navy-border); font-weight: 700; }
+
+table.grid tbody tr:nth-child(even) td { background: #FCFDFE; }
+table.grid tbody tr:hover td { background: #F6F9FF; }
+td.cell-main { font-weight: 600; color: var(--navy-800); }
+.cell-text { white-space: pre-line; word-break: break-word; line-height: 1.68; }
+
+/* 批次徽章 */
+.badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; line-height: 1.45; }
+.b-main { background: #E8F7EF; color: #15803D; border: 1px solid #BBE9CE; }
+.b-first { background: #E8F7EF; color: #15803D; border: 1px solid #BBE9CE; }
+.b-soon { background: #EDF3FE; color: #1D4ED8; border: 1px solid #CBDCFB; }
+.b-second { background: #F1F5F9; color: #475569; border: 1px solid #DCE3EC; }
+.b-ext { background: #F5F3FF; color: #6D28D9; border: 1px solid #E0D9FB; }
+
+/* 编辑态单元格 */
+.col-ops-th { width: 118px; background: #F8FAFC !important; color: var(--text-3) !important; font-size: 12px !important; }
+body:not(.editing) .ops-col { display: none; }
+body.editing td.editable { cursor: text; outline: 1px dashed transparent; outline-offset: -3px; }
+body.editing td.editable:hover { background: #F0F6FF !important; outline-color: #93C5FD; }
+body.editing td.editable:focus { background: #FFFFFF !important; outline: 2px solid var(--blue); outline-offset: -2px; }
+body.editing th.col-name { cursor: text; }
+body.editing th.col-name:hover { outline: 1px dashed currentColor; outline-offset: -4px; }
+body.editing .editable-block { border: 1px dashed #93C5FD; padding: 8px 10px; border-radius: 8px; background: #FBFDFF; cursor: text; }
+.row-ops { white-space: nowrap; text-align: center; }
+.row-ops button { border: 1px solid var(--border); background: #fff; border-radius: 5px; padding: 3px 6px; margin: 2px 1px; font-size: 12px; color: var(--text-2); }
+.row-ops button:hover { border-color: #94A3B8; color: var(--text); }
+.add-row-bar { display: none; padding: 12px 24px 18px; }
+body.editing .add-row-bar { display: block; }
+.btn-add-row {
+  width: 100%; border: 1.5px dashed #B9C8DF; background: #F8FAFE; color: var(--blue);
+  border-radius: 9px; padding: 9px; font-size: 13px; font-weight: 600; transition: all .15s;
+}
+.btn-add-row:hover { background: var(--blue-soft); border-color: var(--blue); }
+
+@keyframes flashBg { 0% { box-shadow: 0 0 0 4px rgba(36,86,166,.35); } 100% { box-shadow: var(--shadow-sm); } }
+.flash { animation: flashBg 1.8s ease-out; }
+
+/* ---------- 弹窗 ---------- */
+.modal-mask {
+  position: fixed; inset: 0; background: rgba(14, 30, 56, .45); z-index: 100;
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.modal-mask.show { display: flex; }
+.modal {
+  background: #fff; border-radius: 16px; width: 100%; max-width: 620px;
+  max-height: 88vh; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+}
+.modal-lg { max-width: 760px; }
+.modal-xl { max-width: 1020px; }
+
+/* ---------- 视图切换胶囊 ---------- */
+.view-toggle {
+  display: inline-flex; background: var(--surface-soft); border: 1px solid var(--border);
+  border-radius: 999px; padding: 2px; margin-left: 10px; vertical-align: middle; position: relative; top: -2px;
+}
+.view-toggle button {
+  border: 0; background: transparent; color: var(--text-3); font-size: 12px; font-weight: 600;
+  padding: 3px 11px; border-radius: 999px; transition: all .15s;
+}
+.view-toggle button.active { background: #fff; color: var(--blue); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+
+/* ---------- 卡片墙（模型卡 / 目的卡） ---------- */
+.cards-view-note {
+  margin: 0 24px 14px; padding: 9px 13px; border-radius: 9px;
+  background: #F6F9FF; border: 1px solid #E2ECFC; color: #3B5998; font-size: 12.5px; line-height: 1.55;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+}
+.theme-teal .cards-view-note { background: #F3FBF9; border-color: #D7F0EB; color: #0F766E; }
+.cards-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+  gap: 14px; padding: 0 24px 18px;
+}
+.asset-card {
+  position: relative; background: #fff; border: 1px solid #E3E8F0; border-radius: 14px;
+  padding: 16px 17px 14px; cursor: pointer; transition: all .18s ease;
+  display: flex; flex-direction: column; min-height: 178px;
+}
+.asset-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(21, 48, 96, .1); border-color: #9BBBF0; }
+.theme-teal .asset-card:hover { border-color: #7AD6CB; box-shadow: 0 10px 24px rgba(15, 118, 110, .1); }
+.asset-card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; min-height: 24px; }
+.asset-card-arrow { font-size: 12px; color: var(--text-3); font-weight: 500; }
+.asset-card:hover .asset-card-arrow { color: var(--blue); }
+.theme-teal .asset-card:hover .asset-card-arrow { color: var(--teal); }
+.asset-card-title-row { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+.num-circle {
+  width: 28px; height: 28px; border-radius: 8px; background: var(--blue-soft); color: var(--blue);
+  font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.asset-card-title { font-size: 16px; font-weight: 700; color: var(--navy-900); line-height: 1.4; }
+.asset-card-subtitle { font-size: 12px; color: var(--text-3); margin-top: 1px; font-weight: 400; }
+.asset-card-summary {
+  font-size: 13px; color: var(--text-2); line-height: 1.65; margin: 0 0 12px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  white-space: pre-line;
+}
+.chips-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.mini-chip {
+  font-size: 11.5px; color: #2A4B8C; background: #F0F5FF; border: 1px solid #DCE8FC;
+  border-radius: 6px; padding: 2px 8px; line-height: 1.5;
+}
+.theme-teal .mini-chip { color: #0F766E; background: #EEF9F7; border-color: #D2EFE9; }
+.asset-card-foot {
+  margin-top: auto; padding-top: 10px; border-top: 1px dashed #EBEFF5;
+  font-size: 11.5px; color: var(--text-3); display: flex; justify-content: space-between; align-items: center;
+}
+.asset-card-foot b { color: var(--blue); font-weight: 600; }
+.theme-teal .asset-card-foot b { color: var(--teal); }
+.asset-card-ops {
+  position: absolute; top: 12px; right: 12px; display: none; gap: 4px; background: #fff; padding: 2px; border-radius: 8px;
+}
+body.editing .asset-card-ops { display: inline-flex; box-shadow: 0 1px 4px rgba(0,0,0,.08); border: 1px solid var(--border); }
+body.editing .asset-card-ops + .asset-card-arrow { visibility: hidden; }
+.asset-card-ops button { border: 0; background: #F1F5F9; border-radius: 5px; font-size: 11px; padding: 3px 6px; color: var(--text-2); }
+.asset-card-ops button:hover { background: #E2E8F0; }
+.asset-card-ops button.del:hover { background: #FEE2E2; color: var(--danger); }
+.add-card-tile {
+  border: 2px dashed #C4D3EA; border-radius: 14px; background: #FAFCFF; color: var(--blue);
+  display: none; align-items: center; justify-content: center; flex-direction: column; gap: 6px;
+  min-height: 178px; cursor: pointer; font-size: 14px; font-weight: 600; transition: all .15s;
+}
+body.editing .add-card-tile { display: flex; }
+.add-card-tile:hover { border-color: var(--blue); background: var(--blue-soft); }
+.add-card-tile small { font-weight: 400; color: var(--text-3); font-size: 12px; }
+
+/* ---------- 手机真机预览弹窗 ---------- */
+.phone-stage { display: flex; justify-content: center; padding: 4px 0; }
+.phone-frame {
+  width: 375px; max-width: 100%; background: #111827; border-radius: 36px; padding: 10px;
+  box-shadow: 0 16px 40px rgba(14, 30, 56, .2); flex-shrink: 0;
+}
+.phone-screen {
+  background: #F4F6FA; border-radius: 27px; overflow: hidden;
+  max-height: 56vh; overflow-y: auto; scrollbar-width: thin;
+}
+.phone-screen::-webkit-scrollbar { width: 5px; }
+.phone-screen::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 4px; }
+.phone-statusbar {
+  display: flex; justify-content: space-between; align-items: center; padding: 9px 20px 4px;
+  font-size: 11px; font-weight: 600; color: #1E293B; background: #fff;
+}
+.phone-island { width: 74px; height: 18px; background: #111827; border-radius: 999px; }
+.phone-signal { font-size: 10px; color: #475569; letter-spacing: 1px; }
+.phone-navbar {
+  background: #fff; text-align: center; padding: 8px 14px 12px; font-size: 15px; font-weight: 700;
+  color: #0F172A; border-bottom: 1px solid #EEF2F7; position: relative;
+}
+.phone-navbar .back-ic { position: absolute; left: 16px; top: 7px; font-size: 20px; font-weight: 400; color: #334155; }
+.phone-body { padding: 14px 14px 22px; }
+.phone-hero-box { background: #fff; border-radius: 14px; padding: 15px 15px 13px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(15,23,42,.04); }
+.phone-title { font-size: 19px; font-weight: 700; color: #0F172A; line-height: 1.35; margin-top: 8px; }
+.phone-subtitle { font-size: 12px; color: #64748B; margin-top: 3px; }
+.phone-summary {
+  margin-top: 10px; font-size: 13px; color: #334155; line-height: 1.65;
+  background: #F8FAFC; border-radius: 9px; padding: 9px 11px; border-left: 3px solid var(--blue);
+  white-space: pre-line;
+}
+.phone-block {
+  background: #fff; border-radius: 14px; padding: 13px 14px; margin-bottom: 10px;
+  box-shadow: 0 1px 3px rgba(15,23,42,.04);
+}
+.phone-block-title {
+  font-size: 13px; font-weight: 700; color: #0F172A; margin-bottom: 8px;
+  display: flex; align-items: center; gap: 7px;
+}
+.phone-block-title::before { content: ""; width: 4px; height: 13px; border-radius: 2px; background: var(--phone-accent, var(--blue)); display: inline-block; }
+.phone-block-body { font-size: 12.5px; color: #334155; line-height: 1.7; }
+.phone-line { margin-bottom: 5px; white-space: pre-line; }
+.phone-line:last-child { margin-bottom: 0; }
+.phone-line b { color: #0F172A; font-weight: 700; }
+.phone-pager { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 16px 0 4px; font-size: 12px; color: var(--text-3); }
+
+/* 手机实时编辑双栏 */
+.phone-edit-layout { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 24px; align-items: start; }
+.phone-edit-left { position: sticky; top: 0; }
+.phone-edit-left .phone-screen { max-height: 62vh; }
+.phone-edit-hint { font-size: 12px; color: var(--text-3); text-align: center; margin-bottom: 8px; }
+.phone-edit-right .field { margin-bottom: 11px; }
+.phone-edit-right .field label { font-size: 12.5px; }
+.phone-edit-right .field textarea { font-size: 13px; min-height: 56px; }
+
+@media (max-width: 900px) {
+  .phone-edit-layout { grid-template-columns: 1fr; }
+  .phone-edit-left { position: static; }
+}
+@media (max-width: 560px) {
+  .cards-grid { padding: 0 14px 14px; grid-template-columns: 1fr; }
+  .cards-view-note { margin: 0 14px 12px; }
+}
+@media print {
+  .view-toggle, .add-card-tile, .cards-view-note, .asset-card-ops { display: none !important; }
+  .cards-grid { grid-template-columns: repeat(3, 1fr); padding: 0 12px 10px; gap: 8px; }
+  .asset-card { break-inside: avoid; min-height: auto; padding: 8px 10px; }
+  .asset-card-title { font-size: 12px; }
+  .asset-card-summary { font-size: 10px; -webkit-line-clamp: unset; }
+}
+.modal-head { padding: 18px 24px 12px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-head h3 { margin: 0; font-size: 18px; color: var(--navy-900); }
+.modal-close { border: 0; background: transparent; font-size: 22px; color: var(--text-3); line-height: 1; padding: 2px 6px; }
+.modal-body { padding: 18px 24px; overflow-y: auto; }
+.modal-foot { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 13px; font-weight: 600; color: var(--text-2); margin-bottom: 6px; }
+.field input[type="text"], .field input[type="number"], .field select, .field textarea {
+  width: 100%; border: 1px solid #CFD8E6; border-radius: 8px; padding: 8px 11px;
+  font-size: 14px; font-family: inherit; color: var(--text); background: #fff;
+}
+.field textarea { resize: vertical; min-height: 68px; line-height: 1.55; }
+.field input:focus, .field textarea:focus, .field select:focus { outline: 2px solid rgba(36,86,166,.25); border-color: var(--blue); }
+.theme-options { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.theme-opt { border: 2px solid var(--border); border-radius: 9px; padding: 8px 6px; text-align: center; cursor: pointer; font-size: 12px; font-weight: 600; }
+.theme-opt.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+.col-edit-row { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; }
+.col-edit-row input { flex: 1; border: 1px solid #CFD8E6; border-radius: 7px; padding: 7px 10px; font-size: 13px; }
+.col-edit-row button { padding: 6px 8px; }
+.hint-text { font-size: 12px; color: var(--text-3); margin-top: 4px; }
+
+/* ---------- Toast ---------- */
+.toast-box { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 200; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast {
+  background: #162C4E; color: #fff; padding: 10px 18px; border-radius: 999px;
+  font-size: 13px; box-shadow: 0 8px 24px rgba(0,0,0,.18); animation: toastIn .2s ease;
+}
+@keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.footer { text-align: center; color: var(--text-3); font-size: 12px; margin-top: 30px; line-height: 1.8; }
+
+@media (max-width: 1080px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .mobile-nav { display: flex; }
+  .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero { padding: 26px 24px; }
+  .hero h1 { font-size: 25px; }
+}
+
+/* ---------- 打印样式（A4横向，适合汇报表格） ---------- */
+@media print {
+  @page { size: A4 landscape; margin: 11mm; }
+  body { background: #fff; font-size: 11px; }
+  .topbar, .sidebar, .mobile-nav, .sec-tools, .row-ops, .add-row-bar, .edit-hint, .toast-box, .modal-mask, .arch-sub { display: none !important; }
+  .page-wrap { padding: 0; max-width: none; }
+  .layout { display: block; margin-top: 0; }
+  .hero { background: #162C4E !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 18px 22px; border-radius: 10px; margin-bottom: 12px; }
+  .hero h1 { font-size: 22px; }
+  .hero-sub { font-size: 13px; margin-bottom: 10px; }
+  .hero-meta { margin-bottom: 10px; }
+  .kpi-row { display: none; }
+  .arch-card { break-inside: avoid; padding: 12px; margin-bottom: 12px; }
+  .section-card { break-inside: auto; box-shadow: none; margin-bottom: 12px; border-radius: 8px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .section-head { padding: 10px 14px 8px; }
+  .sec-title { font-size: 15px; break-after: avoid; }
+  .sec-desc { font-size: 11px; margin-top: 4px; }
+  .table-scroll { padding: 0 12px; overflow: visible; }
+  table.grid { font-size: 10px; }
+  table.grid th, table.grid td { padding: 6px 7px; }
+  tr, .sec-note { break-inside: avoid; }
+  .sec-note { margin: 6px 12px 10px; font-size: 10px; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-mini"><span class="brand-dot"></span>资产配置模块规划 · 汇报材料</div>
+    <div class="top-actions">
+      <span class="save-status" id="save-status"><span class="save-dot"></span><span id="save-text">已开启自动保存</span></span>
+      <button class="btn" id="btn-undo" disabled title="撤销上一次增删改操作">↩ 撤销</button>
+      <button class="btn btn-add" id="btn-new-section">＋ 新增板块</button>
+      <button class="btn btn-primary" id="btn-toggle-edit">✎ 编辑内容</button>
+      <button class="btn" id="btn-export-html" title="将当前所有修改写入一个新的HTML文件，可直接用于汇报或发送他人">⬇ 导出HTML</button>
+      <div class="dropdown" id="more-dropdown">
+        <button class="btn" id="btn-more">更多 ▾</button>
+        <div class="dropdown-menu">
+          <button data-act="print">🖨 打印 / 另存为 PDF</button>
+          <button data-act="backup">💾 备份数据（JSON）</button>
+          <button data-act="restore">📂 导入备份（JSON）</button>
+          <hr>
+          <button data-act="reset" style="color:var(--danger)">↺ 恢复初始默认内容</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page-wrap">
+  <!-- 汇报封面 -->
+  <section class="hero" id="hero">
+    <div class="hero-kicker">ASSET ALLOCATION · 产品模块规划汇报</div>
+    <h1 class="hero-editable" id="hero-title" title="点击可修改标题">资产配置模块规划方案</h1>
+    <p class="hero-sub hero-editable" id="hero-sub" title="点击可修改副标题">双模块独立卡片体系：模型的应用 × 目的的实现 —— 可单独使用，可串联使用</p>
+    <div class="hero-meta">
+      <span>汇报人：<b class="hero-editable" id="hero-presenter">张老师</b></span>
+      <span>汇报日期：<b class="hero-editable" id="hero-date">2026年12月</b></span>
+      <span>版本：<b class="hero-editable" id="hero-version">V1.0</b></span>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-card"><div class="kpi-num" id="kpi-m1">9<small>张</small></div><div class="kpi-label">模块一 · 模型卡候选池</div></div>
+      <div class="kpi-card"><div class="kpi-num" id="kpi-m2">6<small>类</small></div><div class="kpi-label">模块二 · 目的卡候选池</div></div>
+      <div class="kpi-card"><div class="kpi-num" id="kpi-modes">3<small>种</small></div><div class="kpi-label">使用方式：单用A / 单用B / 双向串联</div></div>
+      <div class="kpi-card"><div class="kpi-num" id="kpi-sections">10<small>个</small></div><div class="kpi-label">汇报表格板块（均可自由增删）</div></div>
+    </div>
+    <div class="edit-hint">
+      当前为<b>编辑模式</b>：① 表格里的文字直接点击即可修改（Enter 保存，Shift+Enter 换行，Esc 取消）；② 右侧每行可「编辑 / 上移 / 下移 / 删除」，表格下方可「＋ 添加一行」；③ 板块右上角可管理列、排序、复制、删除或新增表格板块。完成后点击顶部「✓ 完成编辑」，再点「⬇ 导出HTML」保存成新文件带走。
+    </div>
+  </section>
+
+  <div class="layout">
+    <!-- 左侧目录 -->
+    <aside class="sidebar">
+      <div class="nav-card">
+        <div class="nav-title">汇报目录</div>
+        <ul class="nav-list" id="nav-list"></ul>
+      </div>
+    </aside>
+
+    <!-- 右侧主内容 -->
+    <main>
+      <div class="mobile-nav" id="mobile-nav"></div>
+
+      <!-- 固定架构总览图 -->
+      <section class="arch-card" id="arch-overview">
+        <div class="arch-head">
+          <h2 class="arch-title">整体架构：两个模块各自独立成卡，通过「标准账户角色」双向串联</h2>
+          <span class="arch-sub">提示：点击图中左/右模块框可直接跳转到对应卡片池</span>
+        </div>
+        <div class="arch-svg-box">
+          <svg viewBox="0 0 1000 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="两个资产配置模块架构关系图">
+            <defs>
+              <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path d="M0 1 L8 5 L0 9 Z" fill="#2456A6"/>
+              </marker>
+              <marker id="arrow-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse">
+                <path d="M0 1 L8 5 L0 9 Z" fill="#0F766E"/>
+              </marker>
+              <marker id="arrow-gray" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+                <path d="M0 1 L8 5 L0 9 Z" fill="#94A3B8"/>
+              </marker>
+            </defs>
+
+            <!-- 独立使用角标 -->
+            <rect x="48" y="6" width="92" height="24" rx="12" fill="#EDF3FE" stroke="#CFDEFB"/>
+            <text x="94" y="22" text-anchor="middle" font-size="12" fill="#1D4ED8" font-weight="600">可单独使用</text>
+            <rect x="708" y="6" width="92" height="24" rx="12" fill="#E9F8F5" stroke="#BEEAE3"/>
+            <text x="754" y="22" text-anchor="middle" font-size="12" fill="#0F766E" font-weight="600">可单独使用</text>
+
+            <!-- 模块一 -->
+            <g class="svg-click" id="svg-go-m1">
+              <rect x="40" y="38" width="350" height="212" rx="14" fill="#F6F9FF" stroke="#2456A6" stroke-width="1.8"/>
+              <rect x="40" y="38" width="350" height="46" rx="14" fill="#2456A6"/>
+              <rect x="40" y="64" width="350" height="20" fill="#2456A6"/>
+              <text x="62" y="67" font-size="17" fill="#FFFFFF" font-weight="700">模块一 · 资产配置模型的应用</text>
+              <text x="62" y="112" font-size="14" fill="#162C4E" font-weight="700">回答：钱按什么角色分（结构怎么摆）</text>
+              <text x="62" y="140" font-size="12.5" fill="#334155">四象限 · 帆船理论 · 金字塔 · 核心—卫星</text>
+              <text x="62" y="163" font-size="12.5" fill="#334155">安全垫+权益 · 生命周期 · 恒定比例 等</text>
+              <rect x="56" y="180" width="318" height="54" rx="8" fill="#FFFFFF" stroke="#D6E3FA"/>
+              <text x="68" y="202" font-size="12" fill="#2456A6" font-weight="600">单用输入：可投资金额 + 风险偏好（无需具体目标）</text>
+              <text x="68" y="222" font-size="12" fill="#64748B">单用输出：各账户比例与金额 + 回测 + 客户讲解图</text>
+            </g>
+
+            <!-- 模块二 -->
+            <g class="svg-click" id="svg-go-m2">
+              <rect x="610" y="38" width="350" height="212" rx="14" fill="#F4FBFA" stroke="#0F766E" stroke-width="1.8"/>
+              <rect x="610" y="38" width="350" height="46" rx="14" fill="#0F766E"/>
+              <rect x="610" y="64" width="350" height="20" fill="#0F766E"/>
+              <text x="632" y="67" font-size="17" fill="#FFFFFF" font-weight="700">模块二 · 资产配置目的的实现</text>
+              <text x="632" y="112" font-size="14" fill="#0E3B38" font-weight="700">回答：为什么攒、到点够不够（目标怎么达成）</text>
+              <text x="632" y="140" font-size="12.5" fill="#334155">养老规划 · 子女教育 · 财富传承</text>
+              <text x="632" y="163" font-size="12.5" fill="#334155">保障应急 · 购房婚嫁等人生节点 · 多目标总账本</text>
+              <rect x="626" y="180" width="318" height="54" rx="8" fill="#FFFFFF" stroke="#C8ECE6"/>
+              <text x="638" y="202" font-size="12" fill="#0F766E" font-weight="600">单用输入：目标金额 / 用钱时间 + 已有储备</text>
+              <text x="638" y="222" font-size="12" fill="#64748B">单用输出：资金缺口 + 投入计划 + 风险预算与预案</text>
+            </g>
+
+            <!-- 双向箭头 -->
+            <path d="M392 95 H608" stroke="#2456A6" stroke-width="2.2" fill="none" marker-end="url(#arrow-blue)"/>
+            <rect x="408" y="52" width="184" height="32" rx="8" fill="#EDF3FE"/>
+            <text x="500" y="73" text-anchor="middle" font-size="12.5" fill="#1D4ED8" font-weight="600">① 先分账户，再装目标</text>
+            <text x="500" y="115" text-anchor="middle" font-size="11" fill="#2456A6">带入账户金额、期限、风险预算</text>
+
+            <path d="M608 196 H392" stroke="#0F766E" stroke-width="2.2" fill="none" marker-end="url(#arrow-teal)"/>
+            <rect x="408" y="202" width="184" height="30" rx="8" fill="#E9F8F5"/>
+            <text x="500" y="222" text-anchor="middle" font-size="12.5" fill="#0F766E" font-weight="600">② 先定目标，再嵌结构</text>
+            <text x="500" y="182" text-anchor="middle" font-size="11" fill="#0F766E">目标测算结果嵌回四象限 / 帆船</text>
+
+            <!-- 到底座连线 -->
+            <path d="M215 250 V302" stroke="#94A3B8" stroke-width="1.6" fill="none" marker-end="url(#arrow-gray)"/>
+            <path d="M785 250 V302" stroke="#94A3B8" stroke-width="1.6" fill="none" marker-end="url(#arrow-gray)"/>
+            <path d="M500 246 V302" stroke="#CBD5E1" stroke-width="1.4" stroke-dasharray="4 4" fill="none"/>
+
+            <!-- 共用底座 -->
+            <rect x="40" y="306" width="920" height="110" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.4"/>
+            <text x="64" y="332" font-size="13" fill="#475569" font-weight="700">共用底层（单独使用任一模块时也可直接调用，互不依赖）</text>
+
+            <rect x="60" y="346" width="212" height="56" rx="9" fill="#FFFFFF" stroke="#D8E1EE"/>
+            <text x="166" y="369" text-anchor="middle" font-size="13" fill="#162C4E" font-weight="700">5类标准账户角色</text>
+            <text x="166" y="389" text-anchor="middle" font-size="11" fill="#64748B">流动 / 保障 / 稳健 / 进取 / 长期</text>
+
+            <rect x="284" y="346" width="212" height="56" rx="9" fill="#FFFFFF" stroke="#D8E1EE"/>
+            <text x="390" y="369" text-anchor="middle" font-size="13" fill="#162C4E" font-weight="700">R1–R5 模拟组合引擎</text>
+            <text x="390" y="389" text-anchor="middle" font-size="11" fill="#64748B">投资型账户回测与比例联动</text>
+
+            <rect x="508" y="346" width="212" height="56" rx="9" fill="#FFFFFF" stroke="#D8E1EE"/>
+            <text x="614" y="369" text-anchor="middle" font-size="13" fill="#162C4E" font-weight="700">产品池与六大解读卡</text>
+            <text x="614" y="389" text-anchor="middle" font-size="11" fill="#64748B">存款 / 理财 / 基金 / 保险 / 信托</text>
+
+            <rect x="732" y="346" width="208" height="56" rx="9" fill="#FFFFFF" stroke="#D8E1EE"/>
+            <text x="836" y="369" text-anchor="middle" font-size="13" fill="#162C4E" font-weight="700">话术与客户版计划书</text>
+            <text x="836" y="389" text-anchor="middle" font-size="11" fill="#64748B">讲解弹药包 + PDF 导出分享</text>
+          </svg>
+        </div>
+      </section>
+
+      <div id="sections-root"></div>
+
+      <div class="footer">
+        资产配置模块规划 · 内部汇报材料 ｜ 本页面支持本地编辑与自动保存；重要修改完成后请点击顶部「⬇ 导出HTML」生成独立文件归档或转发。<br>
+        页面内所有测算比例、收益率与模型比例均为参考示意，不构成任何投资收益承诺或具体产品推荐。
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- 通用弹窗 -->
+<div class="modal-mask" id="modal-mask">
+  <div class="modal" id="modal-box" role="dialog" aria-modal="true">
+    <div class="modal-head"><h3 id="modal-title">标题</h3><button class="modal-close" id="modal-close" aria-label="关闭">×</button></div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot" id="modal-foot"></div>
+  </div>
+</div>
+
+<div class="toast-box" id="toast-box"></div>
+<input type="file" id="file-import" accept=".json,application/json" style="display:none">
+
+<!-- 初始内嵌数据：导出HTML时会把最新数据写回此处 -->
+<script type="application/json" id="embedded-data">{"meta":{"title":"资产配置模块规划方案","subtitle":"双模块独立卡片体系：模型的应用 × 目的的实现 —— 可单独使用，可串联使用","presenter":"张老师","date":"2026年12月","version":"V1.1","updatedAt":1798560000000},"sections":[{"id":"overview-compare","theme":"navy","kicker":"核心定位 · 一页看懂","title":"两个模块的核心分工与最小输入","desc":"一句话区分：模块一是「方法论与结构」，管钱怎么摆；模块二是「目标与现金流」，管这笔钱为了什么、到点够不够。两者都不给对方设前置门槛。","note":"","columns":["对比维度","模块一：资产配置模型的应用","模块二：资产配置目的的实现"],"rows":[["一句话定位","方法论 / 结构视角：回答“钱按什么角色分、怎么摆”","目标 / 任务视角：回答“为什么攒、什么时候用、够不够”"],["核心比喻","分蛋糕、搭船舱：把一笔钱按功能切成不同账户","种树、挖水渠：围绕一个确定要发生的人生事件倒推投入"],["最小输入（单用门槛）","可投资金额（或家庭总资产）+ 风险偏好 / 家庭基本情况\n不需要客户先说清是养老还是教育","目标类型 + 目标金额 / 用钱时间 + 已有储备\n不需要客户先学四象限或帆船理论"],["核心输出","账户结构图 + 各账户比例与金额 + 产品方向 + 投资部分回测 + 讲解话术","目标总需求与缺口 + 每月定投/一次性投入方案 + 目标风险上限 + Plan B 预案"],["调用底层","标准账户角色 + 产品解读卡 + R1–R5 模拟组合引擎（仅投资型账户回测）","目标缺口测算器 + 下滑轨道降波规则 + 标准账户角色 + 模拟组合引擎"],["典型使用入口","客户说：“我手里有300万，听说帆船理论/四象限挺好，帮我看看怎么摆”","客户说：“我想给孩子准备教育金 / 快退休了心里没底 / 想给子女留笔钱”"]]},{"id":"m1-pool","theme":"blue","kicker":"模块一 · 卡片池（模型清单）","title":"模块一：可包含哪些模型卡片（资产配置模型的应用）","desc":"每张卡片对应一个独立经典配置模型，以单独卡片形式呈现；模型卡之间互不依赖，可任意组合进同一个汇报或客户方案。","note":"口径提醒：帆船理论中“船桨”市面有两种讲法（主动劳动收入 vs 持续定投投入），做进卡片前需选定一套标准解释写死在说明里，避免内训与客户页面口径打架。","columns":["建议批次","模型卡名称","手机端一句话简介","核心内容","适合什么沟通场景","与现有能力的关系"],"rows":[["首批主推","标准普尔四象限\n（1234参考法则）","把钱分成要花、保命、生钱、保本升值四个账户，先守底线再求增值。","要花的钱（约10%）：日常开销，留足3–6个月生活费\n保命的钱（约20%）：意外/重疾等杠杆保障\n生钱的钱（约30%）：权益投资增值\n保本升值的钱（约40%）：养老/教育等长期稳健资金","客户首次做家庭资产盘点、理财经理破冰沟通，认知度最高、最容易开口","仅“生钱”部分可直接进现有模拟组合；其余三格需映射存款、保险、年金等产品"],["首批主推","帆船理论","把家比作帆船：船身求稳、船帆进取、救生圈保命，朝人生目的地航行。","船身：固收压舱石（存款/国债/纯债），决定稳不稳\n船帆：权益进取（基金等），借市场之风提速\n船桨：持续投入/主动收入，提供前进动力\n救生圈：保障兜底（重疾险/医疗/意外/定寿），防沉没\n风浪与航线：通胀/利率/市场波动等外生环境 + 家庭人生目的地","讲给客户听最形象；特别适合做“风浪压力测试”，也最适合承接模块二的目标","天然自带“航线目的地”隐喻，是正向串联模块二最顺的一张卡"],["首批主推","核心—卫星策略\n（Core-Satellite）","大部分钱稳健打底做核心，小部分钱抓机会做卫星，有主有次。","核心仓（约60%–80%）：宽基指数/稳健固收打底，求稳求省心\n卫星仓（约20%–40%）：行业主题/主动权益增强，博取超额弹性","已经有基金持仓、想优化结构的客户；把“买了一堆零散基金”升级为“有主有次”","与现有模拟投资组合最贴合：核心/卫星可直接映射三类八槽位与比例调整"],["首批主推","安全垫 + 权益\n（杠铃策略）","一头扎实安全垫守住底线，一头小比例权益博弹性，怕亏也能加一点。","安全垫一端：高确定性资产（存款/保险/纯债），吸收波动、守住底线\n权益一端：小比例权益博弹性，提高整体收益上限\n放弃中间“风险不低、收益不清”的模糊地带","客户怕亏、只敢存定期，但又嫌利息低——直观验证“加一点权益，整体波动会不会被大幅抬高”","直接收编现有「安全垫+权益」模拟资配卡片，改造成标准模型卡的成本最低"],["第二批","理财金字塔","像盖楼先打地基：先留足现金和保障，再做稳健增值，最后搏弹性。","塔基：流动性与基础保障（现金管理/存款/保障保险）\n塔身：稳健增值（纯债/固收理财/年金/增额寿）\n塔尖：进取投资（权益基金/混合型等）","强调“顺序感”：先把底打牢再往上冒尖，纠正客户一上来先追高收益的习惯","与四象限理念相近：金字塔按风险层级排序，四象限按资金用途分账户，可二选一或并存"],["第二批","生命周期 / 年龄法则","年轻时多博一点，年纪越大越求稳，让配置随人生阶段动态换挡。","按年龄与家庭阶段（单身/成家/育儿/临退/退休）动态设定权益比例上限\n参考公式：权益参考上限 ≈ 100（或110/120）− 年龄","解释“为什么同样是100万，35岁和58岁的配法不一样”；把风险测评等级与人生阶段挂钩","补齐现有模拟组合“只看R1–R5、不看年龄”的空白，输出参考风险等级供引擎调用"],["第二批","恒定比例与再平衡\n（60/40、永久组合）","定好股债比例不追涨杀跌，偏离了就调回来，用纪律代替择时。","固定比例配置：如经典股60债40，或永久组合25%股/25%长债/25%黄金/25%现金\n核心动作：偏离目标比例超过阈值（如±5个百分点）即调回","客户问“什么时候该卖、什么时候该加仓”——用再平衡纪律代替人为择时","纯投资部分可直接用现有引擎回测；黄金等商品类资产需扩展一类资产口径"],["扩展 / 偏内训","美林投资时钟\n（周期轮动参考）","跟着复苏、过热、滞胀、衰退的经济节奏，参考资产轮动方向。","按经济周期四阶段参考轮动：\n复苏偏股票 · 过热偏商品/黄金 · 滞胀偏现金 · 衰退偏债券","客户问“现在是什么周期、该配什么”时作为解释框架","建议标注为「战术参考而非家庭账户分配模型」；可挂钩现有月度观点（超配/标配/低配），避免误导精准择时"],["扩展 / 偏内训","全天候 / 风险平价\n（简化版）","不按金额平均分，而把风险分散到不同经济环境，东边不亮西边亮。","不按资金金额平均分，而按“经济增长 / 通胀变化”等不同风险来源分散配置\n让客户理解“钱配得多≠风险承担得多”","高净值或专业型客户、理财经理内训进阶讲解","真实策略含杠杆与商品期货，对客展示需简化口径并注明，不承诺“任何市况都赚钱”"]],"view":"cards","cardSchema":{"badgeCol":0,"titleCol":1,"summaryCol":2,"chipsCol":3,"detailCol":3,"detailLabel":"核心内容","extraBlocks":[{"col":4,"label":"适合什么沟通场景"},{"col":5,"label":"与现有能力的关系"}]}},{"id":"m1-template","theme":"blue","kicker":"模块一 · 单卡模板（统一内容结构）","title":"每张「模型卡」里面装什么（统一 8 个内容模块）","desc":"所有模型卡采用同一套卡片骨架，理财经理和客户的学习成本低；开发只需做一次模板，后续换模型主要是换数据和结构图。","note":"","columns":["序号与模块名称","包含的具体内容","交互与复用要点"],"rows":[["01 · 模型名片","一句话理念 + 形象结构图（四格图/帆船图/金字塔图/哑铃图）+ 模型定位标签（家庭账户分配 / 投资结构 / 周期参考）","图示化优先，客户3秒看懂模型在讲什么；标注模型来源性质"],["02 · 角色与参考比例","每一格/部位“管什么、防什么风险、赚什么钱”\n给出经典参考比例区间（非死数字），区分「经典参考值」与「按客户微调后的值」","参考比例由后台/专家维护，不写死在代码里"],["03 · 每格装什么（产品映射）","该格对应的资产类别与产品类型：存款/货基/纯债/理财/权益基金/年金/增额寿/重疾险/国债等","点击可挂接现有六大产品解读卡；明确区分投资型与非投资型格子"],["04 · 适合谁、容易用错在哪","适用客群画像（收入稳定性、负债月供占比、家庭阶段、风险测评等级）\n常见误用提示：如收入波动大的个体户死套“10%要花的钱”；把“保命的钱”拿去买权益","内置客群SOP标签（如高负债年轻家庭、收入波动个体户、临退稳健客群）"],["05 · 参数输入与交互调整","输入可投资金额/家庭总资产 → 自动按参考比例算出每格多少钱\n支持拖动圆环/滑杆微调比例、一键恢复经典比例、切换 R1–R5","直接复用现有模拟组合的圆环拖动、撤销栈、恢复基准等交互"],["06 · 回测与压力测试","投资部分历史回溯（收益/波动/最大回撤）\n模型专属压力情景：帆船做“刮一阵大风”（失业6个月、大病自费、股市跌30%、利率下行）；四象限做“挪用保命钱去生钱”后果对比","这是模型卡最能打动客户的演示亮点，用数字和曲线证明结构价值"],["07 · 讲解弹药包","理财经理内训讲解逻辑（这个模型为什么这么分）+ 对客破冰三句话 + 常见异议应答（“1234是国家规定吗？”“钱少是不是不用分？”）","分「经理版（讲原理）」与「客户版（讲故事）」两套口径"],["08 · 交付物与串联出口","导出客户版一页纸（结构图 + 每格金额 + 产品方向 + 免责声明）\n「带入具体人生目标」按钮 → 跳转模块二指定目的卡","串联时把该格金额、参考风险等级一并带入模块二"]],"view":"cards","cardSchema":{"badgeCol":-1,"titleCol":0,"summaryCol":-1,"chipsCol":-1,"detailCol":1,"detailLabel":"包含的具体内容","extraBlocks":[{"col":2,"label":"交互与复用要点"}]}},{"id":"m2-pool","theme":"teal","kicker":"模块二 · 卡片池（目的清单）","title":"模块二：可包含哪些目的卡片（资产配置目的的实现）","desc":"除养老、子女教育、传承外，建议补充「家庭保障与应急」和「人生节点大额目标」。原因：模块一有“保命的钱/要花的钱/救生圈”，串联到模块二时必须有对应的卡能接住，链条才不会断。","note":"传承卡建议做成「轻测算、重架构」：不做复杂税费测算，重点做①自身养老底线扣除（先留够自己的再谈传承）②传承方式对比表 ③保单三角色架构图 + 分期给付模拟（如25岁给30%、30岁给30%、35岁给40%）。","columns":["建议批次","目的卡名称","手机端一句话简介","核心要算的问题","时间与金额刚性特征","主要匹配工具","对应模块一的账户"],"rows":[["首批主推","养老规划","退休后每月想花多少、社保能管多少，倒推现在每月要存多少。","退休后想过什么生活？社保能管多少？缺口差多少？现在每月要存多少？退休后怎么领、能领多久？","用钱时间较刚性（退休年龄可微调）；生活质量有底线、有舒适档之分","社保三支柱盘点 + 年金/增额寿/个人养老金 + 存款国债/纯债打底 + 权益增强","四象限“保本升值的钱”\n帆船“船身 + 航线目的地”"],["首批主推","子女教育规划","孩子几岁用钱、走哪条教育路线，算清学费缺口与专款专用计划。","孩子几岁、走哪条路径（国内/留学）要花多少钱？几个时间点分批用钱？到点必须拿出来怎么办？","时间最刚性（开学日不能等回本）；教育档位有弹性（可做保底/理想两档目标）","存款/国债/纯债 + 教育年金/增额寿 + 分阶段权益定投（临近用钱逐步降波）","四象限“保本升值的钱”（设独立教育专户）\n帆船“目的地”"],["首批主推","家庭保障与应急兜底\n（含应急金 / 保障缺口两块）","万一病倒或断收入，家里能撑几个月？保障保额还差多少？","①应急金：家庭突然断收入能撑几个月？\n②保障缺口：大病/意外发生时，自费医疗费 + 几年家庭开支 + 未还房贷差多少？","随时可能要用的钱，流动性第一，不能承受本金大幅波动","应急：货基/现金管理/短期存款\n保障：重疾/医疗/意外/定寿等杠杆产品","四象限“要花的钱 + 保命的钱”\n帆船“救生圈”"],["首批 / 第二批","财富传承规划","先留足自己的养老钱，再按您的意愿把财富稳稳交给想给的人。","想传给谁、传多少？自己养老够不够（先保自己再传承）？一次性给还是分期给？用什么工具按我的意愿给？","无固定用钱时点（多按约定节点触发）；重视定向性与确定性，而非短期高收益","遗嘱/法定继承对比、保险指定受益人、保险金信托/家族信托（门槛与功能介绍）","四象限“保本升值的钱”中超长期部分\n帆船“长期航线 / 传家货舱”"],["第二批","大额消费与人生节点目标\n（购房/购车/婚嫁/创业/旅居）","买房、婚嫁、换车、旅行，把未来那笔大钱拆成现在的小计划。","某年某月需要一笔多少钱？首付还差多少？每月还贷会不会挤垮生活？","弹性目标：时间、金额大多可商量（适合“推迟1年 / 降一档预算”滑杆调节）","中短期存款/同业存单/短债/固收理财 + 少量增强","四象限“要花的钱”（大额版）或中期稳健账户\n帆船“中途停靠港”"],["进阶汇总","多目标总账本\n（家庭目标总图）","把养老、教育、应急、传承放进一张图，看全家钱够不够分。","养老、教育、应急、传承一起来，家里所有钱够不够分？整体该配多少股、多少债、多少保险？","多账户各自有不同期限与风险预算，最后汇总成家庭一张总表","汇总各子账户缺口后，统一交模拟组合引擎落地配置","把模块一的结构和模块二多个目标合成「家庭全局配置图」"]],"view":"cards","cardSchema":{"badgeCol":0,"titleCol":1,"summaryCol":2,"chipsCol":-1,"detailCol":3,"detailLabel":"要帮客户算清的核心问题","extraBlocks":[{"col":4,"label":"时间与金额刚性"},{"col":5,"label":"主要匹配工具（接解读卡）"},{"col":6,"label":"对应模块一的账户/部位"}]}},{"id":"m2-template","theme":"teal","kicker":"模块二 · 单卡模板（统一内容结构）","title":"每张「目的卡」里面装什么（统一 8 个内容模块）","desc":"目的卡的核心不是推荐产品，而是把“愿望”翻译成“数字缺口、投入纪律与底线保障”。产品方案是测算完成后的自然结果。","note":"核心金句（建议放在卡片显眼处向客户讲透）：风险测评测的是“人”敢承受多少波动；目的测算算的是“这笔钱”亏得起多少。客户本人测出来是 R4，但孩子3年后上学这笔钱最多也只能按 R2 管。","columns":["序号与模块名称","包含的具体内容","串联与合规要点"],"rows":[["01 · 场景与需求唤醒","典型客群画像（直接挂现有客群SOP，如“临退休女干部”关联养老+传承）+ 理财经理问客户的3–5个KYC问题，把模糊愿望问成具体数字","与客户档案联动：已录入的家庭成员年龄、收入可预填"],["02 · 目标量化测算器（核心）","目标要多少钱（现值/终值），通胀率或费用增长率可调并明示假设\n用钱节奏：一次性 / 多笔节点（教育按学段分批）/ 终身持续领取（养老按月）\n已有准备（专户存款、社保/企业年金预估）→ 资金缺口 → 反推每月定投或一次性投入","参数全部可调、实时重算；反推“需要多少收益率”时提示是否超出合理风险承受范围"],["03 · 目标的风险预算","三个约束判断：用钱时间能不能推迟？金额能不能打折？最大可接受回撤是多少？\n输出「该目标允许的风险上限」，与人的风险测评取较低者执行","目的卡的核心壁垒；模块二独立使用即可给出风险约束，再传给引擎"],["04 · 实现路径与产品工具箱","分层方案：底线层（保证目标基本完成的确定性资产）+ 增强层（争取更高品质的弹性资产）\n工具五维对比：安全性/流动性/收益弹性/利益确定性/定向功能\n时间轴纪律：积累期 → 临近用钱降波（如前3–5年降权益）→ 用钱期支取","挂接六大解读卡；保险缴费期与领取期需和目标时间轴对齐"],["05 · 情景压力测试与 Plan B","保守/中性/乐观三档假设达成结果 + 压力情景（市场大跌、通胀超预期）\n“如果钱不够/市场跌了”备选预案滑杆：推迟用钱时间、降低目标档位、每月多补投、动用备用金","给客户看退路比只给一个漂亮数字更能建立信任"],["06 · 执行与持仓检视","专款专用隔离规则、定投/期缴执行表、定期检视与偏离提醒\n「带入当前持仓」看存量资产已经能顶多少（对接财富检视）","避免把客户所有流动资金都锁进长期不可动产品"],["07 · 口径与合规说明","收益率/通胀率均为可调假设；分红与浮动收益标注“非保证”；保险提示健康告知与核保；传承提示法税以专业机构意见为准","固定免责文案区 + 报告/PDF同步输出，不可被用户删掉"],["08 · 讲解话术与交付物","一句话唤醒话术 + 三句话讲方案 + 异议处理（“我有社保还要规划养老吗？”“存银行不是一样？”“谈传承不吉利”）\n导出客户版《XX目标规划建议书》PDF\n「用配置模型分配这笔钱」按钮 → 跳模块一","串联反向出口：带着目标金额、期限、风险预算跳去模块一"]]},{"id":"linkage","theme":"amber","kicker":"串联设计 · 三种使用方式","title":"两个模块怎么做到「可单独使用、可串联使用」","desc":"串联设计为双向，分别对应现实中客户两种不同的开场方式：有人带着“方法话题”来，有人带着“心事事件”来。两种开场都要有顺畅路径。","note":"","columns":["使用方式","客户开场场景（什么时候用）","流程与输入输出","跨模块传递的数据"],"rows":[["单用模块一","客户带着“方法/话题”来，还没有明确人生事件诉求：\n“听说帆船理论/四象限挺好，帮我看看钱怎么摆”","只输入金额与风险偏好 → 出模型结构图、各格金额、投资部分回测和讲解一页纸\n可独立导出客户版模型卡片","无需任何模块二数据"],["单用模块二","客户带着“心事/事件”来，只想解决一件事：\n“我想给孩子准备教育金 / 快退休了想算算够不够”","只输入目标金额/期限与已有储备 → 直接出缺口、投入计划、风险上限和产品方案\n不强制客户先学四象限或帆船理论","输出结果自带「目标所属账户角色」，供日后随时串联"],["正向串联 1 → 2\n（先分账户，再装目标）","客户先对模型感兴趣，分完结构后接着问：\n“那我分在‘保本升值’这里的钱，够我养老/孩子上学吗？”","① 模块一切好蛋糕 → ② 点某一格的「测算这格够不够花」→ ③ 跳入对应目的卡，自动带入金额与风险约束 → ④ 目的卡算出缺口与补足建议","从模块一传给模块二：\n可投资金额、账户角色、对应风险预算"],["反向串联 2 → 1\n（先定目标，再嵌结构）","客户先算清一笔目标账，接着关心家庭整体：\n“那我家整体的钱该怎么摆才合理？”","① 模块二算清目标缺口与每月投入 → ② 点「看看这笔钱放在家里什么位置」→ ③ 跳入四象限/帆船，把已算好的目标专户嵌进对应格子 → ④ 生成家庭全局配置图","从模块二传给模块一：\n专户目标金额、期限、所需风险上限\n由模块一判断并提示对原参考比例的调整幅度"]]},{"id":"roles","theme":"amber","kicker":"解耦底座 · 标准账户角色字典","title":"让它们能任意拼接的技术关键：统一「5类标准账户角色」","desc":"建议两模块不要直接绑死彼此的私有数据格式，而是都向中间一套标准账户角色对齐。以后新增第10个模型或第10个目的，都不用两两重新开发适配。","note":"现有引擎边界处理：模拟投资组合 v3.0 只含股票/债券/货币三类、不含保险。因此把「账户分配层」（模块一、二负责，含保险与现金账户）和「投资回测层」（现有引擎负责，只接投资型账户的钱）分开，不必推翻已做好的 v3.0。","columns":["标准账户角色","资金性质与作用","模块一来历（模型怎么映射进来）","模块二来历（目的归到哪里去）","对接底层能力"],"rows":[["① 日常流动","随时要用的钱、应急备用；安全第一、随取随用","四象限“要花的钱”\n帆船“船上淡水库/机动舱”\n金字塔塔基（现金部分）","家庭保障与应急（应急金部分）\n大额消费中1年内要用的钱","货币基金/现金管理/短期存款产品池"],["② 保障兜底","用小钱撬动大杠杆，防止家庭财务沉船；非投资增值账户","四象限“保命的钱”\n帆船“救生圈”\n金字塔塔基（保障部分）","家庭保障与应急（重疾/意外/身故缺口部分）","保障型产品解读卡 + 保额缺口测算（不进净值回测）"],["③ 稳健保值","压舱石与确定性底仓：对抗利率下行、锁定长期确定利益","帆船“船身”\n四象限“保本升值的钱”（稳健部分）\n核心—卫星的核心固收部分","养老/教育的「底线层」（保证目标基本达成）\n传承中的确定性安排","存款/国债/纯债/年金/增额寿；纯固收部分可接引擎债券货币类"],["④ 进取增值","增强收益引擎：承担可控波动，换取长期购买力与超额弹性","四象限“生钱的钱”\n帆船“船帆”\n核心—卫星的卫星仓、金字塔塔尖","养老/教育的「增强层」（争取更舒适目标）","现有 R1–R5 模拟组合引擎（股/债/货回测与产品替换）"],["⑤ 长期定向","有明确名字、专款专用的人生目标专户，期限清晰、不与日常混同","四象限中指定用途的“保本升值”部分\n帆船“航线目的地”对应船舱","养老专户、教育专户、传承专户","内部再按期限与目标风险预算拆分到③稳健保值与④进取增值"]]},{"id":"conflict","theme":"amber","kicker":"串联细节 · 规则兜底","title":"串联时最容易打架的地方与处理规则","desc":"两模块串联时一定会出现“模型给的参考比例”和“目标算出来需要的钱”不一致的情况，提前把处理规则设计好，页面才不会显得自相矛盾。","note":"","columns":["冲突 / 规则场景","具体表现（举例）","系统处理机制","给客户看到的话术 / 交互"],"rows":[["模型参考比例 vs 目标所需金额不一致","四象限按40%给“保本升值”分了40万，但养老卡算出60岁体面退休需投入85万","不默默覆盖，亮出差额提示，并给三个一键选择：\n① 按目标补足（微调模型比例）\n② 按预算降档目标（调低目标档位或推迟时间）\n③ 只看结构演示（不改模型比例）","「按经典比例划出的钱，距您的养老目标还差每月约X元。您希望调整账户比例、调整目标档位，还是先看看结构演示？」"],["人的风险测评 vs 目标的风险上限不一致","客户本人风险测评是 R4（成长型），但3年后要用的教育金最多只能承受 R2 波动","同一笔钱两个风险上限取更严格（更低）的那个执行；人的风险测评只决定其他弹性账户的上限","「这笔钱3年后孩子开学一定要用，咱们不能让它的波动超过您能亏得起的范围。」"],["非投资资产与回测口径冲突","四象限/帆船/保障目的里有重疾险、年金、定寿，无法像基金一样算历史净值涨跌","拆两层展示：保障/保险格展示「杠杆倍数、确定性利益、缴费领取时间轴」；投资格展示「历史回测与组合波动」","图上标清「保障账户看兜底能力，投资账户看历史回测」，不把保险和基金放在同一张收益率曲线上误导比较"]]},{"id":"launch","theme":"navy","kicker":"落地建议 · 首期范围","title":"首期落地组合建议（最小可用闭环）","desc":"优先选择“认知度高、已有资产可复用、能补齐串联闭环”的卡片先跑通，跑通后再按上面的模板扩充第二批卡片。","note":"","columns":["优先级","所属模块","卡片名称","推荐理由与复用基础","落地方式建议"],"rows":[["P0 · 第一批","模块一","标准普尔四象限","理财经理和客户都熟，破冰零门槛，能覆盖流动/保障/投资/长期四类角色","新建标准模型卡；比例设为参考区间可调"],["P0 · 第一批","模块一","帆船理论","最形象好讲故事，自带“目的地”隐喻，是串联模块二的最佳桥梁","新建模型卡；重点开发“风浪压力测试”演示"],["P0 · 第一批","模块一","核心—卫星","与现有模拟投资组合三类八槽位、比例滑环高度一致","直接调用现有模拟组合引擎做展示与回测"],["P0 · 第一批","模块一","安全垫 + 权益（杠铃）","现有「安全垫 + 权益」HTML卡片已成型，含回测与切换逻辑","直接收编进模型卡体系，补齐话术与客户版PDF"],["P0 · 第一批","模块二","养老规划","已有《养老金规划测算工具v3.html》与《方法论V2》文档，开发最省力","迁移现有测算逻辑进目的卡模板，接解读卡与角色字典"],["P0 · 第一批","模块二","子女教育规划","与养老测算同构（终值+通胀+定投+期限降波），额外增加“多节点分批支取”即可","复用养老测算引擎，新增教育阶段支取时间表"],["P0 · 第一批","模块二","家庭保障与应急兜底","补齐四象限“保命的钱/要花的钱”与帆船“救生圈”串联过来的落点，闭环必备","做“应急月数缺口 + 保额缺口”两个简版测算器"],["P1 · 紧随第一批","模块二","财富传承规划（轻量版）","高净值客户关注度高、产品附加值高；先做轻测算重架构可避开复杂法税开发","做工具对比矩阵 + 保单架构图 + 分期给付演示"]]},{"id":"compliance","theme":"navy","kicker":"产品口径 · 合规底线","title":"模型出处与合规口径提醒（写进产品文案规范）","desc":"汇报与后续开发时建议统一按右列规范口径表述，既显专业，又避免内训话术和客户端宣传踩合规红线。","note":"","columns":["事项类别","常见风险说法 / 做法","建议规范口径","适用范围"],"rows":[["四象限出处口径","宣称“标准普尔调研全球十万个稳健家庭，得出1234黄金比例”——该说法缺乏可考据的官方报告来源","命名为「家庭资产四象限配置法（1234参考法则）」，标注“经典经验参考比例，非固定标准，需结合家庭收支、负债与生命周期调整”","模型卡标题、内训话术、客户报告"],["比喻类模型定位","把帆船、金字塔等比喻说成严格的科学测算模型或必然盈利公式","标注为「家庭资产配置的比喻模型 / 结构思考工具」，比例仅为理解角色的起点","帆船、金字塔、杠铃等模型卡说明"],["传承与税务表述","渲染“遗产税开征倒计时”“买这个保险/信托可以避税避债”（我国目前未开征遗产税）","功能表述限定在“指定受益人、按合同约定给付、定向传承安排、身后手续简化”等可证实的机制层面；法律与税务效果提示以专业机构意见为准","财富传承目的卡、保险金信托介绍"],["收益与利益演示","把测算收益率当承诺收益；把分红险、万能险、净值型理财的浮动演示当确定收益","所有测算参数标注“假设值，可调”；非保证利益显著标注「非保证，实际以保险公司结算/市场表现为准」；存款国债按产品本身属性说明","所有目的卡测算器、回测图、PDF报告"],["保障类产品边界","只算保额杠杆忽略投保条件，承诺“有病就赔、人人能买”","提示需如实进行健康告知并通过保险公司核保；保额测算仅为需求参考，具体责任以保险合同条款为准","家庭保障与应急目的卡、四象限“保命的钱”"]]}]}</script>
+
+<script>
+(function () {
+  'use strict';
+
+  // ---------- 工具函数 ----------
+  function hashStr(s) {
+    let h = 2166136261;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0).toString(36);
+  }
+  const STORAGE_KEY = 'asset_alloc_report_v2_' + hashStr(location.pathname + location.search);
+  const THEME_NAMES = { blue: '模型蓝', teal: '目标绿', amber: '串联金', navy: '深海军蓝' };
+  const THEME_DOT = { blue: '#2456A6', teal: '#0F766E', amber: '#D97706', navy: '#1E3A66' };
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function uid() { return 'sec_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4); }
+
+  function readEmbedded() {
+    const el = document.getElementById('embedded-data');
+    try { return JSON.parse(el.textContent); } catch (e) { return null; }
+  }
+  function readLocal() {
+    try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+
+  let DATA = null;
+  const embeddedData = readEmbedded();
+  const localData = readLocal();
+  let loadedFromLocal = false;
+  if (embeddedData && localData) {
+    const t1 = (embeddedData.meta && embeddedData.meta.updatedAt) || 0;
+    const t2 = (localData.meta && localData.meta.updatedAt) || 0;
+    if (t2 > t1) { DATA = localData; loadedFromLocal = true; } else { DATA = embeddedData; }
+  } else {
+    DATA = localData || embeddedData;
+    if (localData && !embeddedData) loadedFromLocal = true;
+  }
+
+  let isEditing = false;
+  let undoStack = [];
+  let saveTimer = null;
+  let currentSectionEditRow = null;
+
+  function saveLocal(immediate) {
+    const doSave = () => {
+      DATA.meta.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DATA));
+        updateSaveStatus('已自动保存 · ' + new Date().toLocaleTimeString('zh-CN', { hour12: false }));
+      } catch (e) {
+        updateSaveStatus('本地存储不可用，请导出HTML保存');
+      }
+    };
+    if (immediate) { clearTimeout(saveTimer); doSave(); }
+    else { clearTimeout(saveTimer); saveTimer = setTimeout(doSave, 350); updateSaveStatus('正在保存…'); }
+  }
+  function updateSaveStatus(text) {
+    const el = document.getElementById('save-text');
+    if (el) el.textContent = text;
+  }
+  function pushUndo() {
+    undoStack.push(JSON.stringify(DATA));
+    if (undoStack.length > 40) undoStack.shift();
+    updateUndoBtn();
+  }
+  function updateUndoBtn() {
+    document.getElementById('btn-undo').disabled = undoStack.length === 0;
+  }
+  function replaceDataInPlace(obj) {
+    DATA.meta = obj.meta;
+    DATA.sections = obj.sections;
+    DATA.meta.updatedAt = Date.now();
+  }
+  function getSecById(secId) {
+    return DATA.sections.find(s => s.id === secId) || null;
+  }
+  function doUndo() {
+    if (!undoStack.length) return;
+    flushActiveEdit();
+    const snap = JSON.parse(undoStack.pop());
+    replaceDataInPlace(snap);
+    updateUndoBtn();
+    saveLocal(true);
+    renderAll();
+    toast('已撤销上一次操作');
+  }
+
+  // 强制把所有正在编辑（已 focus 但未失焦提交）的内容写回 DATA
+  function flushActiveEdit() {
+    document.querySelectorAll('#sections-root [data-dirty="1"]').forEach(el => {
+      if (typeof el._save === 'function') el._save();
+    });
+  }
+
+  function toast(msg) {
+    const box = document.getElementById('toast-box');
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    box.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; t.style.transition = 'opacity .3s'; setTimeout(() => t.remove(), 320); }, 2600);
+  }
+
+  function downloadBlob(content, filename, type) {
+    const blob = new Blob([content], { type: type || 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename;
+    document.body.appendChild(a); a.click();
+    setTimeout(() => { document.body.removeChild(a); URL.revokeObjectURL(url); }, 300);
+  }
+
+  // ---------- 弹窗工具 ----------
+  const mask = document.getElementById('modal-mask');
+  function openModal(title, bodyHtml, buttons, large) {
+    document.getElementById('modal-title').textContent = title;
+    document.getElementById('modal-body').innerHTML = bodyHtml;
+    document.getElementById('modal-box').className = 'modal' + (large ? ' modal-lg' : '');
+    const foot = document.getElementById('modal-foot');
+    foot.innerHTML = '';
+    (buttons || []).forEach(b => {
+      const btn = document.createElement('button');
+      btn.className = 'btn ' + (b.cls || '');
+      btn.textContent = b.text;
+      btn.onclick = b.onClick;
+      foot.appendChild(btn);
+    });
+    mask.classList.add('show');
+  }
+  function closeModal() { mask.classList.remove('show'); document.getElementById('modal-body').innerHTML = ''; }
+  document.getElementById('modal-close').onclick = closeModal;
+  mask.addEventListener('click', e => { if (e.target === mask) closeModal(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && mask.classList.contains('show')) closeModal(); });
+
+  function confirmDialog(title, text, onOk) {
+    openModal(title, '<p style="margin:0;color:var(--text-2);line-height:1.7">' + escapeHtml(text) + '</p>', [
+      { text: '取消', onClick: closeModal },
+      { text: '确认执行', cls: 'btn-primary', onClick: function () { closeModal(); onOk(); } }
+    ]);
+  }
+
+  // ---------- 徽章识别 ----------
+  function badgeHtml(text) {
+    const t = String(text || '').trim();
+    if (/首批主推|P0/.test(t)) return '<span class="badge b-main">' + escapeHtml(t) + '</span>';
+    if (/^首批/.test(t)) return '<span class="badge b-first">' + escapeHtml(t) + '</span>';
+    if (/第二批|P1/.test(t)) return '<span class="badge b-second">' + escapeHtml(t) + '</span>';
+    if (/扩展|进阶/.test(t)) return '<span class="badge b-ext">' + escapeHtml(t) + '</span>';
+    return null;
+  }
+  function cellInnerHtml(val, colName, cIdx) {
+    const isBadgeCol = /建议批次|优先级/.test(colName || '');
+    if (isBadgeCol) {
+      const b = badgeHtml(val);
+      if (b) return '<div class="cell-text">' + b + '</div>';
+    }
+    if (cIdx === 0 && !isBadgeCol && String(val).length <= 40) {
+      return '<div class="cell-text" style="font-weight:600;color:var(--navy-800)">' + escapeHtml(val) + '</div>';
+    }
+    return '<div class="cell-text">' + escapeHtml(val) + '</div>';
+  }
+
+  // ---------- 渲染入口 ----------
+  function renderHeroMeta() {
+    document.getElementById('hero-title').textContent = DATA.meta.title || '';
+    document.getElementById('hero-sub').textContent = DATA.meta.subtitle || '';
+    document.getElementById('hero-presenter').textContent = DATA.meta.presenter || '';
+    document.getElementById('hero-date').textContent = DATA.meta.date || '';
+    document.getElementById('hero-version').textContent = DATA.meta.version || '';
+    document.title = (DATA.meta.title || '资产配置模块规划') + ' · 汇报版';
+  }
+
+  function renderKpis() {
+    const findPoolCount = (key, fallbackId) => {
+      const byId = DATA.sections.find(s => s.id === fallbackId);
+      if (byId) return byId.rows.length;
+      const byTitle = DATA.sections.find(s => (s.title || '').indexOf(key) !== -1 && (s.kicker || '').indexOf('卡片池') !== -1);
+      return byTitle ? byTitle.rows.length : 0;
+    };
+    document.getElementById('kpi-m1').innerHTML = findPoolCount('模块一', 'm1-pool') + '<small>张</small>';
+    document.getElementById('kpi-m2').innerHTML = findPoolCount('模块二', 'm2-pool') + '<small>类</small>';
+    document.getElementById('kpi-sections').innerHTML = DATA.sections.length + '<small>个</small>';
+  }
+
+  function renderNav() {
+    const navList = document.getElementById('nav-list');
+    const mNav = document.getElementById('mobile-nav');
+    let navHtml = '<li class="nav-item" data-target="arch-overview"><a href="#arch-overview"><span class="nav-dot" style="background:#64748B"></span><span class="nav-idx">00</span><span>整体架构关系图</span></a></li>';
+    let mHtml = '<a href="#arch-overview">架构总览</a>';
+    DATA.sections.forEach((sec, idx) => {
+      const num = String(idx + 1).padStart(2, '0');
+      const dot = THEME_DOT[sec.theme] || THEME_DOT.blue;
+      const shortTitle = (sec.title || '').split('：').pop();
+      const label = (sec.title || '').length > 18 ? (sec.title || '').slice(0, 17) + '…' : sec.title;
+      navHtml += '<li class="nav-item" data-target="' + escapeHtml(sec.id) + '"><a href="#' + escapeHtml(sec.id) + '"><span class="nav-dot" style="background:' + dot + '"></span><span class="nav-idx">' + num + '</span><span>' + escapeHtml(label || shortTitle) + '</span></a></li>';
+      mHtml += '<a href="#' + escapeHtml(sec.id) + '">' + num + ' ' + escapeHtml((sec.title || '').slice(0, 12)) + '</a>';
+    });
+    navList.innerHTML = navHtml;
+    mNav.innerHTML = mHtml;
+    setupScrollSpy();
+  }
+
+  function renderSection(sec, sIdx) {
+    const card = document.createElement('section');
+    card.className = 'section-card theme-' + (sec.theme || 'blue');
+    card.id = sec.id;
+
+    const useCards = isCardView(sec);
+    const head = document.createElement('div');
+    head.className = 'section-head';
+    head.innerHTML =
+      '<div class="sec-top-row">' +
+        '<div style="flex:1;min-width:0">' +
+          '<div class="sec-kicker editable-block-target">' + escapeHtml(sec.kicker || '汇报板块') + '</div>' +
+          '<h2 class="sec-title">' + escapeHtml(sec.title || '未命名板块') + '<span class="sec-count">' + sec.rows.length + (useCards ? ' 张卡片' : ' 行') + '</span></h2>' +
+        '</div>' +
+        '<div style="display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;justify-content:flex-end">' +
+          (sec.cardSchema ?
+            '<div class="view-toggle" style="position:static;top:auto;margin-left:0;margin-top:2px">' +
+              '<button data-v="cards" class="' + (useCards ? 'active' : '') + '">卡片视图</button>' +
+              '<button data-v="table" class="' + (!useCards ? 'active' : '') + '">表格视图</button>' +
+            '</div>' : '') +
+          '<div class="sec-tools">' +
+            '<button class="tool-btn primary" data-act="add-row">' + (useCards ? '＋ 新增卡片' : '＋ 添加一行') + '</button>' +
+            '<button class="tool-btn" data-act="cols">列管理</button>' +
+            '<button class="tool-btn" data-act="setting">板块设置</button>' +
+            '<button class="tool-btn" data-act="up">↑ 上移</button>' +
+            '<button class="tool-btn" data-act="down">↓ 下移</button>' +
+            '<button class="tool-btn" data-act="copy">复制</button>' +
+            '<button class="tool-btn del" data-act="del-sec">删除</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>' +
+      '<p class="sec-desc" data-field="desc" style="margin-top:10px">' + escapeHtml(sec.desc || '') + (sec.desc ? '' : '') + '</p>';
+
+    // 空的描述在非编辑模式隐藏，编辑模式显示占位
+    const descEl = head.querySelector('[data-field="desc"]');
+    if (!sec.desc && !isEditing) descEl.style.display = 'none';
+    if (!sec.desc && isEditing) descEl.textContent = '点击填写板块说明（选填）…';
+    if (isEditing) descEl.classList.add('editable-block');
+    descEl.contentEditable = isEditing ? 'true' : 'false';
+
+    head.querySelectorAll('.view-toggle button').forEach(vb => {
+      vb.addEventListener('click', e => {
+        e.stopPropagation();
+        flushActiveEdit();
+        const targetSec = getSecById(sec.id);
+        if (!targetSec) return;
+        const v = vb.getAttribute('data-v');
+        if ((targetSec.view !== 'table') === (v === 'cards')) return;
+        targetSec.view = v;
+        saveLocal(true);
+        renderAllPreserve(targetSec.id);
+      });
+    });
+
+    card.appendChild(head);
+
+    let table = null, tbody = null;
+
+    if (useCards) {
+      card.appendChild(renderCardsBody(sec));
+    } else {
+    // 表格
+    const scroll = document.createElement('div');
+    scroll.className = 'table-scroll';
+    const table = document.createElement('table');
+    table.className = 'grid';
+
+    // thead
+    const thead = document.createElement('thead');
+    const trHead = document.createElement('tr');
+    sec.columns.forEach((col, cIdx) => {
+      const th = document.createElement('th');
+      th.className = 'col-name';
+      th.textContent = col;
+      if (isEditing) {
+        th.contentEditable = 'true';
+        th.title = '点击可直接修改列名';
+        th._save = () => {
+          if (!th.hasAttribute('data-dirty')) return;
+          th.removeAttribute('data-dirty');
+          const targetSec = getSecById(sec.id);
+          if (!targetSec || !targetSec.columns[cIdx]) { th.textContent = col; return; }
+          const v = th.innerText.replace(/\u00a0/g, ' ').trim();
+          if (v && v !== targetSec.columns[cIdx]) { pushUndo(); targetSec.columns[cIdx] = v; saveLocal(); }
+          else th.textContent = targetSec.columns[cIdx];
+        };
+        th.addEventListener('focus', () => { th.setAttribute('data-dirty', '1'); });
+        th.addEventListener('keydown', e => {
+          if (e.key === 'Enter') { e.preventDefault(); th.blur(); }
+          if (e.key === 'Escape') { e.preventDefault(); th.textContent = col; th.removeAttribute('data-dirty'); th.blur(); }
+        });
+        th.addEventListener('blur', () => th._save());
+      }
+      trHead.appendChild(th);
+    });
+    const thOps = document.createElement('th');
+    thOps.className = 'ops-col col-ops-th';
+    thOps.textContent = '行操作';
+    trHead.appendChild(thOps);
+    thead.appendChild(trHead);
+    table.appendChild(thead);
+
+    // tbody
+    tbody = document.createElement('tbody');
+    sec.rows.forEach((row, rIdx) => {
+      const tr = document.createElement('tr');
+      sec.columns.forEach((colName, cIdx) => {
+        const td = document.createElement('td');
+        const val = row[cIdx] != null ? String(row[cIdx]) : '';
+        td.innerHTML = cellInnerHtml(val, colName, cIdx);
+        td.className = 'editable';
+        td.contentEditable = isEditing ? 'true' : 'false';
+        bindCellEdit(td, sec, rIdx, cIdx, colName);
+        tr.appendChild(td);
+      });
+      const tdOps = document.createElement('td');
+      tdOps.className = 'ops-col row-ops';
+      tdOps.innerHTML = '<button data-ract="edit" title="弹窗编辑整行">✎</button><button data-ract="up" title="上移">↑</button><button data-ract="down" title="下移">↓</button><button data-ract="del" title="删除该行">删</button>';
+      tdOps.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          flushActiveEdit();
+          const curSec = getSecById(sec.id);
+          if (!curSec) return;
+          const curIdx = DATA.sections.indexOf(curSec);
+          const act = btn.getAttribute('data-ract');
+          if (act === 'edit') { openRowEditor(sec.id, rIdx); }
+          else if (act === 'up' && rIdx > 0 && curSec.rows[rIdx]) { pushUndo(); const tmp = curSec.rows[rIdx - 1]; curSec.rows[rIdx - 1] = curSec.rows[rIdx]; curSec.rows[rIdx] = tmp; saveLocal(); renderAllPreserve(card.id); }
+          else if (act === 'down' && rIdx < curSec.rows.length - 1) { pushUndo(); const tmp = curSec.rows[rIdx + 1]; curSec.rows[rIdx + 1] = curSec.rows[rIdx]; curSec.rows[rIdx] = tmp; saveLocal(); renderAllPreserve(card.id); }
+          else if (act === 'del' && curSec.rows[rIdx]) { pushUndo(); curSec.rows.splice(rIdx, 1); saveLocal(); renderAllPreserve(card.id); toast('已删除 1 行（可点顶部「撤销」恢复）'); }
+          void curIdx;
+        });
+      });
+      tr.appendChild(tdOps);
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    scroll.appendChild(table);
+    card.appendChild(scroll);
+
+    // 添加一行
+    const addBar = document.createElement('div');
+    addBar.className = 'add-row-bar';
+    addBar.innerHTML = '<button class="btn-add-row">＋ 添加一行</button>';
+    addBar.querySelector('button').onclick = () => addRow(sec.id);
+    card.appendChild(addBar);
+    }
+
+    // 备注 note
+    const note = document.createElement('div');
+    note.className = 'sec-note';
+    note.textContent = (!sec.note && !isEditing) ? '' : (sec.note || (isEditing ? '点击填写表格下方的补充说明 / 备注（选填）…' : ''));
+    note.dataset.field = 'note';
+    if (isEditing) note.classList.add('editable-block');
+    note.contentEditable = isEditing ? 'true' : 'false';
+    card.appendChild(note);
+
+    // 描述与备注失焦保存（只写数据，不重建DOM，避免连续点击丢焦点）
+    [descEl, note].forEach(el => {
+      el._save = () => {
+        if (!el.hasAttribute('data-dirty')) return;
+        el.removeAttribute('data-dirty');
+        const targetSec = getSecById(sec.id);
+        if (!targetSec) return;
+        const f = el.getAttribute('data-field');
+        const v = el.textContent.replace(/\u00a0/g, ' ').trim();
+        if (targetSec[f] !== v) { pushUndo(); targetSec[f] = v; saveLocal(); }
+        el.textContent = v;
+        if (!v && !isEditing) el.style.display = 'none';
+      };
+      el.addEventListener('focus', () => {
+        el.setAttribute('data-dirty', '1');
+        if (isEditing && (el.textContent.indexOf('点击填写') === 0)) el.textContent = '';
+        el.dataset.orig = el.textContent;
+      });
+      el.addEventListener('blur', () => {
+        if (el.dataset.cancel) {
+          delete el.dataset.cancel;
+          el.removeAttribute('data-dirty');
+          el.textContent = el.dataset.orig || '';
+          return;
+        }
+        el._save();
+      });
+      el.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { e.preventDefault(); el.dataset.cancel = '1'; el.blur(); }
+      });
+    });
+
+    // kicker 编辑
+    const kickEl = head.querySelector('.sec-kicker');
+    kickEl.contentEditable = isEditing ? 'true' : 'false';
+    if (isEditing) kickEl.classList.add('editable-block');
+    kickEl.style.display = 'inline-block';
+    kickEl._save = () => {
+      if (!kickEl.hasAttribute('data-dirty')) return;
+      kickEl.removeAttribute('data-dirty');
+      const targetSec = getSecById(sec.id);
+      if (!targetSec) return;
+      const v = kickEl.textContent.trim();
+      if (v && v !== targetSec.kicker) { pushUndo(); targetSec.kicker = v; saveLocal(); }
+      kickEl.textContent = targetSec.kicker;
+    };
+    kickEl.addEventListener('focus', () => kickEl.setAttribute('data-dirty', '1'));
+    kickEl.addEventListener('blur', () => kickEl._save());
+    kickEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); kickEl.blur(); } });
+
+    // 标题编辑（编辑模式下点击标题弹窗修改）
+    const titleH2 = head.querySelector('.sec-title');
+    titleH2.style.cursor = isEditing ? 'text' : 'default';
+    if (isEditing) {
+      titleH2.title = '点击修改板块标题';
+      titleH2.addEventListener('click', () => { flushActiveEdit(); openSectionSetting(sec.id, 'title'); });
+    }
+
+    // 板块工具按钮
+    head.querySelectorAll('.sec-tools button').forEach(btn => {
+      btn.addEventListener('click', e => {
+        e.stopPropagation();
+        flushActiveEdit();
+        handleSectionAction(btn.getAttribute('data-act'), sec.id);
+      });
+    });
+
+    // 双击单元格弹出整行编辑（方便长文本）
+    if (table) table.addEventListener('dblclick', e => {
+      const td = e.target.closest('td');
+      if (!td || td.classList.contains('ops-col')) return;
+      const tr = td.parentNode;
+      const rIdx = Array.from(tbody.children).indexOf(tr);
+      if (rIdx >= 0) { flushActiveEdit(); openRowEditor(sec.id, rIdx); }
+    });
+
+    return card;
+  }
+
+  // ---------- 卡片视图渲染 ----------
+  function isCardView(sec) {
+    return !!(sec && sec.cardSchema && sec.view !== 'table');
+  }
+
+  function cleanSubText(s) {
+    const t = String(s || '').trim();
+    const m = t.match(/^[（(]([^）)]+)[）)]$/);
+    return m ? m[1].trim() : t;
+  }
+
+  function extractChips(text, maxN) {
+    const lines = String(text || '').split('\n').map(s => s.trim()).filter(Boolean);
+    const chips = [];
+    lines.forEach(line => {
+      let w = line.split(/[：:（(]/)[0].trim();
+      w = w.replace(/^[①②③④⑤⑥\d]+[.、\s]*/, '').trim();
+      w = w.replace(/(一端|账户|部分)$/, '').trim();
+      if (!w || w.length > 6 || /公式|原则|示例|说明|注$/.test(w)) return;
+      if (chips.indexOf(w) === -1) chips.push(w);
+    });
+    return chips.slice(0, maxN || 5);
+  }
+
+  function splitTitleParts(raw) {
+    const s = String(raw || '未命名卡片').trim();
+    const lines = s.split('\n').map(x => x.trim()).filter(Boolean);
+    let main = lines[0] || '未命名卡片';
+    let sub = lines.slice(1).map(cleanSubText).filter(Boolean).join(' · ');
+    let numBadge = '';
+    const m = main.match(/^(\d{1,2})\s*[·\-、.]\s*(.+)$/);
+    if (m) { numBadge = m[1]; main = m[2]; }
+    if (!sub) {
+      const p = main.match(/^(.*?)\s*[（(]([^）)]+)[）)]\s*$/);
+      if (p && p[1].length >= 2) { main = p[1]; sub = p[2]; }
+    }
+    return { main: main, sub: sub, numBadge: numBadge };
+  }
+
+  function renderCardsBody(sec) {
+    const wrap = document.createElement('div');
+    const cs = sec.cardSchema;
+
+    const note = document.createElement('div');
+    note.className = 'cards-view-note';
+    note.innerHTML = '<span>手机端展示设计：正面只放「一句话简介 + 核心角色标签」保持清爽；<b>点击任一卡片</b>即可预览未来手机端展开详情的效果（核心内容 / 场景 / 能力关系）。</span><span style="color:var(--text-3);font-size:12px">右上角可切回「表格视图」批量编辑</span>';
+    wrap.appendChild(note);
+
+    const grid = document.createElement('div');
+    grid.className = 'cards-grid';
+
+    sec.rows.forEach((row, rIdx) => {
+      const item = document.createElement('div');
+      item.className = 'asset-card';
+      const badgeRaw = cs.badgeCol >= 0 ? String(row[cs.badgeCol] || '') : '';
+      const badgeHtmlStr = badgeRaw ? (badgeHtml(badgeRaw) || '<span class="badge b-soon">' + escapeHtml(badgeRaw) + '</span>') : '';
+      const tp = splitTitleParts(row[cs.titleCol]);
+      const summaryRaw = cs.summaryCol >= 0 && cs.summaryCol != null
+        ? String(row[cs.summaryCol] || '')
+        : String(row[cs.detailCol] || '').split('\n')[0];
+      const summaryShort = summaryRaw.length > 72 ? summaryRaw.slice(0, 72) + '…' : summaryRaw;
+
+      let chipsHtml = '';
+      if (cs.chipsCol >= 0 && cs.chipsCol != null) {
+        const chips = extractChips(row[cs.chipsCol], 5);
+        if (chips.length) chipsHtml = '<div class="chips-wrap">' + chips.map(c => '<span class="mini-chip">' + escapeHtml(c) + '</span>').join('') + '</div>';
+      }
+
+      const detailLines = String(row[cs.detailCol] || '').split('\n').filter(s => s.trim()).length;
+      const pointsText = detailLines > 1 ? '包含 ' + detailLines + ' 个要点' : '卡片详情';
+
+      item.innerHTML =
+        '<div class="asset-card-ops"><button data-cact="edit" title="编辑这张卡片">✎ 编辑</button><button data-cact="del" class="del" title="删除这张卡片">删</button></div>' +
+        '<div class="asset-card-top">' + (badgeHtmlStr || '<span></span>') + '<span class="asset-card-arrow">查看详情 ›</span></div>' +
+        '<div class="asset-card-title-row">' +
+          (tp.numBadge ? '<span class="num-circle">' + escapeHtml(tp.numBadge) + '</span>' : '') +
+          '<div><div class="asset-card-title">' + escapeHtml(tp.main) + '</div>' +
+          (tp.sub ? '<div class="asset-card-subtitle">' + escapeHtml(tp.sub) + '</div>' : '') + '</div>' +
+        '</div>' +
+        '<p class="asset-card-summary">' + escapeHtml(summaryShort || '（点开补充一句话简介）') + '</p>' +
+        chipsHtml +
+        '<div class="asset-card-foot"><span>' + pointsText + '</span><b>点开看详情</b></div>';
+
+      item.addEventListener('click', e => {
+        const opBtn = e.target.closest('[data-cact]');
+        if (opBtn) {
+          e.stopPropagation();
+          flushActiveEdit();
+          const act = opBtn.getAttribute('data-cact');
+          const curSec = getSecById(sec.id);
+          if (!curSec) return;
+          if (act === 'edit') openCardDetail(sec.id, rIdx, true);
+          else if (act === 'del') {
+            pushUndo();
+            curSec.rows.splice(rIdx, 1);
+            saveLocal(); renderAllPreserve(sec.id);
+            toast('已删除这张卡片（可点顶部「撤销」恢复）');
+          }
+          return;
+        }
+        flushActiveEdit();
+        openCardDetail(sec.id, rIdx, false);
+      });
+      grid.appendChild(item);
+    });
+
+    const addTile = document.createElement('div');
+    addTile.className = 'add-card-tile';
+    addTile.innerHTML = '<span style="font-size:24px;line-height:1">＋</span><span>新增一张卡片</span><small>按统一字段模板添加</small>';
+    addTile.onclick = () => addCardItem(sec.id);
+    grid.appendChild(addTile);
+
+    wrap.appendChild(grid);
+    return wrap;
+  }
+
+  function addCardItem(secId) {
+    flushActiveEdit();
+    const sec = getSecById(secId);
+    if (!sec) return;
+    pushUndo();
+    sec.rows.push(sec.columns.map(() => ''));
+    saveLocal();
+    renderAllPreserve(sec.id);
+    openCardDetail(secId, sec.rows.length - 1, true);
+  }
+
+  // 格式化手机端详情正文：按行展示，冒号前关键词自动加粗
+  function formatPhoneLines(text) {
+    return String(text || '').split('\n').map(s => s.trim()).filter(Boolean).map(line => {
+      const m = line.match(/^([^：:]{1,14})[：:](.*)$/);
+      if (m) return '<div class="phone-line">• <b>' + escapeHtml(m[1]) + '</b>：' + escapeHtml(m[2]) + '</div>';
+      return '<div class="phone-line">' + escapeHtml(line) + '</div>';
+    }).join('') || '<div class="phone-line" style="color:#94A3B8">（待补充）</div>';
+  }
+
+  function renderPhoneScreenHtml(sec, rowVals, themeColor) {
+    const cs = sec.cardSchema;
+    const accent = themeColor || (sec.theme === 'teal' ? '#0F766E' : sec.theme === 'amber' ? '#D97706' : '#2456A6');
+    const badgeRaw = cs.badgeCol >= 0 ? String(rowVals[cs.badgeCol] || '') : '';
+    const tp = splitTitleParts(rowVals[cs.titleCol]);
+    const summary = cs.summaryCol >= 0 && cs.summaryCol != null
+      ? String(rowVals[cs.summaryCol] || '')
+      : String(rowVals[cs.detailCol] || '').split('\n')[0];
+
+    let chipsHtml = '';
+    if (cs.chipsCol >= 0 && cs.chipsCol != null) {
+      const chips = extractChips(rowVals[cs.chipsCol], 6);
+      if (chips.length) chipsHtml = '<div class="chips-wrap" style="margin:10px 0 2px">' + chips.map(c => '<span class="mini-chip">' + escapeHtml(c) + '</span>').join('') + '</div>';
+    }
+
+    let blocksHtml = '';
+    if (cs.detailCol >= 0) {
+      blocksHtml += '<div class="phone-block"><div class="phone-block-title" style="color:#0F172A">' + escapeHtml(cs.detailLabel || sec.columns[cs.detailCol] || '核心内容') + '</div><div class="phone-block-body">' + formatPhoneLines(rowVals[cs.detailCol]) + '</div></div>';
+    }
+    (cs.extraBlocks || []).forEach(b => {
+      if (b.col >= 0) {
+        blocksHtml += '<div class="phone-block"><div class="phone-block-title">' + escapeHtml(b.label || sec.columns[b.col] || '补充说明') + '</div><div class="phone-block-body">' + formatPhoneLines(rowVals[b.col]) + '</div></div>';
+      }
+    });
+
+    return '<div style="--phone-accent:' + accent + '"><div class="phone-statusbar"><span>9:41</span><span class="phone-island"></span><span class="phone-signal">5G ▰</span></div>' +
+      '<div class="phone-navbar"><span class="back-ic">‹</span>卡片详情</div>' +
+      '<div class="phone-body">' +
+        '<div class="phone-hero-box" style="border-top:3px solid ' + accent + '">' +
+          (badgeRaw ? '<span class="badge b-main" style="background:' + accent + '1A;color:' + accent + ';border-color:' + accent + '33">' + escapeHtml(badgeRaw) + '</span>' : '') +
+          '<div class="phone-title">' + escapeHtml(tp.main) + '</div>' +
+          (tp.sub ? '<div class="phone-subtitle">' + escapeHtml(tp.sub) + '</div>' : '') +
+          (summary ? '<div class="phone-summary" style="border-left-color:' + accent + '">' + escapeHtml(summary) + '</div>' : '') +
+          chipsHtml +
+        '</div>' +
+        blocksHtml +
+      '</div></div>';
+  }
+
+  // 点开卡片：手机真机预览 + 左右实时编辑
+  function openCardDetail(secId, rIdx, startEdit) {
+    const sec = getSecById(secId);
+    if (!sec || !sec.cardSchema || !sec.rows[rIdx]) return;
+    renderCardModalState(secId, rIdx, !!startEdit);
+  }
+
+  function renderCardModalState(secId, rIdx, editMode) {
+    const sec = getSecById(secId);
+    if (!sec || !sec.rows[rIdx]) { closeModal(); return; }
+    const accent = sec.theme === 'teal' ? '#0F766E' : sec.theme === 'amber' ? '#D97706' : '#2456A6';
+    const phoneHtml = '<div class="phone-frame"><div class="phone-screen" id="live-phone-screen">' + renderPhoneScreenHtml(sec, sec.rows[rIdx], accent) + '</div></div>';
+
+    if (!editMode) {
+      openModal('手机端展示效果预览', '<div class="phone-stage">' + phoneHtml + '</div>' +
+        '<div class="phone-pager">' +
+          '<button type="button" class="tool-btn" id="pg-prev" ' + (rIdx <= 0 ? 'disabled' : '') + '>‹ 上一张</button>' +
+          '<span>第 ' + (rIdx + 1) + ' / ' + sec.rows.length + ' 张</span>' +
+          '<button type="button" class="tool-btn" id="pg-next" ' + (rIdx >= sec.rows.length - 1 ? 'disabled' : '') + '>下一张 ›</button>' +
+        '</div>', [
+        { text: '关闭', onClick: closeModal },
+        { text: '✎ 编辑此卡内容', cls: 'btn-primary', onClick: () => renderCardModalState(secId, rIdx, true) }
+      ]);
+      document.getElementById('modal-box').className = 'modal';
+      document.getElementById('pg-prev').onclick = () => { if (rIdx > 0) renderCardModalState(secId, rIdx - 1, false); };
+      document.getElementById('pg-next').onclick = () => { if (rIdx < sec.rows.length - 1) renderCardModalState(secId, rIdx + 1, false); };
+    } else {
+      const formHtml = sec.columns.map((col, cIdx) => {
+        const tag = cIdx === sec.cardSchema.summaryCol ? '（手机正面一句话简介，建议30字左右，太长会显臃肿）' : '';
+        return '<div class="field"><label>' + escapeHtml(col || ('第' + (cIdx + 1) + '列')) + ' <span style="font-weight:400;color:#64748B">' + tag + '</span></label>' +
+          '<textarea data-cidx="' + cIdx + '" rows="3">' + escapeHtml(sec.rows[rIdx][cIdx] || '') + '</textarea></div>';
+      }).join('');
+      openModal('编辑卡片 · 左侧手机效果实时预览',
+        '<div class="phone-edit-layout">' +
+          '<div class="phone-edit-left"><div class="phone-edit-hint">↓ 左侧手机画面随右侧输入实时变化</div>' + phoneHtml + '</div>' +
+          '<div class="phone-edit-right">' + formHtml + '</div>' +
+        '</div>', [
+        { text: '取消', onClick: closeModal },
+        { text: '保存修改', cls: 'btn-primary', onClick: () => {
+          const targetSec = getSecById(secId);
+          if (!targetSec || !targetSec.rows[rIdx]) { closeModal(); return; }
+          pushUndo();
+          const vals = targetSec.rows[rIdx].slice();
+          document.querySelectorAll('#modal-body textarea[data-cidx]').forEach(ta => {
+            vals[Number(ta.getAttribute('data-cidx'))] = ta.value.trim();
+          });
+          targetSec.rows[rIdx] = vals;
+          saveLocal(); closeModal(); renderAllPreserve(targetSec.id); toast('卡片已保存，可导出HTML带走');
+        } }
+      ], true);
+      document.getElementById('modal-box').className = 'modal modal-xl';
+      document.querySelectorAll('#modal-body textarea[data-cidx]').forEach(ta => {
+        ta.addEventListener('input', () => {
+          const vals = sec.rows[rIdx].slice();
+          document.querySelectorAll('#modal-body textarea[data-cidx]').forEach(x => {
+            vals[Number(x.getAttribute('data-cidx'))] = x.value;
+          });
+          document.getElementById('live-phone-screen').innerHTML = renderPhoneScreenHtml(sec, vals, accent);
+        });
+      });
+    }
+  }
+
+  function defaultCardSchema(columns) {
+    const cols = columns || [];
+    const findIdx = (re) => cols.findIndex(c => re.test(String(c)));
+    const badgeCol = findIdx(/建议批次|优先级|批次/);
+    const titleCol = findIdx(/名称|标题/);
+    const summaryCol = findIdx(/一句话|简介/);
+    const tCol = titleCol >= 0 ? titleCol : (badgeCol === 0 && cols.length > 1 ? 1 : 0);
+    const detailCol = findIdx(/核心内容|具体内容|核心/);
+    const dCol = detailCol >= 0 ? detailCol : cols.findIndex((_, i) => i !== tCol && i !== badgeCol);
+    const chipsCol = dCol;
+    const extraBlocks = [];
+    cols.forEach((c, i) => {
+      if (i !== badgeCol && i !== tCol && i !== summaryCol && i !== dCol) {
+        if (i === summaryCol || i === badgeCol) return;
+        extraBlocks.push({ col: i, label: String(c).split(/[：:（(]/)[0] });
+      }
+    });
+    return {
+      badgeCol: badgeCol, titleCol: tCol,
+      summaryCol: summaryCol >= 0 && summaryCol !== dCol ? summaryCol : -1,
+      chipsCol: chipsCol,
+      detailCol: dCol >= 0 ? dCol : tCol,
+      detailLabel: dCol >= 0 ? String(cols[dCol]).split(/[：:（(]/)[0] : '核心内容',
+      extraBlocks: extraBlocks.filter(b => b.col !== summaryCol)
+    };
+  }
+
+  function bindCellEdit(td, sec, rIdx, cIdx, colName) {
+    td._save = () => {
+      if (!td.hasAttribute('data-dirty')) return;
+      td.removeAttribute('data-dirty');
+      const targetSec = getSecById(sec.id);
+      if (!targetSec) return;
+      const v = td.innerText.replace(/\u00a0/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+      if (!targetSec.rows[rIdx]) targetSec.rows[rIdx] = [];
+      const old = targetSec.rows[rIdx][cIdx] != null ? String(targetSec.rows[rIdx][cIdx]) : '';
+      if (v !== old) {
+        pushUndo();
+        targetSec.rows[rIdx][cIdx] = v;
+        saveLocal();
+      }
+      td.innerHTML = cellInnerHtml(v, colName, cIdx);
+      const card = td.closest('.section-card');
+      const countEl = card && card.querySelector('.sec-count');
+      if (countEl) countEl.textContent = targetSec.rows.length + ' 行';
+    };
+    td.addEventListener('focus', () => {
+      if (!isEditing) return;
+      const targetSec = getSecById(sec.id) || sec;
+      td.dataset.orig = (targetSec.rows[rIdx] && targetSec.rows[rIdx][cIdx] != null) ? String(targetSec.rows[rIdx][cIdx]) : '';
+      td.textContent = td.dataset.orig;
+      td.setAttribute('data-dirty', '1');
+    });
+    td.addEventListener('keydown', e => {
+      if (!isEditing) return;
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); td.blur(); }
+      if (e.key === 'Escape') { e.preventDefault(); td.dataset.cancel = '1'; td.blur(); }
+    });
+    td.addEventListener('paste', e => {
+      if (!isEditing) return;
+      e.preventDefault();
+      const text = (e.clipboardData || window.clipboardData).getData('text/plain');
+      insertPlainText(text);
+    });
+    td.addEventListener('blur', () => {
+      if (!isEditing) return;
+      if (td.dataset.cancel) {
+        delete td.dataset.cancel;
+        td.removeAttribute('data-dirty');
+        td.innerHTML = cellInnerHtml(td.dataset.orig || '', colName, cIdx);
+        return;
+      }
+      td._save();
+    });
+  }
+
+  function insertPlainText(text) {
+    const sel = window.getSelection();
+    if (!sel || !sel.rangeCount) return;
+    sel.deleteFromDocument();
+    const node = document.createTextNode(text);
+    sel.getRangeAt(0).insertNode(node);
+    sel.collapse(node, node.length);
+  }
+
+  function renderAll() {
+    renderHeroMeta();
+    renderKpis();
+    renderNav();
+    const root = document.getElementById('sections-root');
+    root.innerHTML = '';
+    DATA.sections.forEach((sec, idx) => root.appendChild(renderSection(sec, idx)));
+    updateUndoBtn();
+  }
+
+  function renderAllPreserve(secId) {
+    const y = window.scrollY;
+    renderAll();
+    if (secId) {
+      const el = document.getElementById(secId);
+      if (el) {
+        const r = el.getBoundingClientRect();
+        if (r.bottom < 80 || r.top > window.innerHeight) {
+          el.scrollIntoView({ block: 'start', behavior: 'instant' });
+        }
+      }
+    }
+    window.scrollTo({ top: y, behavior: 'instant' });
+  }
+
+  // ---------- 行与列操作 ----------
+  function addRow(secId) {
+    flushActiveEdit();
+    const sec = getSecById(secId);
+    if (!sec) return;
+    pushUndo();
+    sec.rows.push(sec.columns.map(() => ''));
+    saveLocal();
+    if (!isEditing) { setEditing(true); } else { renderAllPreserve(sec.id); }
+    const card = document.getElementById(secId);
+    const lastTr = card && card.querySelector('tbody tr:last-child');
+    if (lastTr) {
+      lastTr.style.background = '#EDF3FE';
+      const firstTd = lastTr.querySelector('td.editable');
+      if (firstTd) { firstTd.focus(); }
+    }
+  }
+
+  function openRowEditor(secId, rIdx) {
+    const sec = getSecById(secId);
+    if (!sec || !sec.rows[rIdx]) return;
+    const row = sec.rows[rIdx];
+    const html = '<div>' + sec.columns.map((col, cIdx) =>
+      '<div class="field"><label>' + escapeHtml(col || ('第' + (cIdx + 1) + '列')) + '</label>' +
+      '<textarea data-ridx="' + cIdx + '" rows="' + (String(row[cIdx] || '').length > 60 ? 4 : 2) + '">' + escapeHtml(row[cIdx] || '') + '</textarea></div>'
+    ).join('') + '</div>';
+    openModal('编辑第 ' + (rIdx + 1) + ' 行内容', html, [
+      { text: '取消', onClick: closeModal },
+      { text: '保存修改', cls: 'btn-primary', onClick: () => {
+        const targetSec = getSecById(secId);
+        if (!targetSec || !targetSec.rows[rIdx]) { closeModal(); return; }
+        pushUndo();
+        document.querySelectorAll('#modal-body textarea[data-ridx]').forEach(ta => {
+          targetSec.rows[rIdx][Number(ta.getAttribute('data-ridx'))] = ta.value.trim();
+        });
+        saveLocal(); closeModal(); renderAllPreserve(targetSec.id); toast('已保存该行修改');
+      } }
+    ], true);
+  }
+
+  function openColumnsManager(secId) {
+    const sec = getSecById(secId);
+    if (!sec) return;
+    let draft = sec.columns.map((name, i) => ({ name: name, oldIndex: i }));
+    function renderDraft() {
+      const box = document.getElementById('cols-draft-box');
+      box.innerHTML = draft.map((c, i) =>
+        '<div class="col-edit-row">' +
+          '<span style="color:var(--text-3);font-size:12px;width:22px">' + (i + 1) + '.</span>' +
+          '<input type="text" value="' + escapeHtml(c.name) + '" data-ci="' + i + '" placeholder="列名称">' +
+          '<button type="button" class="tool-btn" data-cup="' + i + '" ' + (i === 0 ? 'disabled' : '') + '>↑</button>' +
+          '<button type="button" class="tool-btn" data-cdown="' + i + '" ' + (i === draft.length - 1 ? 'disabled' : '') + '>↓</button>' +
+          '<button type="button" class="tool-btn del" data-cdel="' + i + '" ' + (draft.length <= 1 ? 'disabled' : '') + '>删除</button>' +
+        '</div>'
+      ).join('');
+      box.querySelectorAll('input[data-ci]').forEach(inp => {
+        inp.oninput = () => { draft[Number(inp.getAttribute('data-ci'))].name = inp.value; };
+      });
+      box.querySelectorAll('button[data-cup]').forEach(b => b.onclick = () => {
+        const i = Number(b.getAttribute('data-cup')); if (i > 0) { const t = draft[i - 1]; draft[i - 1] = draft[i]; draft[i] = t; renderDraft(); }
+      });
+      box.querySelectorAll('button[data-cdown]').forEach(b => b.onclick = () => {
+        const i = Number(b.getAttribute('data-cdown')); if (i < draft.length - 1) { const t = draft[i + 1]; draft[i + 1] = draft[i]; draft[i] = t; renderDraft(); }
+      });
+      box.querySelectorAll('button[data-cdel]').forEach(b => b.onclick = () => {
+        const i = Number(b.getAttribute('data-cdel')); if (draft.length > 1) { draft.splice(i, 1); renderDraft(); }
+      });
+    }
+    openModal('管理表格列（改名 / 新增 / 删除 / 调顺序）',
+      '<div id="cols-draft-box"></div><button type="button" class="btn" id="btn-add-col">＋ 增加一列</button><div class="hint-text">提示：调整顺序或删除列时，现有行里的内容会自动跟着对应列走，不会串行。</div>',
+      [
+        { text: '取消', onClick: closeModal },
+        { text: '保存列设置', cls: 'btn-primary', onClick: () => {
+          const targetSec = getSecById(secId);
+          if (!targetSec) { closeModal(); return; }
+          pushUndo();
+          const clean = draft.map(d => ({ name: (d.name || '').trim() || '未命名列', oldIndex: d.oldIndex }));
+          targetSec.rows = targetSec.rows.map(r => clean.map(c => c.oldIndex === null ? '' : (r[c.oldIndex] != null ? r[c.oldIndex] : '')));
+          targetSec.columns = clean.map(c => c.name);
+          if (targetSec.cardSchema) {
+            const remap = (oldIdx) => (oldIdx == null || oldIdx < 0) ? -1 : clean.findIndex(c => c.oldIndex === oldIdx);
+            const cs = targetSec.cardSchema;
+            cs.badgeCol = remap(cs.badgeCol);
+            cs.titleCol = remap(cs.titleCol);
+            if (cs.titleCol < 0 && clean.length) cs.titleCol = 0;
+            cs.summaryCol = remap(cs.summaryCol);
+            cs.chipsCol = remap(cs.chipsCol);
+            cs.detailCol = remap(cs.detailCol);
+            cs.extraBlocks = (cs.extraBlocks || []).map(b => ({ label: b.label, col: remap(b.col) })).filter(b => b.col >= 0);
+          }
+          saveLocal(); closeModal(); renderAllPreserve(targetSec.id); toast('列设置已保存');
+        } }
+      ], true);
+    renderDraft();
+    document.getElementById('btn-add-col').onclick = () => { draft.push({ name: '新列' + (draft.length + 1), oldIndex: null }); renderDraft(); };
+  }
+
+  function openSectionSetting(secId, focusField) {
+    const sec = getSecById(secId);
+    if (!sec) return;
+    const curMode = isCardView(sec) ? 'cards' : 'table';
+    const html =
+      '<div class="field"><label>板块小标签（标题上方的小字）</label><input type="text" id="s-kicker" value="' + escapeHtml(sec.kicker || '') + '"></div>' +
+      '<div class="field"><label>板块标题</label><input type="text" id="s-title" value="' + escapeHtml(sec.title || '') + '"></div>' +
+      '<div class="field"><label>展示形式</label><select id="s-viewmode">' +
+        '<option value="table"' + (curMode === 'table' ? ' selected' : '') + '>表格式（横向表格对比）</option>' +
+        '<option value="cards"' + (curMode === 'cards' ? ' selected' : '') + '>卡片式（手机卡片墙，正面精简 + 点开看详情）</option>' +
+      '</select></div>' +
+      '<div class="field"><label>主题色</label><div class="theme-options" id="s-themes">' +
+        Object.keys(THEME_NAMES).map(k => '<div class="theme-opt' + ((sec.theme || 'blue') === k ? ' active' : '') + '" data-theme="' + k + '">' + THEME_NAMES[k] + '</div>').join('') +
+      '</div></div>';
+    let chosenTheme = sec.theme || 'blue';
+    openModal('板块设置', html, [
+      { text: '取消', onClick: closeModal },
+      { text: '保存设置', cls: 'btn-primary', onClick: () => {
+        const targetSec = getSecById(secId);
+        if (!targetSec) { closeModal(); return; }
+        pushUndo();
+        targetSec.kicker = document.getElementById('s-kicker').value.trim();
+        targetSec.title = document.getElementById('s-title').value.trim() || targetSec.title;
+        targetSec.theme = chosenTheme;
+        const mode = document.getElementById('s-viewmode').value;
+        targetSec.view = mode;
+        if (mode === 'cards' && !targetSec.cardSchema) targetSec.cardSchema = defaultCardSchema(targetSec.columns);
+        saveLocal(); closeModal(); renderAllPreserve(targetSec.id); toast('板块设置已更新');
+      } }
+    ]);
+    document.querySelectorAll('#s-themes .theme-opt').forEach(el => {
+      el.onclick = () => { chosenTheme = el.getAttribute('data-theme'); document.querySelectorAll('#s-themes .theme-opt').forEach(x => x.classList.toggle('active', x === el)); };
+    });
+    if (focusField === 'title') document.getElementById('s-title').focus();
+  }
+
+  function handleSectionAction(act, secId) {
+    const curSec = getSecById(secId);
+    if (!curSec) return;
+    const sIdx = DATA.sections.indexOf(curSec);
+    const sec = curSec;
+    if (act === 'add-row') { if (isCardView(sec)) addCardItem(secId); else addRow(secId); }
+    else if (act === 'cols') openColumnsManager(secId);
+    else if (act === 'setting') openSectionSetting(secId);
+    else if (act === 'up' && sIdx > 0) { pushUndo(); const t = DATA.sections[sIdx - 1]; DATA.sections[sIdx - 1] = sec; DATA.sections[sIdx] = t; saveLocal(); renderAllPreserve(sec.id); }
+    else if (act === 'down' && sIdx < DATA.sections.length - 1) { pushUndo(); const t = DATA.sections[sIdx + 1]; DATA.sections[sIdx + 1] = sec; DATA.sections[sIdx] = t; saveLocal(); renderAllPreserve(sec.id); }
+    else if (act === 'copy') {
+      pushUndo();
+      const clone = JSON.parse(JSON.stringify(sec));
+      clone.id = uid(); clone.title = sec.title + '（副本）';
+      DATA.sections.splice(sIdx + 1, 0, clone);
+      saveLocal(); renderAllPreserve(clone.id); toast('已复制该表格板块');
+    } else if (act === 'del-sec') {
+      confirmDialog('删除整个表格板块？', '将删除「' + (sec.title || '') + '」及其中的 ' + sec.rows.length + ' 行内容。删除后如后悔，可点顶部「↩ 撤销」恢复。', () => {
+        const idxNow = DATA.sections.findIndex(s => s.id === secId);
+        if (idxNow === -1) return;
+        pushUndo(); DATA.sections.splice(idxNow, 1); saveLocal(); renderAll(); toast('已删除板块（可点「撤销」恢复）');
+      });
+    }
+  }
+
+  // ---------- 新增板块（卡片式 / 表格式） ----------
+  function openNewSectionModal() {
+    const html =
+      '<div class="field"><label>展示形式</label><div class="theme-options" id="n-types" style="grid-template-columns:1fr 1fr">' +
+        '<div class="theme-opt active" data-type="cards" style="padding:10px">卡片式板块<br><small style="font-weight:400;color:#64748B">正面精简外显，点开看详情（适合模型/目的）</small></div>' +
+        '<div class="theme-opt" data-type="table" style="padding:10px">表格式板块<br><small style="font-weight:400;color:#64748B">横向表格清单，逐项对比（适合规则/条款）</small></div>' +
+      '</div></div>' +
+      '<div class="field"><label>板块标题 *</label><input type="text" id="n-title" placeholder="例如：模块一 · 进阶配置模型卡片"></div>' +
+      '<div class="field"><label>板块小标签（选填）</label><input type="text" id="n-kicker" value="自定义补充板块"></div>' +
+      '<div class="field"><label>板块说明（选填）</label><textarea id="n-desc" placeholder="填写这个板块想表达的核心观点…"></textarea></div>' +
+      '<div class="field"><label>主题颜色（汇报时区分板块归属）</label><div class="theme-options" id="n-themes">' +
+        '<div class="theme-opt active" data-theme="blue">模型蓝（偏模型）</div>' +
+        '<div class="theme-opt" data-theme="teal">目标绿（偏目的）</div>' +
+        '<div class="theme-opt" data-theme="amber">串联金（偏规则）</div>' +
+        '<div class="theme-opt" data-theme="navy">深海军蓝（通用）</div>' +
+      '</div></div>' +
+      '<div class="field"><label>字段 / 列名（用中文逗号「，」或英文逗号「,」分隔）</label><input type="text" id="n-cols" value="建议批次，卡片名称，手机端一句话简介，核心内容，适合什么沟通场景，与现有能力的关系"></div>' +
+      '<div class="field"><label>初始空白数量</label><input type="number" id="n-rows" min="1" max="50" value="2"></div>';
+    let chosenTheme = 'blue';
+    let chosenType = 'cards';
+    openModal('＋ 新增板块', html, [
+      { text: '取消', onClick: closeModal },
+      { text: '创建板块', cls: 'btn-add', onClick: () => {
+        const title = document.getElementById('n-title').value.trim();
+        if (!title) { toast('请填写板块标题'); document.getElementById('n-title').focus(); return; }
+        const colsRaw = document.getElementById('n-cols').value.split(/[，,]/).map(s => s.trim()).filter(Boolean);
+        const columns = colsRaw.length ? colsRaw : ['名称', '核心内容', '备注说明'];
+        let count = parseInt(document.getElementById('n-rows').value, 10);
+        if (isNaN(count) || count < 1) count = 1;
+        if (count > 50) count = 50;
+        pushUndo();
+        const sec = {
+          id: uid(), theme: chosenTheme,
+          kicker: document.getElementById('n-kicker').value.trim() || '自定义补充板块',
+          title: title, desc: document.getElementById('n-desc').value.trim(),
+          note: '', columns: columns,
+          rows: Array.from({ length: count }, () => columns.map(() => ''))
+        };
+        if (chosenType === 'cards') {
+          sec.view = 'cards';
+          sec.cardSchema = defaultCardSchema(columns);
+        } else {
+          sec.view = 'table';
+        }
+        DATA.sections.push(sec);
+        saveLocal(); closeModal();
+        renderAll();
+        setTimeout(() => {
+          const el = document.getElementById(sec.id);
+          if (el) {
+            el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            el.classList.add('flash');
+            if (chosenType === 'cards') openCardDetail(sec.id, 0, true);
+          }
+        }, 120);
+        toast(chosenType === 'cards' ? '已新增卡片式板块，请填写第一张卡片内容' : '已新增表格式板块');
+      } }
+    ], true);
+    document.querySelectorAll('#n-types .theme-opt').forEach(el => {
+      el.onclick = () => {
+        chosenType = el.getAttribute('data-type');
+        document.querySelectorAll('#n-types .theme-opt').forEach(x => x.classList.toggle('active', x === el));
+        document.getElementById('n-cols').value = chosenType === 'cards'
+          ? '建议批次，卡片名称，手机端一句话简介，核心内容，适合什么沟通场景，与现有能力的关系'
+          : '名称，核心内容，适用场景，备注说明';
+      };
+    });
+    document.querySelectorAll('#n-themes .theme-opt').forEach(el => {
+      el.onclick = () => { chosenTheme = el.getAttribute('data-theme'); document.querySelectorAll('#n-themes .theme-opt').forEach(x => x.classList.toggle('active', x === el)); };
+    });
+    setTimeout(() => document.getElementById('n-title').focus(), 60);
+  }
+
+  // ---------- 模式切换 ----------
+  function setEditing(flag) {
+    flushActiveEdit();
+    isEditing = flag;
+    document.body.classList.toggle('editing', isEditing);
+    const btn = document.getElementById('btn-toggle-edit');
+    btn.textContent = isEditing ? '✓ 完成编辑' : '✎ 编辑内容';
+    btn.classList.toggle('btn-edit-active', isEditing);
+    btn.classList.toggle('btn-primary', !isEditing);
+    renderAllPreserve();
+  }
+
+  // ---------- 导出 HTML（写入最新数据） ----------
+  function exportHTMLFile() {
+    flushActiveEdit();
+    DATA.meta.updatedAt = Date.now();
+    saveLocal(true);
+    const clone = document.documentElement.cloneNode(true);
+    clone.querySelector('body').classList.remove('editing');
+    const emptyIds = ['sections-root', 'nav-list', 'mobile-nav', 'toast-box', 'modal-body', 'modal-foot'];
+    emptyIds.forEach(id => { const el = clone.querySelector('#' + id); if (el) el.innerHTML = ''; });
+    const maskEl = clone.querySelector('#modal-mask'); if (maskEl) maskEl.classList.remove('show');
+    const dropEl = clone.querySelector('#more-dropdown'); if (dropEl) dropEl.classList.remove('open');
+    const undoBtn = clone.querySelector('#btn-undo'); if (undoBtn) undoBtn.setAttribute('disabled', '');
+    const editBtn = clone.querySelector('#btn-toggle-edit');
+    if (editBtn) { editBtn.textContent = '✎ 编辑内容'; editBtn.className = 'btn btn-primary'; }
+    const emb = clone.querySelector('#embedded-data');
+    emb.textContent = JSON.stringify(DATA).replace(/<\/script/gi, '<\\/script');
+    const html = '<!DOCTYPE html>\n' + clone.outerHTML;
+    const safeTitle = (DATA.meta.title || '资产配置模块规划').replace(/[\\/:*?"<>|\s]+/g, '_');
+    downloadBlob(html, safeTitle + '_汇报版.html', 'text/html;charset=utf-8');
+    toast('已导出HTML文件：修改已写入文件，可直接汇报或转发');
+  }
+
+  // ---------- 备份与恢复 ----------
+  function exportJSON() {
+    flushActiveEdit();
+    saveLocal(true);
+    downloadBlob(JSON.stringify(DATA, null, 2), '资产配置汇报_数据备份.json', 'application/json;charset=utf-8');
+    toast('已导出 JSON 备份');
+  }
+  function importJSONFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const obj = JSON.parse(reader.result);
+        if (!obj || !Array.isArray(obj.sections) || !obj.meta) throw new Error('bad format');
+        pushUndo();
+        replaceDataInPlace(obj);
+        saveLocal(true); renderAll();
+        toast('数据导入成功');
+      } catch (e) { toast('文件格式不正确，请选择之前导出的 JSON 备份'); }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+  function resetDefault() {
+    confirmDialog('恢复初始默认内容？', '这将把页面恢复为系统自带的初始版本，您在本机做的修改会被覆盖（建议先点「更多 → 备份数据」留底）。', () => {
+      pushUndo();
+      const fresh = JSON.parse(JSON.stringify(embeddedData));
+      replaceDataInPlace(fresh);
+      saveLocal(true); renderAll();
+      toast('已恢复初始默认内容');
+    });
+  }
+
+  // ---------- 目录滚动高亮 ----------
+  let spyBound = false;
+  function setupScrollSpy() {
+    if (spyBound) return;
+    spyBound = true;
+    const onScroll = () => {
+      const targets = [{ id: 'arch-overview' }].concat(DATA.sections.map(s => ({ id: s.id })));
+      let activeId = targets.length ? targets[0].id : null;
+      targets.forEach(t => {
+        const el = document.getElementById(t.id);
+        if (el && el.getBoundingClientRect().top <= 130) activeId = t.id;
+      });
+      document.querySelectorAll('#nav-list .nav-item').forEach(li => {
+        li.classList.toggle('active', li.getAttribute('data-target') === activeId);
+      });
+    };
+    window.addEventListener('scroll', () => { requestAnimationFrame(onScroll); }, { passive: true });
+    onScroll();
+  }
+
+  // ---------- 事件绑定 ----------
+  document.getElementById('btn-toggle-edit').onclick = () => setEditing(!isEditing);
+  document.getElementById('btn-undo').onclick = doUndo;
+  document.getElementById('btn-new-section').onclick = openNewSectionModal;
+  document.getElementById('btn-export-html').onclick = exportHTMLFile;
+
+  const moreDrop = document.getElementById('more-dropdown');
+  document.getElementById('btn-more').onclick = e => { e.stopPropagation(); moreDrop.classList.toggle('open'); };
+  document.addEventListener('click', () => moreDrop.classList.remove('open'));
+  moreDrop.querySelectorAll('[data-act]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const act = btn.getAttribute('data-act');
+      if (act === 'print') window.print();
+      else if (act === 'backup') exportJSON();
+      else if (act === 'restore') document.getElementById('file-import').click();
+      else if (act === 'reset') resetDefault();
+    });
+  });
+  document.getElementById('file-import').addEventListener('change', function () {
+    if (this.files && this.files[0]) importJSONFile(this.files[0]);
+    this.value = '';
+  });
+
+  // Hero 元信息编辑
+  function bindHeroEditable(id, key) {
+    const el = document.getElementById(id);
+    el.addEventListener('click', () => {
+      if (!isEditing) return;
+      if (el.contentEditable === 'true') return;
+      el.contentEditable = 'true';
+      el.focus();
+    });
+    el.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } });
+    el.addEventListener('blur', () => {
+      if (el.contentEditable !== 'true') return;
+      el.contentEditable = 'false';
+      const v = el.textContent.trim();
+      if (v && v !== DATA.meta[key]) { pushUndo(); DATA.meta[key] = v; saveLocal(); }
+      renderHeroMeta();
+    });
+  }
+  bindHeroEditable('hero-title', 'title');
+  bindHeroEditable('hero-sub', 'subtitle');
+  bindHeroEditable('hero-presenter', 'presenter');
+  bindHeroEditable('hero-date', 'date');
+  bindHeroEditable('hero-version', 'version');
+
+  // SVG 点击跳转
+  function goToSectionId(preferredId, themeFallback) {
+    let el = document.getElementById(preferredId);
+    if (!el && themeFallback) {
+      const s = DATA.sections.find(x => x.theme === themeFallback);
+      if (s) el = document.getElementById(s.id);
+    }
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.getElementById('svg-go-m1').addEventListener('click', () => goToSectionId('m1-pool', 'blue'));
+  document.getElementById('svg-go-m2').addEventListener('click', () => goToSectionId('m2-pool', 'teal'));
+
+  window.addEventListener('beforeprint', flushActiveEdit);
+  window.addEventListener('beforeunload', flushActiveEdit);
+
+  // 启动
+  renderAll();
+  if (loadedFromLocal) {
+    updateSaveStatus('已加载本机最近保存的修改');
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>R2-1 重点产品解读卡模板</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+:root {
+  --red-dark: #7B1A1A;
+  --red-main: #A02828;
+  --red-light: #C0392B;
+  --red-bg: #FDF3F2;
+  --gold-dark: #B8860B;
+  --gold-main: #D4AF37;
+  --gold-light: #F4D068;
+  --gold-bg: #FFFBF0;
+  --cream: #FAF0E6;
+  --white: #FFFFFF;
+  --gray-text: #4A4A4A;
+  --gray-light: #E8E8E8;
+  --shadow: 0 2px 12px rgba(123,26,26,0.12);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  background: var(--cream);
+  color: var(--gray-text);
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== 左侧导航 ===== */
+#sidebar {
+  width: 240px;
+  background: linear-gradient(180deg, var(--red-dark) 0%, var(--red-main) 100%);
+  color: var(--gold-light);
+  position: fixed;
+  top:0; left:0; bottom:0;
+  overflow-y: auto;
+  padding: 20px 0;
+  z-index: 100;
+  transition: transform 0.3s;
+}
+#sidebar h2 {
+  text-align: center;
+  font-size: 16px;
+  color: var(--gold-main);
+  padding: 10px 15px 20px;
+  border-bottom: 1px solid rgba(212,175,55,0.3);
+  line-height: 1.5;
+}
+#sidebar ul { list-style: none; padding: 10px 0; }
+#sidebar li { }
+#sidebar a {
+  display: block;
+  padding: 12px 20px;
+  color: var(--gold-light);
+  text-decoration: none;
+  font-size: 14px;
+  border-left: 3px solid transparent;
+  transition: all 0.2s;
+}
+#sidebar a:hover, #sidebar a.active {
+  background: rgba(212,175,55,0.15);
+  border-left-color: var(--gold-main);
+  color: var(--white);
+}
+
+/* ===== 主内容区 ===== */
+#main {
+  margin-left: 240px;
+  flex: 1;
+  padding: 30px 40px;
+  max-width: calc(100% - 240px);
+}
+
+/* 顶部标题栏 */
+.header-bar {
+  background: linear-gradient(135deg, var(--red-main), var(--gold-dark));
+  color: var(--white);
+  padding: 24px 30px;
+  border-radius: 12px;
+  margin-bottom: 30px;
+  box-shadow: var(--shadow);
+}
+.header-bar h1 { font-size: 24px; margin-bottom: 6px; }
+.header-bar p { font-size: 14px; opacity: 0.9; }
+
+/* ===== 模块卡片 ===== */
+.module {
+  margin-bottom: 30px;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  scroll-margin-top: 20px;
+}
+.module-header {
+  padding: 16px 24px;
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--white);
+}
+.module-header h2 { margin:0; font-size: 18px; }
+.module-body { padding: 20px 24px; background: var(--white); }
+
+/* 多阶色块 */
+.bg-stage-1 .module-header { background: linear-gradient(135deg, var(--red-dark), var(--red-main)); }
+.bg-stage-1 .module-body { border-left: 4px solid var(--red-dark); }
+.bg-stage-2 .module-header { background: linear-gradient(135deg, #8B2A2A, #B83A3A); }
+.bg-stage-2 .module-body { border-left: 4px solid #8B2A2A; }
+.bg-stage-3 .module-header { background: linear-gradient(135deg, var(--red-main), var(--gold-dark)); }
+.bg-stage-3 .module-body { border-left: 4px solid var(--red-main); }
+.bg-stage-4 .module-header { background: linear-gradient(135deg, #B83A3A, #C9603A); }
+.bg-stage-4 .module-body { border-left: 4px solid #B83A3A; }
+.bg-stage-5 .module-header { background: linear-gradient(135deg, var(--gold-dark), var(--gold-main)); color: var(--red-dark); }
+.bg-stage-5 .module-body { border-left: 4px solid var(--gold-dark); }
+.bg-stage-6 .module-header { background: linear-gradient(135deg, #C9603A, var(--gold-dark)); }
+.bg-stage-6 .module-body { border-left: 4px solid #C9603A; }
+.bg-stage-7 .module-header { background: linear-gradient(135deg, var(--red-dark), var(--gold-main)); }
+.bg-stage-7 .module-body { border-left: 4px solid var(--red-dark); background: var(--gold-bg); }
+
+/* ===== 可编辑标题 ===== */
+.editable-title {
+  outline: none;
+  border-bottom: 1px dashed rgba(255,255,255,0.5);
+  padding: 2px 6px;
+  cursor: text;
+  transition: border-color 0.2s;
+}
+.editable-title:hover { border-bottom-color: var(--gold-main); }
+.editable-title:focus { border-bottom-color: var(--gold-main); background: rgba(255,255,255,0.1); border-radius: 4px; }
+
+/* ===== 表格 ===== */
+table { width:100%; border-collapse: collapse; margin: 12px 0; }
+th {
+  background: var(--red-bg);
+  color: var(--red-dark);
+  font-weight: bold;
+  padding: 10px 12px;
+  text-align: left;
+  border: 1px solid var(--gray-light);
+  font-size: 13px;
+}
+td {
+  padding: 8px 12px;
+  border: 1px solid var(--gray-light);
+  font-size: 13px;
+  vertical-align: top;
+}
+td[contenteditable="true"] {
+  background: #FFFAF0;
+  cursor: text;
+  transition: background 0.2s;
+}
+td[contenteditable="true"]:hover { background: #FFF5DC; }
+td[contenteditable="true"]:focus { background: #FFFDE7; outline: 2px solid var(--gold-main); }
+
+/* 按钮 */
+.btn {
+  display: inline-block;
+  padding: 8px 18px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  margin: 6px 4px;
+  transition: all 0.2s;
+}
+.btn-primary { background: var(--red-main); color: var(--white); }
+.btn-primary:hover { background: var(--red-dark); }
+.btn-gold { background: var(--gold-main); color: var(--red-dark); }
+.btn-gold:hover { background: var(--gold-dark); color: var(--white); }
+.btn-add { background: var(--red-bg); color: var(--red-main); border: 1px dashed var(--red-light); }
+.btn-add:hover { background: var(--red-light); color: var(--white); }
+.btn-save { background: #27AE60; color: var(--white); }
+.btn-save:hover { background: #1E8449; }
+
+/* 提示框 */
+.tip-box {
+  background: var(--gold-bg);
+  border-left: 4px solid var(--gold-main);
+  padding: 12px 16px;
+  margin: 12px 0;
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  color: var(--gray-text);
+}
+.tip-box[contenteditable="true"] {
+  outline: none;
+  cursor: text;
+}
+.tip-box[contenteditable="true"]:hover {
+  background: #FFF8DC;
+}
+.tip-box[contenteditable="true"]:focus {
+  background: #FFFDE7;
+  outline: 2px solid var(--gold-main);
+}
+.tip-box strong { color: var(--red-dark); }
+
+/* 响应式 */
+@media (max-width: 768px) {
+  #sidebar { transform: translateX(-100%); width: 200px; }
+  #main { margin-left: 0; max-width: 100%; padding: 15px; }
+}
+@media print {
+  #sidebar { display: none; }
+  #main { margin-left: 0; max-width: 100%; }
+  .btn { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- 左侧导航 -->
+<nav id="sidebar">
+  <h2>📋 R2-1 产品解读卡<br><small>填写模板 V1.0</small></h2>
+  <ul>
+    <li><a href="#m1" class="active">① 基础标识与联动</a></li>
+    <li><a href="#m2">② 核心营销解读</a></li>
+    <li><a href="#m3">③ 实战话术</a></li>
+    <li><a href="#m4">④ 常见Q&A</a></li>
+    <li><a href="#m5">⑤ 异议处理</a></li>
+    <li><a href="#m6">⑥ 营销策略与工具</a></li>
+    <li><a href="#m7">⑦ 版本记录</a></li>
+  </ul>
+</nav>
+
+<!-- 主内容 -->
+<div id="main">
+  <div class="header-bar">
+    <h1>🏦 R2-1 重点产品解读卡 · 填写模板</h1>
+    <p>金智东博 · 产品架构V2 · 金融产品营销知识库 | 红金配色 · 多阶色块 · 可编辑 · 可导出</p>
+    <button class="btn btn-save" onclick="saveAsHTML()">💾 保存为HTML</button>
+    <button class="btn btn-gold" onclick="exportToExcel()">📥 导出为Excel</button>
+    <button class="btn btn-primary" onclick="addRow('table3')">➕ 添加话术行</button>
+    <button class="btn btn-primary" onclick="addRow('table4')">➕ 添加Q&A行</button>
+    <button class="btn btn-primary" onclick="addRow('table5')">➕ 添加异议行</button>
+  </div>
+
+  <!-- 模块1 -->
+  <div class="module bg-stage-1" id="m1">
+    <div class="module-header">
+      <h2><span class="editable-title" contenteditable="true">① 基础标识与联动（系统字段）</span></h2>
+    </div>
+    <div class="module-body">
+      <div class="tip-box" contenteditable="true"><strong>💡 提示：</strong>以下字段与产品信息库联动。点击任意黄色单元格即可编辑，编辑后点「💾 保存为HTML」即可存为新文件。本示例以期缴增额终身寿险为Demo。</div>
+      <table id="table1">
+        <tr><th style="width:15%">字段名</th><th style="width:35%">填写内容</th><th style="width:15%">字段名</th><th style="width:35%">填写内容</th></tr>
+        <tr><td><strong>产品ID</strong></td><td contenteditable="true">INS-LIFE-EL-001</td><td>风险等级</td><td contenteditable="true">R1—R2</td></tr>
+        <tr><td><strong>产品名称</strong></td><td contenteditable="true">示例·金智增额终身寿（普通型，期缴）</td><td>核心标签</td><td contenteditable="true">#长期锁利 #养老储备 #教育金 #期缴</td></tr>
+        <tr><td>品类</td><td contenteditable="true">寿险／终身寿险／增额型</td><td>关联工具</td><td contenteditable="true">保险检视R3-2、寿险规划书R3-3</td></tr>
+        <tr><td>发行/承保</td><td contenteditable="true">某合作保险公司</td><td>有效期/版本</td><td contenteditable="true">2026-09 V1.0</td></tr>
+        <tr><td>投保范围</td><td contenteditable="true">28天—65周岁，<strong>3/5/10年交</strong>（期缴）</td><td>合规审核状态</td><td contenteditable="true">待审</td></tr>
+        <tr><td>缴费方式</td><td contenteditable="true">年缴，支持3/5/10年期缴，最低年缴1万元起</td><td>备注</td><td contenteditable="true">期缴产品，前5年现金价值低于累计保费</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 模块2 -->
+  <div class="module bg-stage-2" id="m2">
+    <div class="module-header">
+      <h2><span class="editable-title" contenteditable="true">② 核心营销解读（怎么讲）</span></h2>
+    </div>
+    <div class="module-body">
+      <div class="tip-box" contenteditable="true"><strong>💡 卖点公式：</strong>三大好处（口语化/可视化）+ 羊群效应（受欢迎程度）。产品逻辑需<strong>突出保险公司投资方向</strong>，而非利益演示。<strong>期缴优势：</strong>每年小额定投，压力分散，长期复利效应更显著。</div>
+      <table id="table2">
+        <tr><th style="width:20%">字段</th><th style="width:80%">填写内容</th></tr>
+        <tr><td><strong>一句话卖点</strong><br>（三大好处+羊群效应）</td><td contenteditable="true">每年存一笔小钱，像养一棵"摇钱树"：市场降它不降、急用钱能取、身故直接给娃，三大好处写进合同。现在期缴3年交的客户特别多，都在悄悄锁定长期利率，您还不备一份？</td></tr>
+        <tr><td>三大好处拆解-1</td><td contenteditable="true">市场降它不降 → 像给钱穿了防弹衣，期缴每年锁定当年利率</td></tr>
+        <tr><td>三大好处拆解-2</td><td contenteditable="true">急用钱能取 → 像随取随用的小金库，第6年起现金价值超过累计保费</td></tr>
+        <tr><td>三大好处拆解-3</td><td contenteditable="true">身故直接给娃 → 像写了遗嘱的传家宝，受益人指定，免遗产纠纷</td></tr>
+        <tr><td>羊群效应描述</td><td contenteditable="true">近期期缴配置热度很高，企业主、白领都在做3-5年交方案</td></tr>
+        <tr><td><strong>产品逻辑/收益来源</strong><br>（投资方向）</td><td contenteditable="true">保费投向国家重大基建（高铁、高速、核电）、大型国企债券等，支撑合同现金价值稳健增长。期缴模式下，每年保费分批投入，保险公司分批配置，平滑市场波动。</td></tr>
+        <tr><td>期缴优势说明</td><td contenteditable="true">① 每年缴费压力小，不影响现金流；② 分批投入享受复利滚雪球；③ 强制储蓄，避免资金被挪用；④ 缴费期内即可享受保障杠杆</td></tr>
+        <tr><td>风险揭示与对客解释</td><td contenteditable="true">前期退保可能亏损（尤其前3年），急用钱优先看备用金；不承诺收益，非存款；期缴需确保缴费能力</td></tr>
+        <tr><td>适合客群画像</td><td contenteditable="true">有稳定年收入、想做长期规划、担心利率下行、需要强制储蓄的30-55岁人群</td></tr>
+        <tr><td>不适合客群/避坑</td><td contenteditable="true">收入不稳定者慎选期缴（可能断缴）、C1保守型禁止推荐、短期要用的钱不建议</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 模块3 -->
+  <div class="module bg-stage-3" id="m3">
+    <div class="module-header">
+      <h2><span class="editable-title" contenteditable="true">③ 实战话术（按SOP流程节点）</span></h2>
+    </div>
+    <div class="module-body">
+      <div class="tip-box" contenteditable="true"><strong>💡 提示：</strong>KYC按场景设置（养老/教育/财富规划/强制储蓄），FABE嵌入场景。<strong>期缴切入要点：</strong>强调每年小额定投、分散压力、长期复利。</div>
+      <table id="table3">
+        <tr><th>话术类型</th><th>场景/节点</th><th>话术内容</th><th>适用渠道</th></tr>
+        <tr><td contenteditable="true">开口/切入</td><td contenteditable="true">通用（期缴）</td><td contenteditable="true">X哥，最近好多客户都在做同一件事——每年拿出一笔闲钱，买成增额终身寿。不是替代存款也不是替代基金，而是给养老、孩子教育、传承这几笔"必须给"的钱上把安全锁。关键是期缴压力小，每年存个几万块，不影响您正常开销。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">KYC提问</td><td contenteditable="true">养老场景</td><td contenteditable="true">您觉得退休后每月领多少才够花？现在有没有一笔钱是专门留给养老、绝对不能亏的？如果每年拿出5万，连续存5年，您觉得压力大吗？</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">KYC提问</td><td contenteditable="true">子女教育</td><td contenteditable="true">孩子未来上大学/留学，您有没有专门账户？如果到时候市场不好，您能接受从股市割肉付学费吗？不如每年存2万，10年下来就是一笔确定的教育金。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">KYC提问</td><td contenteditable="true">财富规划</td><td contenteditable="true">您有没有想过，如果企业经营有波动，家里有没有一笔完全不受影响、随时能贷出钱来的安全资产？期缴的好处是，您每年只放一小部分进去，大部分资金还在您手里周转。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">KYC提问</td><td contenteditable="true">强制储蓄</td><td contenteditable="true">您每年能存下钱吗？是不是一到年底钱就不见了？如果有一种方式每月自动扣款，像供房一样，3-5年交完就不用管了，您愿意试试吗？</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">产品介绍FABE</td><td contenteditable="true">养老场景（期缴）</td><td contenteditable="true">F：终身身故金＋现金价值按合同增长。A：保险公司投资国家基建，收益稳健。B（养老）：您每年交5万，交5年，总共25万。从60岁起每年减保取现10万补充养老，活到老取到老，账户里还有钱留给下一代。E：出示现金价值表+投资项目图。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">期缴优势强化</td><td contenteditable="true">缴费压力</td><td contenteditable="true">您想，一次性拿出30万和每年拿出6万交5年，哪个更轻松？期缴就像供房，每月几千块，不知不觉就存下了一大笔。而且每年缴费时利率就锁定了，后面再降也跟您没关系。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">促成</td><td contenteditable="true">通用</td><td contenteditable="true">如果您认可这笔是10年+不用的钱，我们先做5年交小额度试算——每年5万，总共25万。犹豫期内不满意可退，我把退保费用和现金价值都写清楚。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">转介绍</td><td contenteditable="true">通用</td><td contenteditable="true">这类产品适合给同样有养老、教育安排的朋友看一眼合同现价。您哪位朋友也在做长期规划，我给他做份不推销的对比表。</td><td contenteditable="true">面访</td></tr>
+      </table>
+      <button class="btn btn-add" onclick="addRow('table3')">➕ 添加一行话术</button>
+    </div>
+  </div>
+
+  <!-- 模块4 -->
+  <div class="module bg-stage-4" id="m4">
+    <div class="module-header">
+      <h2><span class="editable-title" contenteditable="true">④ 常见Q&A（客户高频问题）</span></h2>
+    </div>
+    <div class="module-body">
+      <div class="tip-box" contenteditable="true"><strong>💡 提示：</strong>期缴保险客户最常问的问题集中在"断缴怎么办""前几年退保亏多少""和基金比哪个好"等。</div>
+      <table id="table4">
+        <tr><th style="width:5%">序号</th><th style="width:25%">问题</th><th style="width:30%">标准答案</th><th style="width:25%">对客通俗版</th><th style="width:15%">来源依据</th></tr>
+        <tr><td contenteditable="true">1</td><td contenteditable="true">期缴如果中间没钱交了怎么办？</td><td contenteditable="true">有60天宽限期+2年中止期，宽限期内出险仍赔付；中止期内可复效；也可减保降低保额从而减少后续保费。</td><td contenteditable="true">您有60天宽限期，就算晚交两个月也没事。实在困难还有2年中止期，期间可以补交恢复。</td><td contenteditable="true">保险法第36条</td></tr>
+        <tr><td contenteditable="true">2</td><td contenteditable="true">是不是保本理财？</td><td contenteditable="true">不是理财，是保险合同，回报看现金价值，前期退保可能亏损。</td><td contenteditable="true">它就像个超级存钱罐，白纸黑字写进合同，但前几年取可能亏。</td><td contenteditable="true">产品条款</td></tr>
+        <tr><td contenteditable="true">3</td><td contenteditable="true">"3.5%复利"怎么理解？</td><td contenteditable="true">合同预定利率≠客户实际IRR，真实收益用现金价值表算。</td><td contenteditable="true">别听保额递增率，您看合同里现金价值那页，那才是您真正能拿到的钱。</td><td contenteditable="true">监管规定</td></tr>
+        <tr><td contenteditable="true">4</td><td contenteditable="true">急用钱怎么办？</td><td contenteditable="true">减保或保单贷款，不承诺随用随取。</td><td contenteditable="true">急用可减保取一部分，或贷款，但有利息和额度限制。</td><td contenteditable="true">合同条款</td></tr>
+        <tr><td contenteditable="true">5</td><td contenteditable="true">和定期/国债比哪个好？</td><td contenteditable="true">不简单比收益，按资金期限分开配。</td><td contenteditable="true">存款是短期的，这个是长期的，各有各的用处。您每年存一点，不影响日常用钱。</td><td contenteditable="true">适当性办法</td></tr>
+        <tr><td contenteditable="true">6</td><td contenteditable="true">分红型是不是更高？</td><td contenteditable="true">分红非保证，演示不承诺。</td><td contenteditable="true">分红可能多也可能少，买的时候看保证部分。</td><td contenteditable="true">分红险管理办法</td></tr>
+        <tr><td contenteditable="true">7</td><td contenteditable="true">期缴和趸交哪个划算？</td><td contenteditable="true">取决于客户现金流和利率环境。利率下行期，期缴每年锁定利率更有优势；资金充裕且追求确定性可选趸交。</td><td contenteditable="true">如果您手头有大笔闲钱且确定不用，一次性交省心；如果想分散压力又锁定利率，期缴更合适。</td><td contenteditable="true">产品对比</td></tr>
+      </table>
+      <button class="btn btn-add" onclick="addRow('table4')">➕ 添加一行Q&A</button>
+    </div>
+  </div>
+
+  <!-- 模块5 -->
+  <div class="module bg-stage-5" id="m5">
+    <div class="module-header">
+      <h2><span class="editable-title" contenteditable="true">⑤ 异议处理（认同-缓和-再聚焦）</span></h2>
+    </div>
+    <div class="module-body">
+      <div class="tip-box" contenteditable="true"><strong>💡 结构要求：</strong>每个异议必须包含「认同→缓和→再聚焦」三步骤，并给出完整对客话术。<strong>期缴特有：</strong>需额外处理"断缴风险""缴费压力大"等异议。</div>
+      <table id="table5">
+        <tr><th style="width:5%">序号</th><th style="width:12%">异议类型</th><th style="width:12%">认同</th><th style="width:12%">缓和</th><th style="width:12%">再聚焦</th><th style="width:35%">对应话术（完整）</th><th style="width:12%">适用场景</th></tr>
+        <tr><td contenteditable="true">1</td><td contenteditable="true">收益低不如基金</td><td contenteditable="true">理解追求高收益</td><td contenteditable="true">基金和增额寿定位不同</td><td contenteditable="true">增额寿是"守家钱"</td><td contenteditable="true">李姐，我特别理解您想让钱生更多钱的心情（认同）。不过基金和增额寿根本不是一回事，基金是冲锋的，增额寿是守家的（缓和）。您家里打仗的兵有了，但看家护院的底仓还没锁死。这笔钱您打算至少10年不用，用增额寿锁住，以后孩子上学、您养老，这笔钱雷打不动，这才是它的最大价值（再聚焦）。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">2</td><td contenteditable="true">时间太长不灵活</td><td contenteditable="true">时间长是事实</td><td contenteditable="true">正因为长才锁得住</td><td contenteditable="true">防手痒、防借走</td><td contenteditable="true">王哥，您说得对，时间确实长，但正因为长才锁得住啊（认同）。其实您买它就不是为了灵活，而是为了"不灵活"——防止自己手痒花掉、防止被别人借走（缓和）。真要急用，我们有减保和保单贷款，但前提是您得有一笔绝对安全的钱在那儿（再聚焦）。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">3</td><td contenteditable="true">前期退保亏</td><td contenteditable="true">担心亏损很实在</td><td contenteditable="true">前几年退保扣费像定期提前取</td><td contenteditable="true">这笔钱是长期准备的</td><td contenteditable="true">张姨，您这个担心特别实在，谁也不想亏钱（认同）。其实前几年退保亏，是因为保险公司要扣初始费用，就像您存定期提前取按活期一样（缓和）。但这款产品本来就不是让您前几年取的，它是给您10年、20年后的养老/教育准备的。如果您3年内要用钱，我反而不建议您买（再聚焦）。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">4</td><td contenteditable="true">期缴压力大/断缴风险</td><td contenteditable="true">担心未来收入不稳定</td><td contenteditable="true">期缴金额可调整，且有宽限期</td><td contenteditable="true">小额定投，分散风险</td><td contenteditable="true">陈总，您考虑得很周全，确实要量力而行（认同）。但您看，期缴的好处恰恰是金额小、压力分散——每年6万，平均每月才5000，比一次性拿出30万轻松太多（缓和）。而且万一某年真的紧张，有60天宽限期，还有2年中止期可以复效。您也可以先从小额度开始，比如每年3万，交5年，总投入15万，试水看看（再聚焦）。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">5</td><td contenteditable="true">其他行收益更高</td><td contenteditable="true">确实有些产品演示高</td><td contenteditable="true">演示不代表实际，投资方向不同</td><td contenteditable="true">比保证部分，不比最高演示</td><td contenteditable="true">陈总，您消息真灵通（认同）。但演示不代表实际，而且不同产品投资方向不同。我们这款主要投国家基建，收益稳定，合同现金价值白纸黑字（缓和）。您看，这是现金价值表，这是其他产品的演示表，咱们比保证部分，不比最高演示（再聚焦）。</td><td contenteditable="true">面访</td></tr>
+        <tr><td contenteditable="true">6</td><td contenteditable="true">要和家人商量</td><td contenteditable="true">谨慎是对的</td><td contenteditable="true">带回去商量也是好事</td><td contenteditable="true">提供产品摘要，不催促</td><td contenteditable="true">刘哥，您谨慎是对的，这么重要的决定确实要商量（认同）。其实您带回去给家人看，也是让他们了解您的财务安排，这是好事（缓和）。我给您整理一份产品摘要，把现金价值、减保规则、犹豫期都列清楚。咱们不着急，等您商量好再调整（再聚焦）。</td><td contenteditable="true">面访</td></tr>
+      </table>
+      <button class="btn btn-add" onclick="addRow('table5')">➕ 添加一行异议处理</button>
+    </div>
+  </div>
+
+  <!-- 模块6 -->
+  <div class="module bg-stage-6" id="m6">
+    <div class="module-header">
+      <h2><span class="editable-title" contenteditable="true">⑥ 营销策略与工具联动</span></h2>
+    </div>
+    <div class="module-body">
+      <div class="tip-box" contenteditable="true"><strong>💡 期缴保险营销要点：</strong>以"小额定投+长期锁利"为核心切入点，配合养老/教育场景，降低客户决策门槛。</div>
+      <table id="table6">
+        <tr><th style="width:20%">字段</th><th style="width:80%">填写内容</th></tr>
+        <tr><td>关联专业工具</td><td contenteditable="true">保险检视R3-2、寿险规划书R3-3、资产配置R3-5、期缴利益演示表</td></tr>
+        <tr><td>目标客群筛选逻辑</td><td contenteditable="true">年龄30-55、有稳定年收入、AUM中高、风险R1-R2、已有健康险、长期目标明确</td></tr>
+        <tr><td>营销切入点</td><td contenteditable="true">利率下行期（锁定利率）、养老缺口（每年存一点）、孩子升学（教育金）、强制储蓄（月光族）</td></tr>
+        <tr><td>分次销售路线图</td><td contenteditable="true">首面讲利率下行+现金价值→出检视报告→配置3/5/10年交计划书→试算小额度→成交→每年缴费提醒+保单复盘</td></tr>
+        <tr><td>期缴促成技巧</td><td contenteditable="true">① 从低额度开始（每年2-3万）降低决策门槛；② 强调"每年只存一笔，不影响生活"；③ 用"5年后回本"打消顾虑</td></tr>
+        <tr><td>合规审核状态</td><td contenteditable="true">待审</td></tr>
+        <tr><td>合规提示/红线校验</td><td contenteditable="true">无保本保收益、无停售逼单、适当性匹配、不得承诺缴费期满后即可随意支取</td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- 模块7 -->
+  <div class="module bg-stage-7" id="m7">
+    <div class="module-header">
+      <h2><span class="editable-title" contenteditable="true">⑦ 版本记录</span></h2>
+    </div>
+    <div class="module-body">
+      <div class="tip-box" contenteditable="true"><strong>💡 提示：</strong>每次修改请记录版本信息，方便团队追溯。点击下方按钮可新增版本记录行。</div>
+      <h3 style="color:var(--red-dark); margin-bottom:10px;">填写规范</h3>
+      <ol style="margin-left:20px; line-height:2;">
+        <li>所有<strong>可编辑单元格</strong>（黄色背景）均可直接点击修改。</li>
+        <li>模块标题、提示框、核心卖点<strong>均可编辑</strong>，方便适配不同产品。</li>
+        <li>产品ID必须与产品信息库一致，不可重复。</li>
+        <li>话术必须<strong>口语化</strong>；FABE需嵌入场景。</li>
+        <li>异议处理必须按<strong>"认同-缓和-再聚焦"</strong>结构编写。</li>
+        <li>编辑完成后，点击顶部「<strong>💾 保存为HTML</strong>」即可将当前内容存为新文件。</li>
+        <li>也可点击「📥 导出为Excel」生成Excel表格分发给团队。</li>
+      </ol>
+      <h3 style="color:var(--red-dark); margin: 16px 0 10px;">如何另存为新HTML文件</h3>
+      <ul style="margin-left:20px; line-height:2;">
+        <li>在页面上直接点击任意单元格修改内容</li>
+        <li>点击顶部绿色按钮 <strong>「💾 保存为HTML」</strong></li>
+        <li>浏览器会自动下载一个 `.html` 文件</li>
+        <li>文件名自动取产品名称（如 <code>R2-1_金智增额终身寿_解读卡.html</code>）</li>
+        <li>新文件可用浏览器直接打开，继续编辑或再次保存</li>
+      </ul>
+      <h3 style="color:var(--red-dark); margin: 16px 0 10px;">版本记录（可直接编辑）</h3>
+      <table id="table7">
+        <tr><th style="width:12%">版本</th><th style="width:18%">日期</th><th style="width:15%">修改人</th><th style="width:55%">修改内容</th></tr>
+        <tr><td contenteditable="true">V1.0</td><td contenteditable="true">2026-09-15</td><td contenteditable="true">张三</td><td contenteditable="true">初版模板（期缴增额终身寿Demo + 全字段可编辑 + 保存HTML功能）</td></tr>
+        <tr><td contenteditable="true">V1.1</td><td contenteditable="true">2026-09-15</td><td contenteditable="true">张三</td><td contenteditable="true">增加期缴特有话术、断缴Q&A、期缴异议处理</td></tr>
+      </table>
+      <button class="btn btn-add" onclick="addRow('table7')">➕ 添加版本记录行</button>
+    </div>
+  </div>
+
+  <p style="text-align:center; color:#999; font-size:12px; margin-top:30px;">
+    © 2026 金智东博 · R2-1 重点产品解读卡模板 · 内部使用
+  </p>
+</div>
+
+<script>
+// ===== 导航高亮 =====
+const navLinks = document.querySelectorAll('#sidebar a');
+const modules = document.querySelectorAll('.module');
+
+window.addEventListener('scroll', () => {
+  let current = '';
+  modules.forEach(m => {
+    const top = m.offsetTop - 80;
+    if (scrollY >= top) current = m.getAttribute('id');
+  });
+  navLinks.forEach(a => {
+    a.classList.remove('active');
+    if (a.getAttribute('href') === '#' + current) a.classList.add('active');
+  });
+});
+
+navLinks.forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ===== 添加行 =====
+function addRow(tableId) {
+  const table = document.getElementById(tableId);
+  const tbody = table.querySelector('tbody') || table;
+  const rows = tbody.querySelectorAll('tr');
+  const lastRow = rows[rows.length - 1];
+  const cols = lastRow.querySelectorAll('td').length;
+  const tr = document.createElement('tr');
+  for (let i = 0; i < cols; i++) {
+    const td = document.createElement('td');
+    td.contentEditable = 'true';
+    if (tableId === 'table4' && i === 0) {
+      td.textContent = rows.length + 1;
+    }
+    if (tableId === 'table5' && i === 0) {
+      td.textContent = rows.length + 1;
+    }
+    if (tableId === 'table7' && i === 0) {
+      td.textContent = 'V' + (rows.length + 1) + '.0';
+    }
+    tr.appendChild(td);
+  }
+  tbody.appendChild(tr);
+}
+
+// ===== 保存为HTML =====
+function saveAsHTML() {
+  const productCell = document.querySelector('#table1 td[contenteditable="true"]');
+  let productName = '产品解读卡';
+  if (productCell && productCell.textContent.trim()) {
+    productName = productCell.textContent.trim().substring(0, 20);
+  }
+  const safeName = productName.replace(/[^a-zA-Z0-9\u4e00-\u9fa5]/g, '_');
+
+  const doctype = '<!DOCTYPE html>\n';
+  const htmlContent = document.documentElement.outerHTML;
+  const fullHTML = doctype + htmlContent;
+
+  const blob = new Blob([fullHTML], { type: 'text/html;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', `R2-1_${safeName}_解读卡.html`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+}
+
+// ===== 导出Excel =====
+function exportToExcel() {
+  const wb = XLSX.utils.book_new();
+  const ws1 = XLSX.utils.table_to_sheet(document.getElementById('table1'));
+  XLSX.utils.book_append_sheet(wb, ws1, '①基础标识');
+  const ws2 = XLSX.utils.table_to_sheet(document.getElementById('table2'));
+  XLSX.utils.book_append_sheet(wb, ws2, '②核心营销解读');
+  const ws3 = XLSX.utils.table_to_sheet(document.getElementById('table3'));
+  XLSX.utils.book_append_sheet(wb, ws3, '③实战话术');
+  const ws4 = XLSX.utils.table_to_sheet(document.getElementById('table4'));
+  XLSX.utils.book_append_sheet(wb, ws4, '④常见Q&A');
+  const ws5 = XLSX.utils.table_to_sheet(document.getElementById('table5'));
+  XLSX.utils.book_append_sheet(wb, ws5, '⑤异议处理');
+  const ws6 = XLSX.utils.table_to_sheet(document.getElementById('table6'));
+  XLSX.utils.book_append_sheet(wb, ws6, '⑥营销策略与工具');
+  const ws7 = XLSX.utils.table_to_sheet(document.getElementById('table7'));
+  XLSX.utils.book_append_sheet(wb, ws7, '⑦版本记录');
+  XLSX.writeFile(wb, 'R2-1_重点产品解读卡_填写模板.xlsx');
+}
+</script>
+
+</body>
+</html>

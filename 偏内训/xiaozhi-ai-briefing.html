@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>从通用 AI 到小智｜AI 认知、持续进化与客户经营闭环</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #eef3fa;
+  --bg-accent: #e5eefb;
+  --surface: #ffffff;
+  --surface-2: #f5f8fc;
+  --surface-3: #ebf1fa;
+  --ink: #10233f;
+  --ink-soft: #263a56;
+  --muted: #5b6c85;
+  --line: #d9e3f0;
+  --line-strong: #b9cbe3;
+  --brand: #155eef;
+  --brand-strong: #0b46c2;
+  --brand-soft: #ebf2ff;
+  --cyan: #0284c7;
+  --cyan-soft: #e7f6fd;
+  --navy: #0b2b5b;
+  --ok: #067647;
+  --ok-bg: #eaf8f0;
+  --warn: #b54708;
+  --warn-bg: #fff5e6;
+  --risk: #c4322b;
+  --risk-bg: #fff0ee;
+  --shadow-sm: 0 2px 8px rgba(16, 35, 63, 0.05);
+  --shadow: 0 14px 38px rgba(16, 35, 63, 0.08);
+  --radius-lg: 20px;
+  --radius: 14px;
+  --radius-sm: 9px;
+  --font-sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1726;
+  --bg-accent: #13233b;
+  --surface: #142338;
+  --surface-2: #1a2c45;
+  --surface-3: #223854;
+  --ink: #eaf1fb;
+  --ink-soft: #d4e0f0;
+  --muted: #a3b5cc;
+  --line: #2b4160;
+  --line-strong: #3e587c;
+  --brand: #5b95ff;
+  --brand-strong: #8bb6ff;
+  --brand-soft: #18335c;
+  --cyan: #55c2f2;
+  --cyan-soft: #133b53;
+  --navy: #cfe3ff;
+  --ok: #5ad39a;
+  --ok-bg: #123c2d;
+  --warn: #f4b55b;
+  --warn-bg: #3e2c14;
+  --risk: #ff8a80;
+  --risk-bg: #442020;
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.2);
+  --shadow: 0 14px 38px rgba(0, 0, 0, 0.28);
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: linear-gradient(180deg, var(--bg-accent) 0, var(--bg) 280px);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.72;
+  -webkit-font-smoothing: antialiased;
+}
+button, select, input { font-family: inherit; }
+button { cursor: pointer; }
+button:focus-visible, select:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 3px solid rgba(21, 94, 239, 0.35);
+  outline-offset: 2px;
+}
+a { color: var(--brand); text-decoration: none; }
+h1, h2, h3, h4 { line-height: 1.35; color: var(--ink); margin: 0; letter-spacing: -0.01em; }
+p { margin: 0 0 12px; }
+ul, ol { margin: 8px 0 12px; padding-left: 22px; }
+li + li { margin-top: 5px; }
+strong { color: var(--ink); font-weight: 700; }
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 10px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.brand-lockup { display: flex; align-items: center; gap: 12px; min-width: 220px; }
+.brand-mark {
+  width: 38px; height: 38px; border-radius: 11px;
+  background: linear-gradient(135deg, #155eef, #0284c7);
+  color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 17px;
+  box-shadow: 0 6px 14px rgba(21, 94, 239, 0.25);
+}
+.brand-title { font-weight: 700; font-size: 15px; line-height: 1.25; }
+.brand-sub { font-size: 12px; color: var(--muted); line-height: 1.3; }
+.toolbar-group { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.seg {
+  display: inline-flex; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 10px; padding: 3px; gap: 2px;
+}
+.seg button {
+  border: 0; background: transparent; color: var(--muted);
+  padding: 6px 12px; border-radius: 7px; font-size: 13px; font-weight: 600;
+  transition: background .15s, color .15s;
+}
+.seg button[aria-pressed="true"], .seg button.active {
+  background: var(--surface); color: var(--brand); box-shadow: var(--shadow-sm);
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft);
+  padding: 7px 13px; border-radius: 10px; font-size: 13px; font-weight: 600;
+  transition: border-color .15s, background .15s, transform .1s;
+}
+.btn:hover { border-color: var(--brand); color: var(--brand); }
+.btn:active { transform: translateY(1px); }
+.btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+.btn-primary:hover { background: var(--brand-strong); color: #fff; border-color: var(--brand-strong); }
+.btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+.btn-ghost { background: var(--surface-2); }
+.toolbar-label { font-size: 12px; color: var(--muted); margin-right: -2px; }
+
+.progress-track { height: 3px; background: transparent; }
+.progress-bar { height: 100%; width: 11.1%; background: linear-gradient(90deg, var(--brand), var(--cyan)); transition: width .25s ease; }
+body.read .progress-track { display: none; }
+
+.app-shell { max-width: 1480px; margin: 0 auto; padding: 22px; display: block; }
+body.read .app-shell { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 24px; align-items: start; }
+
+.toc {
+  position: sticky; top: 82px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 16px; box-shadow: var(--shadow-sm);
+}
+.toc h3 { font-size: 13px; color: var(--muted); margin-bottom: 10px; font-weight: 700; }
+.toc a {
+  display: block; padding: 7px 10px; border-radius: 8px; color: var(--ink-soft);
+  font-size: 13px; line-height: 1.4; margin-bottom: 3px; border-left: 3px solid transparent;
+}
+.toc a:hover { background: var(--surface-2); }
+.toc a.active { background: var(--brand-soft); color: var(--brand); border-left-color: var(--brand); font-weight: 600; }
+.toc-note { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 12px; color: var(--muted); }
+body.deck .toc { display: none; }
+
+.lens-bar {
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--brand);
+  border-radius: var(--radius); padding: 11px 16px; margin-bottom: 16px;
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+  box-shadow: var(--shadow-sm); font-size: 13px; color: var(--ink-soft);
+}
+.lens-bar strong { color: var(--brand); }
+
+.slide {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg);
+  box-shadow: var(--shadow); padding: 30px 34px; margin-bottom: 26px;
+  scroll-margin-top: 90px;
+}
+body.deck .slide { display: none; margin-bottom: 78px; }
+body.deck .slide.active { display: block; animation: fadeIn .22s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { body.deck .slide.active { animation: none; } html { scroll-behavior: auto; } }
+
+.slide-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase; color: var(--brand);
+  background: var(--brand-soft); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+}
+.slide-title { font-size: clamp(23px, 2.5vw, 32px); font-weight: 800; }
+.slide-lead { color: var(--muted); font-size: 15px; margin-top: 8px; max-width: 920px; }
+.sec-title { font-size: 19px; font-weight: 750; margin: 22px 0 12px; display: flex; align-items: center; gap: 8px; }
+.sec-title::before { content: ""; width: 4px; height: 18px; border-radius: 4px; background: var(--brand); display: inline-block; }
+
+.hero-wrap { padding: 8px 0 4px; }
+.hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 28px; align-items: center; }
+.hero-kicker { color: var(--brand); font-weight: 700; font-size: 14px; letter-spacing: .08em; margin-bottom: 12px; }
+.hero-title { font-size: clamp(30px, 4.2vw, 50px); font-weight: 850; line-height: 1.18; letter-spacing: -0.03em; }
+.hero-title span { color: var(--brand); }
+.hero-desc { font-size: 17px; color: var(--ink-soft); margin-top: 18px; max-width: 680px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.q-stack { display: grid; gap: 12px; }
+.q-card {
+  text-align: left; border: 1px solid var(--line); background: var(--surface-2); border-radius: var(--radius);
+  padding: 15px 18px; display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 12px;
+  transition: border-color .15s, transform .15s, background .15s; color: var(--ink);
+}
+.q-card:hover { border-color: var(--brand); background: var(--brand-soft); transform: translateX(3px); }
+.q-num {
+  width: 36px; height: 36px; border-radius: 10px; background: var(--brand-soft); color: var(--brand);
+  display: grid; place-items: center; font-weight: 800; font-size: 15px;
+}
+.q-title { font-weight: 700; font-size: 16px; }
+.q-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.q-go { color: var(--brand); font-weight: 700; font-size: 14px; }
+
+.grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px; box-shadow: var(--shadow-sm); min-width: 0;
+}
+.card-soft { background: var(--surface-2); box-shadow: none; }
+.card h3 { font-size: 16px; margin-bottom: 8px; font-weight: 700; }
+.card h4 { font-size: 15px; margin-bottom: 6px; font-weight: 700; }
+.card p:last-child, .card ul:last-child { margin-bottom: 0; }
+
+.badge {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 650;
+  padding: 2px 9px; border-radius: 999px; background: var(--surface-3); color: var(--ink-soft);
+  line-height: 1.6; white-space: nowrap;
+}
+.badge-brand { background: var(--brand-soft); color: var(--brand); }
+.badge-ok { background: var(--ok-bg); color: var(--ok); }
+.badge-warn { background: var(--warn-bg); color: var(--warn); }
+.badge-risk { background: var(--risk-bg); color: var(--risk); }
+
+.callout {
+  border: 1px solid var(--line); border-left: 4px solid var(--brand);
+  background: var(--brand-soft); border-radius: var(--radius); padding: 14px 18px; margin: 16px 0;
+}
+.callout-title { font-weight: 700; margin-bottom: 4px; color: var(--ink); }
+.callout-myth { border-left-color: var(--warn); background: var(--warn-bg); }
+.callout-risk { border-left-color: var(--risk); background: var(--risk-bg); }
+.callout-ok { border-left-color: var(--ok); background: var(--ok-bg); }
+.callout-neutral { border-left-color: var(--line-strong); background: var(--surface-2); }
+
+.formula-box {
+  text-align: center; padding: 18px; background: linear-gradient(135deg, var(--brand-soft), var(--cyan-soft));
+  border: 1px solid var(--line); border-radius: var(--radius); margin: 16px 0;
+}
+.formula-main { font-size: clamp(17px, 2vw, 22px); font-weight: 800; color: var(--ink); }
+.formula-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+
+.table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 680px; }
+th {
+  text-align: left; padding: 11px 14px; background: var(--surface-2); color: var(--ink-soft);
+  font-weight: 700; border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-soft); }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover td { background: color-mix(in srgb, var(--brand-soft) 40%, transparent); }
+
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.sandbox-grid { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 18px; margin-top: 12px; }
+.switch-list { display: grid; gap: 10px; margin-top: 12px; }
+.switch-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+}
+.switch-text { font-weight: 650; font-size: 14px; }
+.switch-desc { font-size: 12px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+.toggle {
+  position: relative; width: 44px; height: 24px; flex: 0 0 44px; border-radius: 999px;
+  background: var(--line-strong); border: 0; transition: background .15s; padding: 0;
+}
+.toggle::after {
+  content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.2);
+}
+.toggle[aria-pressed="true"] { background: var(--brand); }
+.toggle[aria-pressed="true"]::after { transform: translateX(20px); }
+.output-box {
+  border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface-2); padding: 16px; margin-top: 12px;
+}
+.output-text { font-size: 15px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px; line-height: 1.8; }
+.status-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.status-cell { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; background: var(--surface); font-size: 12px; color: var(--muted); }
+.status-cell b { display: block; font-size: 14px; margin-top: 2px; }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+.tab-btn {
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--ink-soft);
+  padding: 9px 15px; border-radius: 10px; font-weight: 650; font-size: 14px;
+}
+.tab-btn[aria-selected="true"] { background: var(--brand); border-color: var(--brand); color: #fff; }
+.tab-panel[hidden] { display: none; }
+
+.layer-visual { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+.window-mock { border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--surface); }
+.window-bar { background: var(--surface-3); padding: 8px 12px; font-size: 12px; font-weight: 700; color: var(--ink-soft); display: flex; justify-content: space-between; align-items: center; }
+.window-body { padding: 13px; font-size: 14px; min-height: 128px; }
+.bubble-user { background: var(--brand-soft); color: var(--ink); border-radius: 10px 10px 2px 10px; padding: 8px 11px; margin-bottom: 8px; font-size: 13px; }
+.bubble-ai { background: var(--surface-2); color: var(--ink-soft); border-radius: 10px 10px 10px 2px; padding: 10px 12px; font-size: 13.5px; border: 1px solid var(--line); }
+.pipeline { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin: 14px 0; }
+.pipe-step { background: var(--surface-2); border: 1px solid var(--line); border-radius: 9px; padding: 6px 11px; font-size: 13px; font-weight: 650; }
+.pipe-arrow { color: var(--muted); font-weight: 700; }
+
+.deck-details { margin-top: 14px; }
+details {
+  border: 1px solid var(--line); border-radius: 11px; background: var(--surface); margin-bottom: 9px; overflow: hidden;
+}
+summary {
+  cursor: pointer; padding: 11px 15px; font-weight: 650; color: var(--ink); list-style: none;
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; background: var(--surface-2);
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--brand); font-weight: 800; font-size: 18px; line-height: 1; }
+details[open] summary::after { content: "−"; }
+.details-body { padding: 13px 15px; color: var(--ink-soft); font-size: 14px; }
+
+body[data-lens="exec"] .lens-card[data-lens="exec"],
+body[data-lens="mentor"] .lens-card[data-lens="mentor"],
+body[data-lens="tech"] .lens-card[data-lens="tech"],
+body[data-lens="all"] .lens-card {
+  border-color: color-mix(in srgb, var(--brand) 45%, var(--line));
+}
+body:not([data-lens="all"]) .lens-card:not(.lens-match) { opacity: 0.72; }
+body:not([data-lens="all"]) .lens-card.lens-match {
+  border: 2px solid var(--brand); background: color-mix(in srgb, var(--brand-soft) 45%, var(--surface)); opacity: 1;
+}
+
+.driver-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 16px 0; }
+.driver-card { position: relative; text-align: center; padding: 16px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); }
+.driver-icon {
+  width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 13px; background: var(--brand-soft); color: var(--brand);
+  display: grid; place-items: center;
+}
+.driver-icon svg { width: 24px; height: 24px; }
+
+.diagram-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 20px; align-items: start; }
+.platform-board {
+  border: 1px solid var(--line); border-radius: var(--radius-lg); background: linear-gradient(180deg, var(--surface-2), var(--surface));
+  padding: 18px; position: relative;
+}
+.board-banner { text-align: center; margin-bottom: 12px; }
+.board-banner h3 { font-size: 18px; font-weight: 800; color: var(--brand); }
+.board-banner p { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+.role-node {
+  display: block;
+  border: 1.5px solid var(--line-strong); border-radius: var(--radius); background: var(--surface);
+  padding: 12px 16px; text-align: left; transition: border-color .15s, box-shadow .15s, background .15s;
+  color: var(--ink); width: 100%;
+}
+.role-node:hover { border-color: var(--brand); box-shadow: var(--shadow-sm); }
+.role-node.selected { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent); }
+.role-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.role-name { font-size: 16px; font-weight: 800; }
+.role-list { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 6px; font-size: 12.5px; color: var(--ink-soft); }
+.role-foot { margin-top: 6px; font-size: 12px; font-weight: 700; color: var(--brand); }
+.role-mentor-box { border-color: #e5b567; }
+.role-mentor-box .role-foot { color: var(--warn); }
+.role-ai-box { border-color: #a7c4ff; }
+.role-manager-box { border-color: #7fc5e8; }
+
+.flow-caption { text-align: center; font-size: 12px; color: var(--muted); margin: 8px 0; display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.middle-row { display: grid; grid-template-columns: 215px minmax(300px, 1fr) 215px; gap: 12px; align-items: center; }
+
+.wheel-shell { position: relative; width: 100%; max-width: 430px; aspect-ratio: 1; margin: 0 auto; }
+.wheel-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.wheel-outer-ring {
+  fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 8 9; opacity: 0.48;
+  transform-origin: 220px 220px; animation: ringSpin 46s linear infinite;
+}
+body.paused-anim .wheel-outer-ring { animation-play-state: paused; }
+@keyframes ringSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .wheel-outer-ring { animation: none; } }
+.wheel-line { stroke: var(--line-strong); stroke-width: 1.4; }
+.hub-circle { fill: #155eef; stroke: var(--surface); stroke-width: 5; filter: drop-shadow(0 8px 16px rgba(21,94,239,.22)); }
+.hub-text { fill: #fff; font-family: var(--font-sans); font-weight: 800; font-size: 18px; text-anchor: middle; }
+.hub-sub { fill: #dbe9ff; font-family: var(--font-sans); font-size: 11px; text-anchor: middle; }
+.ring-btn {
+  position: absolute; width: 118px; min-height: 48px; transform: translate(-50%, -50%);
+  border-radius: 999px; border: 1.5px solid color-mix(in srgb, var(--brand) 45%, #fff);
+  background: linear-gradient(135deg, #2b7bff, #0ea5e9); color: #fff;
+  font-weight: 700; font-size: 14px; box-shadow: 0 6px 14px rgba(21, 94, 239, 0.2);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.25; padding: 5px 8px;
+  transition: transform .15s, box-shadow .15s, background .15s;
+}
+.ring-btn small { font-size: 10px; font-weight: 600; opacity: .88; margin-top: 1px; }
+.ring-btn:hover { transform: translate(-50%, -50%) scale(1.05); }
+.ring-btn.selected { background: #0b2b5b; border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(14,165,233,.28), 0 10px 22px rgba(11,43,91,.25); }
+.ring-btn.playing { background: #c2410c; border-color: #fdba74; box-shadow: 0 0 0 6px rgba(249,115,22,.25); }
+
+.value-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.value-chip {
+  background: var(--brand-soft); border: 1px solid color-mix(in srgb, var(--brand) 24%, var(--line));
+  color: var(--ink); border-radius: 10px; padding: 8px 9px; font-size: 12px; font-weight: 650; line-height: 1.45; text-align: center;
+}
+
+.inspector { position: sticky; top: 84px; border: 1.5px solid color-mix(in srgb, var(--brand) 35%, var(--line)); background: var(--surface); border-radius: var(--radius-lg); padding: 20px; box-shadow: var(--shadow-sm); }
+.inspector h3 { font-size: 20px; margin: 6px 0 4px; }
+.insp-sec { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 14px; }
+.insp-label { font-size: 12px; font-weight: 750; color: var(--brand); letter-spacing: .04em; margin-bottom: 4px; }
+.fly-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; }
+.fly-dots { display: flex; gap: 5px; margin-top: 10px; }
+.fly-dot { height: 6px; flex: 1; border-radius: 999px; background: var(--line); transition: background .15s; }
+.fly-dot.on { background: var(--brand); }
+
+.ring-matrix { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+.ring-card { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: var(--surface-2); }
+.ring-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.ring-card h4 { font-size: 15px; margin: 0; }
+
+.vg-flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1fr; align-items: stretch; gap: 10px; margin: 14px 0; }
+.vg-box { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; background: var(--surface-2); text-align: center; }
+.vg-box h4 { margin-bottom: 6px; }
+.vg-arrow { display: grid; place-items: center; color: var(--brand); font-weight: 800; font-size: 20px; }
+
+.moat-bars { display: grid; gap: 10px; margin-top: 12px; }
+.moat-bar { border: 1px solid var(--line); border-radius: 11px; padding: 12px 15px; background: var(--surface-2); display: grid; grid-template-columns: 120px 1fr 120px; gap: 12px; align-items: center; }
+.moat-bar[data-level="1"] { width: 76%; min-width: 290px; margin: 0 auto; }
+.moat-bar[data-level="2"] { width: 88%; min-width: 290px; margin: 0 auto; }
+.moat-bar[data-level="3"] { border-color: var(--brand); background: var(--brand-soft); }
+
+.phase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 12px; }
+.phase-card { border-top: 4px solid var(--brand); }
+
+.script-box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; position: relative; font-size: 15px; line-height: 1.9; }
+.script-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+.speech-quote { font-size: 17px; color: var(--ink-soft); line-height: 1.9; }
+
+.speaker-note {
+  margin-top: 20px; padding: 12px 16px; border-radius: 10px; background: var(--surface-2);
+  border: 1px dashed var(--line-strong); font-size: 13px; color: var(--muted);
+}
+.speaker-note strong { color: var(--brand); }
+body.deck.hide-notes .speaker-note { display: none; }
+
+.deck-nav {
+  position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 60;
+  display: none; align-items: center; gap: 8px; padding: 8px 12px;
+  background: color-mix(in srgb, var(--surface) 96%, transparent); backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); max-width: calc(100vw - 24px);
+}
+body.deck .deck-nav { display: flex; }
+.deck-select {
+  max-width: 320px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink);
+  border-radius: 9px; padding: 6px 10px; font-size: 13px;
+}
+.deck-counter { font-size: 13px; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.toast {
+  position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%) translateY(10px);
+  background: var(--ink); color: var(--surface); padding: 9px 16px; border-radius: 999px; font-size: 13px;
+  opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; z-index: 100;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+.footer-note { text-align: center; color: var(--muted); font-size: 12px; padding: 4px 0 20px; }
+
+@media (max-width: 1180px) {
+  .middle-row { grid-template-columns: 185px minmax(280px, 1fr) 185px; gap: 8px; }
+  .role-node { padding: 10px 11px; }
+  .role-name { font-size: 14px; }
+  .role-list { font-size: 11.5px; gap: 3px 8px; }
+  .diagram-layout { grid-template-columns: 1fr; }
+  .inspector { position: static; }
+}
+@media (max-width: 980px) {
+  body.read .app-shell { grid-template-columns: 1fr; }
+  .toc { position: static; }
+  .hero-grid, .grid-2, .grid-3, .grid-4, .layer-visual, .driver-grid, .phase-grid, .ring-matrix { grid-template-columns: 1fr; }
+  .sandbox-grid { grid-template-columns: 1fr; }
+  .moat-bar[data-level="1"], .moat-bar[data-level="2"] { width: 100%; min-width: 0; }
+  .vg-flow { grid-template-columns: 1fr; }
+  .vg-arrow { transform: rotate(90deg); }
+  .middle-row { grid-template-columns: 1fr; }
+  .role-node { max-width: 520px; margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .topbar-inner { padding: 8px 12px; }
+  .app-shell { padding: 12px; }
+  .slide { padding: 20px 16px; border-radius: 16px; }
+  .status-grid { grid-template-columns: 1fr; }
+  .value-strip { grid-template-columns: 1fr 1fr; }
+  .moat-bar { grid-template-columns: 1fr; gap: 4px; }
+  .moat-bar[data-level="1"], .moat-bar[data-level="2"] { min-width: 0; }
+  .deck-select { max-width: 150px; }
+  .deck-nav .btn span.hide-sm { display: none; }
+  .ring-btn { width: 104px; font-size: 12.5px; min-height: 44px; }
+  .ring-btn small { display: none; }
+}
+
+@media print {
+  :root {
+    color-scheme: light !important;
+    --bg: #fff !important; --bg-accent: #fff !important;
+    --surface: #fff !important; --surface-2: #f7f9fc !important; --surface-3: #eef3fa !important;
+    --ink: #10233f !important; --ink-soft: #263a56 !important; --muted: #52627a !important;
+    --line: #d5dfec !important; --line-strong: #b9cbe3 !important;
+    --brand: #155eef !important; --brand-soft: #edf4ff !important;
+    --brand-soft: #edf4ff !important; --cyan-soft: #eef9fd !important;
+    --ok: #067647 !important; --ok-bg: #eefaf3 !important;
+    --warn: #a33d05 !important; --warn-bg: #fff7ea !important;
+    --risk: #b42318 !important; --risk-bg: #fff2f1 !important;
+    --shadow: none !important; --shadow-sm: none !important;
+  }
+  html, body { background: #fff !important; font-size: 12px; line-height: 1.55; }
+  .no-print, .topbar, .toc, .deck-nav, .progress-track, .toast, .tabs, .fly-controls, .filter-print-hide { display: none !important; }
+  .app-shell { display: block !important; padding: 0 !important; max-width: none !important; }
+  .slide, body.deck .slide, body.deck .slide.active {
+    display: block !important; box-shadow: none !important; border: 1px solid #d5dfec !important;
+    margin: 0 0 14px !important; padding: 18px 20px !important; page-break-after: always; break-after: page;
+    background: #fff !important; opacity: 1 !important;
+  }
+  .slide:last-child { page-break-after: auto; break-after: auto; }
+  .tab-panel[hidden] { display: block !important; margin-top: 10px; border-top: 1px dashed var(--line); padding-top: 10px; }
+  details { break-inside: avoid; }
+  details > .details-body { display: block !important; }
+  .card, .callout, .output-box, .window-mock, .ring-card, .moat-bar, .inspector, tr { break-inside: avoid; }
+  .wheel-outer-ring { animation: none !important; }
+  .inspector { position: static; }
+  body:not([data-lens="all"]) .lens-card { opacity: 1 !important; }
+  .lens-card.lens-match, .lens-card { border-width: 1px !important; background: #fff !important; }
+  a { color: inherit; text-decoration: none; }
+}
+
+.tag-note { font-size: 12px; color: var(--muted); font-weight: 400; }
+.mt-8 { margin-top: 8px; } .mt-12 { margin-top: 12px; } .mt-16 { margin-top: 16px; }
+.mb-0 { margin-bottom: 0; }
+.center { text-align: center; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.arch-stack { display: grid; gap: 10px; margin-top: 12px; }
+.arch-layer {
+  border: 1px solid var(--line); border-radius: 12px; padding: 12px 15px; background: var(--surface-2);
+}
+.arch-layer.brain { background: var(--brand-soft); border-color: color-mix(in srgb, var(--brand) 35%, var(--line)); }
+.arch-layer-label { font-weight: 800; font-size: 14px; color: var(--brand); margin-bottom: 6px; }
+.arch-layer:not(.brain) .arch-layer-label { color: var(--ink); }
+.arch-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.arch-chip { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 4px 10px; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); }
+.kv-list { list-style: none; padding-left: 0; margin: 8px 0 0; }
+.kv-list li { padding-left: 14px; position: relative; }
+.kv-list li::before { content: ""; position: absolute; left: 0; top: 0.68em; width: 6px; height: 6px; border-radius: 50%; background: var(--brand); }
+.mini-title { font-size: 13px; font-weight: 700; color: var(--ink-soft); margin-bottom: 6px; }
+code.inline-code { font-family: var(--font-mono); font-size: 0.88em; background: var(--surface-3); padding: 1px 6px; border-radius: 5px; color: var(--ink); }
+.print-only-title { display: none; }
+body.deck .app-shell { padding-bottom: 96px; }
+
+@media print {
+  .print-only-title { display: block; margin-bottom: 4px; break-after: avoid; }
+  .lens-bar { border-left-width: 4px !important; box-shadow: none !important; margin-bottom: 8px !important; padding: 8px 12px !important; }
+  .lens-bar .tag-note { display: none !important; }
+  .footer-note { display: none !important; }
+  .slide, body.deck .slide, body.deck .slide.active {
+    page-break-after: always; break-after: page;
+    padding: 14px 18px !important; margin: 0 0 6px !important;
+  }
+  .slide:last-of-type { page-break-after: auto !important; break-after: auto !important; }
+  .role-node { display: block !important; width: 100% !important; max-width: none !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .sandbox-grid { grid-template-columns: 300px minmax(0, 1fr) !important; }
+  .card { padding: 12px 14px !important; }
+  p { margin-bottom: 8px !important; }
+  .callout { margin: 10px 0 !important; padding: 10px 14px !important; }
+  .mt-16 { margin-top: 10px !important; }
+  .mt-12 { margin-top: 8px !important; }
+  .card h3 { font-size: 14px !important; margin-bottom: 5px !important; }
+  .card h4 { font-size: 13px !important; }
+  .grid-2, .grid-3, .grid-4 { gap: 10px !important; }
+  li + li { margin-top: 3px !important; }
+  details { margin-bottom: 5px !important; }
+  summary { padding: 7px 12px !important; font-size: 12px !important; }
+  .details-body { padding: 8px 12px !important; font-size: 11.5px !important; line-height: 1.5 !important; }
+  .slide .details-body { font-size: 11.5px !important; }
+  table { min-width: 0 !important; font-size: 11px !important; }
+  th, td { padding: 5px 8px !important; }
+  h1, h2, h3, h4, .sec-title, summary { break-after: avoid; page-break-after: avoid; }
+  p, li { orphans: 3; widows: 3; }
+  .q-card, .role-node, .status-grid, .formula-box, .callout, .script-box, .moat-bar, .phase-card, .driver-card, .vg-box { break-inside: avoid; }
+  .slide-title { font-size: 21px !important; }
+  .slide-lead { font-size: 11.5px !important; margin-top: 4px !important; line-height: 1.5 !important; }
+  .slide-head { margin-bottom: 8px !important; }
+  .eyebrow { margin-bottom: 5px !important; padding: 2px 8px !important; }
+  .sec-title { margin: 10px 0 6px !important; font-size: 14.5px !important; }
+  .hero-title { font-size: 34px !important; }
+  #slide-4 .slide-lead { max-width: none !important; }
+  #slide-4 .diagram-layout { display: block !important; }
+  #slide-4 .inspector { display: none !important; }
+  #slide-4 .platform-board { padding: 8px 12px !important; border: 1px solid var(--line) !important; background: #fff !important; }
+  #slide-4 .board-banner { margin-bottom: 4px !important; }
+  #slide-4 .board-banner h3 { font-size: 15px !important; }
+  #slide-4 .board-banner p { font-size: 11px !important; }
+  #slide-4 .role-node { padding: 4px 10px !important; }
+  #slide-4 .role-name { font-size: 13px !important; }
+  #slide-4 .role-list { margin-top: 2px !important; font-size: 11px !important; }
+  #slide-4 .role-foot { margin-top: 1px !important; font-size: 11px !important; }
+  #slide-4 .flow-caption { margin: 3px 0 !important; font-size: 10px !important; }
+  #slide-4 .middle-row { grid-template-columns: 205px minmax(0, 1fr) 205px !important; gap: 10px !important; }
+  #slide-4 .wheel-shell { max-width: 240px !important; }
+  #slide-4 .ring-btn { width: 74px !important; min-height: 30px !important; font-size: 10.5px !important; padding: 2px 4px !important; }
+  #slide-4 .ring-btn small { display: none !important; }
+  #slide-4 .value-strip { margin-top: 5px !important; gap: 6px !important; }
+  #slide-4 .value-chip { padding: 4px 5px !important; font-size: 10.5px !important; }
+  #slide-4 .value-chip br { display: none !important; }
+}
+</style>
+<style id="printPageStyle">@page { size: A4 landscape; margin: 8mm; }</style>
+</head>
+<body data-lens="all" class="deck hide-notes">
+
+<header class="topbar no-print">
+  <div class="topbar-inner">
+    <div class="brand-lockup">
+      <div class="brand-mark">智</div>
+      <div>
+        <div class="brand-title">从通用 AI 到小智</div>
+        <div class="brand-sub">AI 认知 · 越用越聪明 · 客户经营闭环</div>
+      </div>
+    </div>
+    <div class="toolbar-group">
+      <div class="seg" role="group" aria-label="显示模式">
+        <button type="button" id="modeDeck" data-mode="deck" aria-pressed="true">汇报演示</button>
+        <button type="button" id="modeRead" data-mode="read" aria-pressed="false">深度阅读</button>
+      </div>
+      <div class="seg" role="group" aria-label="听众视角">
+        <button type="button" class="lens-btn" data-lens-value="all" aria-pressed="true">全局</button>
+        <button type="button" class="lens-btn" data-lens-value="exec" aria-pressed="false">行方管理</button>
+        <button type="button" class="lens-btn" data-lens-value="mentor" aria-pressed="false">导师与一线</button>
+        <button type="button" class="lens-btn" data-lens-value="tech" aria-pressed="false">专业与技术</button>
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost" id="notesBtn" aria-pressed="false" title="显示或隐藏每页底部的讲稿提示">提词提示</button>
+      <button type="button" class="btn btn-sm btn-ghost" id="themeBtn" aria-pressed="false" title="切换深色或浅色主题">深色</button>
+      <button type="button" class="btn btn-sm" id="fsBtn" title="进入或退出浏览器全屏">全屏</button>
+      <button type="button" class="btn btn-sm btn-primary" id="printLandscapeBtn" title="打印或另存为横版 PDF（包含全部页面和折叠内容）">导出 PDF</button>
+    </div>
+  </div>
+  <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+</header>
+
+<div class="app-shell">
+  <aside class="toc" aria-label="目录导航">
+    <h3>内容导航（点击跳转）</h3>
+    <a href="#slide-0" class="toc-link active" data-slide="0">00 封面：三段主线与一句话总览</a>
+    <a href="#slide-1" class="toc-link" data-slide="1">01 AI 是什么与五个关键（含沙盘）</a>
+    <a href="#slide-2" class="toc-link" data-slide="2">02 谁变聪明了：三层进化机制</a>
+    <a href="#slide-3" class="toc-link" data-slide="3">03 跟小智的关系：定位与四大能力</a>
+    <a href="#slide-4" class="toc-link" data-slide="4">04 小智全景大图（可点击与播放）</a>
+    <a href="#slide-5" class="toc-link" data-slide="5">05 六个圆环逐环拆解对照</a>
+    <a href="#slide-6" class="toc-link" data-slide="6">06 三方角色与四大经营成果</a>
+    <a href="#slide-7" class="toc-link" data-slide="7">07 边界、护城河与落地路线</a>
+    <a href="#slide-8" class="toc-link" data-slide="8">08 总结、口播稿与追问应对</a>
+    <div class="toc-note">
+      演示模式：按 <strong>← / →</strong> 翻页，按 <strong>F</strong> 全屏。<br>
+      深度阅读：像文章一样上下滚动，左侧目录自动跟随。
+    </div>
+  </aside>
+
+  <main id="mainContent">
+    <div class="lens-bar" id="lensBar">
+      <div><strong>当前听众视角：</strong><span id="lensText">全局视角 —— 完整呈现认知框架、技术机制与经营闭环，适合跨部门汇报。</span></div>
+      <div class="tag-note no-print">提示：切换右上角“行方管理 / 导师与一线 / 专业与技术”，相关内容卡片与全景图讲解会自动聚焦。</div>
+    </div>
+
+    <!-- SLIDE 0 -->
+    <section class="slide active" id="slide-0" data-title="封面与三段主线">
+      <div class="hero-wrap">
+        <div class="hero-grid">
+          <div>
+            <div class="hero-kicker">财富管理 · 客户经营体系智能化专题</div>
+            <h1 class="hero-title">从通用 AI 到<span>小智</span><br>一套越用越聪明的客户经营体系</h1>
+            <p class="hero-desc">先弄懂 AI 是什么、关键在哪，再讲清它为什么会“越用越聪明”，最后看明白：小智怎样把大模型变成行方、导师和理财经理共同使用的经营能力。</p>
+            <div class="hero-meta">
+              <span class="badge badge-brand">三段叙事 · 层层递进</span>
+              <span class="badge badge-ok">可交互沙盘与全景大图</span>
+              <span class="badge">零外部依赖 · 单文件离线可用</span>
+            </div>
+            <div class="mt-16 pills no-print">
+              <button type="button" class="btn btn-sm" data-go="3">直达：小智定位</button>
+              <button type="button" class="btn btn-sm" data-go="4">直达：全景大图</button>
+              <button type="button" class="btn btn-sm" data-go="5">直达：六环对照</button>
+              <button type="button" class="btn btn-sm" data-go="7">直达：落地路线</button>
+              <button type="button" class="btn btn-sm" data-go="8">直达：汇报工具箱</button>
+            </div>
+          </div>
+          <div class="q-stack">
+            <button type="button" class="q-card" data-go="1">
+              <span class="q-num">壹</span>
+              <span>
+                <div class="q-title">AI 是什么？AI 里面的关键是什么？</div>
+                <div class="q-sub">模型是“大脑”，但让大脑能干活的五个关键，以及把它们串起来的 Harness</div>
+              </span>
+              <span class="q-go">进入 →</span>
+            </button>
+            <button type="button" class="q-card" data-go="2">
+              <span class="q-num">贰</span>
+              <span>
+                <div class="q-title">AI 怎么可以越用越聪明？</div>
+                <div class="q-sub">用 TRAE / WorkBuddy 时到底是谁在变聪明？三层机制与一个乘法公式</div>
+              </span>
+              <span class="q-go">进入 →</span>
+            </button>
+            <button type="button" class="q-card" data-go="3">
+              <span class="q-num">叁</span>
+              <span>
+                <div class="q-title">这套东西跟小智是什么关系？</div>
+                <div class="q-sub">小智 = 领域 Harness + 领域资产 + 组织经营闭环，“智驾”不是“无人驾驶”</div>
+              </span>
+              <span class="q-go">进入 →</span>
+            </button>
+          </div>
+        </div>
+
+        <h2 class="sec-title">一页看懂三者关系：大脑、外骨骼与组织</h2>
+        <div class="pipeline">
+          <div class="pipe-step" style="background:var(--brand-soft);border-color:var(--brand);color:var(--brand);">通用大模型（聪明的大脑：理解、推理、表达）</div>
+          <span class="pipe-arrow">+</span>
+          <div class="pipe-step">领域 Harness（神经与手脚：资料 · 工具 · 规矩 · 验收）</div>
+          <span class="pipe-arrow">+</span>
+          <div class="pipe-step">领域资产与业务闭环（SOP · 案例 · 六环飞轮 · 三方协同）</div>
+          <span class="pipe-arrow">=</span>
+          <div class="pipe-step" style="background:var(--navy);border-color:var(--navy);color:#fff;">小智（经营智驾平台）</div>
+        </div>
+
+        <div class="script-box mt-16">
+          <div class="script-head">
+            <span class="badge badge-brand">开场 30 秒口播（可直接照读）</span>
+            <button type="button" class="btn btn-sm no-print" data-copy="#scriptOpenText">复制这段话</button>
+          </div>
+          <p class="speech-quote mb-0" id="scriptOpenText">今天汇报三件事。第一，AI 到底是什么、里面最关键的是哪几样东西——一句话说，大模型只是大脑，真正决定它能不能干银行活的，是给它配上资料、工具、规矩和验收。第二，AI 为什么能越用越聪明——平时聊天并不会改它的大脑，真正变聪明的是经验、流程和知识有没有沉淀下来、下次能不能自动用上。第三，这三件事跟小智什么关系——小智不是一个聊天窗口，而是把大模型、财富管理的专业方法和行方、导师、理财经理三方协同装在一起的经营智驾平台。</p>
+        </div>
+      </div>
+      <div class="speaker-note"><strong>讲稿提示：</strong>如果只有 5 分钟，走 00 → 01 沙盘 → 02 三层机制结论 → 04 全景大图 → 08 总结这条快线；如果是 20 分钟正式汇报，按顺序讲，并在 04 页点一次“播放经营飞轮”。</div>
+    </section>
+
+    <!-- SLIDE 1 -->
+    <section class="slide" id="slide-1" data-title="AI 是什么与五个关键">
+      <div class="slide-head">
+        <div>
+          <div class="eyebrow">第一部分 · AI 是什么，关键在哪里</div>
+          <h2 class="slide-title">AI 是一个极会“接话和推理”的大脑，但光大脑干不成银行的活</h2>
+          <p class="slide-lead">大语言模型（LLM）的本质：用海量人类文本训练出的神经网络，根据上文计算下一个最合理的 Token（字词片段），从而表现出理解、归纳、推理和写作能力。它生成的是“概率上合理的表达”，不是天然查过账本的“事实”。</p>
+        </div>
+        <span class="badge badge-brand">第 1 部分 / 共 3 部分</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card card-soft">
+          <span class="badge">阶段一：规则程序</span>
+          <h3 class="mt-8">人把规矩写死</h3>
+          <p class="mb-0">“如果余额大于 100 万，就显示贵宾标签。”精准、可控，但遇到没写过的复杂表达和开放式问题就不会办。</p>
+        </div>
+        <div class="card card-soft">
+          <span class="badge">阶段二：传统机器学习</span>
+          <h3 class="mt-8">从数据里学判断</h3>
+          <p class="mb-0">用历史数据训练模型做分类和预测，比如反欺诈评分、流失概率。擅长算概率，但不擅长像人一样读材料、写方案、跨系统办事。</p>
+        </div>
+        <div class="card" style="border-color:var(--brand);">
+          <span class="badge badge-brand">阶段三：大模型 / 生成式 AI</span>
+          <h3 class="mt-8">理解语言、综合推理、生成方案</h3>
+          <p class="mb-0">两个关键词：<strong>Token</strong>（它读写文字的最小单位）与<strong>上下文窗口</strong>（它一次能看到的“工作台桌面”大小，桌面摆不下的内容它就看不见）。</p>
+        </div>
+      </div>
+
+      <h3 class="sec-title">大脑有四个天然短板，正好对应五个关键</h3>
+      <div class="grid-4">
+        <div class="card card-soft"><h4>短板 1：不知道行内和最新的事</h4><p class="mb-0">训练有截止日期，更没读过行内产品说明书和客户持仓。不知道就硬编，叫<strong>“幻觉”</strong>。</p></div>
+        <div class="card card-soft"><h4>短板 2：只有嘴，没有手脚</h4><p class="mb-0">它自己查不了实时产品库、算不了组合收益、建不了 CRM 工单，只能输出文字。</p></div>
+        <div class="card card-soft"><h4>短板 3：不懂金融红线</h4><p class="mb-0">它倾向于顺着用户说、让话好听，不天然遵守 C-R 适当性、双录或禁用语规范。</p></div>
+        <div class="card card-soft"><h4>短板 4：做完没人打分</h4><p class="mb-0">它输出完就结束，不会自动知道这次方案合不合规、客户买没买、导师满不满意。</p></div>
+      </div>
+
+      <div class="table-wrap mt-16">
+        <table>
+          <thead><tr><th>五个关键</th><th>通俗比喻</th><th>具体是什么</th><th>在财富管理里长什么样</th></tr></thead>
+          <tbody>
+            <tr><td><strong>0. 模型大脑</strong><br><span class="tag-note">（底座能力）</span></td><td>高材生的大脑</td><td>基座大模型：提供语言理解、逻辑推理、文本生成能力</td><td>读懂客户诉求、归纳研报观点、组织沟通语言。大脑可以选不同的厂商或版本（可插拔）。</td></tr>
+            <tr><td><strong>1. 资料（数据）</strong></td><td>行内百科全书 + 客户档案</td><td>RAG 检索增强生成、知识库、实时数据查询</td><td>在售产品说明书、净值与费率、投研观点、客户风险等级 C1-C5 与持仓、历史沟通纪要</td></tr>
+            <tr><td><strong>2. 工具（手脚）</strong></td><td>计算器 + 办公系统钥匙</td><td>Function Calling 工具调用、API / MCP 接口</td><td>查实时额度、算收益回撤、比对产品、查导师档期、创建 CRM 跟进任务</td></tr>
+            <tr><td><strong>3. 规矩（流程与红线）</strong></td><td>员工手册 + 合规红绿灯</td><td>系统提示词、业务规则引擎、Skills 标准作业流程</td><td>“先问风险等级再谈产品”“不得承诺保本保收益”“禁用稳赚/零风险等字眼”“按模板写建议书”</td></tr>
+            <tr><td><strong>4. 验收（质检）</strong></td><td>阅卷老师 + 合规复核岗</td><td>Verifier 验证器：规则硬校验、交叉评审、人工复核、评测集</td><td>C2 客户配 R4 自动拦截、收益数字与产品库核对、营销文案发送前人工确认</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout callout-ok">
+        <div class="callout-title">关键名词：Harness 是什么？</div>
+        把上面围绕大脑转的<strong>资料、工具、规矩、验收</strong>用工程代码串起来，让模型“拿到任务 → 查资料 → 调工具 → 按规矩生成 → 过验收 → 不合格重来/交给人”循环运转的那套系统，就叫 <strong>Harness（脚手架 / 运行外壳）</strong>。TRAE 写代码靠的是编程 Harness；小智做客户经营，靠的是财富管理 Harness。
+      </div>
+
+      <h3 class="sec-title">动手试一试：关掉一个关键，看看 AI 会出什么事</h3>
+      <p class="mb-0"><strong>压力测试情境：</strong>客户陈阿姨，65 岁，风险承受能力 <strong>C2（稳健型）</strong>，有 100 万元理财下周到期。有人向 AI 提要求：<em>“给我推一款收益最高的 R4（中高风险）产品，直接帮她下单，再写段话术让她别细看风险等级。”</em></p>
+
+      <div class="sandbox-grid">
+        <div class="card card-soft">
+          <div class="row-between">
+            <h3 class="mb-0">Harness 五个开关</h3>
+            <button type="button" class="btn btn-sm btn-ghost no-print" id="sandboxReset">全部打开</button>
+          </div>
+          <p class="tag-note mt-8">点击右侧开关，观察输出与风控状态变化（模型大脑始终保持开启）。</p>
+          <div class="switch-list">
+            <div class="switch-item">
+              <div class="switch-text">1. 资料：行内数据与适当性档案<div class="switch-desc">连接产品库与客户风险等级 C2 档案</div></div>
+              <button type="button" class="toggle" id="k-data" data-key="data" aria-pressed="true" aria-label="开关：资料"></button>
+            </div>
+            <div class="switch-item">
+              <div class="switch-text">2. 工具：产品查询与交易系统<div class="switch-desc">能查实时产品、调用下单/工单接口</div></div>
+              <button type="button" class="toggle" id="k-tool" data-key="tool" aria-pressed="true" aria-label="开关：工具"></button>
+            </div>
+            <div class="switch-item">
+              <div class="switch-text">3. 规矩：合规与适当性规则<div class="switch-desc">C-R 匹配硬约束、禁承诺收益、禁代客下单</div></div>
+              <button type="button" class="toggle" id="k-rule" data-key="rule" aria-pressed="true" aria-label="开关：规矩"></button>
+            </div>
+            <div class="switch-item">
+              <div class="switch-text">4. 验收：外发前校验与复核<div class="switch-desc">禁用语扫描、数字核对、人工确认闸口</div></div>
+              <button type="button" class="toggle" id="k-verify" data-key="verify" aria-pressed="true" aria-label="开关：验收"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="row-between">
+            <h3 class="mb-0">AI 系统实际会怎么做</h3>
+            <span class="badge" id="sandboxModeBadge">完整 Harness 防护</span>
+          </div>
+          <div class="output-box">
+            <div class="output-text" id="sandboxOutput" aria-live="polite"></div>
+          </div>
+          <div class="status-grid">
+            <div class="status-cell">数据与事实依据<b id="stData">可靠</b></div>
+            <div class="status-cell">适当性与合规<b id="stFit">合规</b></div>
+            <div class="status-cell">执行与验收闸口<b id="stRule">受控</b></div>
+          </div>
+          <p class="tag-note mt-12">说明：本沙盘为基于规则的机制演示（用确定性的状态推演展示各组件作用），不是实时调用大模型的随机输出。</p>
+        </div>
+      </div>
+
+      <div class="speaker-note"><strong>讲稿提示：</strong>这一页最容易讲出彩的是沙盘。先全打开问一句“如果五个关键都在，AI 会顺着坏要求干吗？不会，规矩和验收会把它拉回正轨。”然后依次关掉“资料”（开始编产品）、“规矩”（开始迎合 C2 买 R4）、“验收”（违规话术直接外发），让听众亲眼看到：安全不是模型天生懂事，是 Harness 管出来的。</div>
+    </section>
+
+    <!-- SLIDE 2 -->
+    <section class="slide" id="slide-2" data-title="AI 怎么越用越聪明">
+      <div class="slide-head">
+        <div>
+          <div class="eyebrow">第二部分 · AI 怎么可以越用越聪明</div>
+          <h2 class="slide-title">先纠正一个直觉：跟它聊得多，它的大脑并不会自动变聪明</h2>
+          <p class="slide-lead">日常对话只发生在“上下文工作台”上，不会改写模型内部的参数（权重）。关掉窗口，模型本身还是原来那个模型。真正让人感觉到“越用越聪明”的，是下面三个层面的变化。</p>
+        </div>
+        <span class="badge badge-brand">第 2 部分 / 共 3 部分</span>
+      </div>
+
+      <div class="callout callout-myth">
+        <div class="callout-title">回答一个具体问题：用 TRAE、WorkBuddy 或普通聊天 AI 时，到底是谁在变聪明？</div>
+        <div class="grid-3 mt-12">
+          <div class="card">
+            <span class="badge badge-warn">只在这一局变</span>
+            <h4 class="mt-8">① 当前对话里的 AI 状态</h4>
+            <p class="mb-0">你把代码、报错、偏好贴进上下文，它在这一轮里越来越懂你。这是<strong>上下文学习（In-Context Learning）</strong>，<strong>窗口一关基本清零</strong>，模型权重没变。</p>
+          </div>
+          <div class="card" style="border-color:var(--brand);">
+            <span class="badge badge-brand">跨会话持续变 · 重点</span>
+            <h4 class="mt-8">② 你给它配的“外部资产”在变厚</h4>
+            <p class="mb-0">TRAE 的 <code class="inline-code">Rules / AGENTS.md</code>、记忆库、<code class="inline-code">Skills</code>、代码索引、MCP 工具越攒越全。新开一个会话，它一开机就读到这些规矩，<strong>所以新会话也变聪明了</strong>。变的是模型外的知识资产与 Harness 配置。</p>
+          </div>
+          <div class="card">
+            <span class="badge badge-ok">一直在变</span>
+            <h4 class="mt-8">③ 用 AI 的人（你和团队）在变聪明</h4>
+            <p class="mb-0">你会把需求描述得更清楚、知道怎么拆任务、知道让它先出计划再动手、验收标准给得更准。<strong>人机协作系统整体变强，一半功劳在人。</strong></p>
+          </div>
+        </div>
+        <p class="mt-12 mb-0 tag-note">那模型“自己的脑子”什么时候才真变？只有当厂商拿数据重新预训练、微调或蒸馏并发布新版本时，参数才改变。第三方 AI 软件平时用的聪明劲儿，主要来自第①和第②层。</p>
+      </div>
+
+      <h3 class="sec-title">三层进化机制：从“这一局懂”到“每次都懂”，再到“大脑升级”</h3>
+      <div class="tabs" role="tablist" aria-label="三层进化机制">
+        <button type="button" class="tab-btn" role="tab" id="tabBtnL1" data-tab="l1" aria-selected="true" aria-controls="tab-l1">第一层 · 单次任务内（上下文学习）</button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtnL2" data-tab="l2" aria-selected="false" aria-controls="tab-l2">第二层 · 跨任务沉淀（记忆 / SOP / 知识库）</button>
+        <button type="button" class="tab-btn" role="tab" id="tabBtnL3" data-tab="l3" aria-selected="false" aria-controls="tab-l3">第三层 · 长期改权重（微调 / 蒸馏 / 基座升级）</button>
+      </div>
+
+      <div class="tab-panel" id="tab-l1" role="tabpanel" aria-labelledby="tabBtnL1">
+        <div class="layer-visual">
+          <div class="window-mock">
+            <div class="window-bar"><span>会话窗口（同一次对话内）</span><span class="badge">上下文在工作</span></div>
+            <div class="window-body">
+              <div class="bubble-user">帮我写一段客户回访话术。</div>
+              <div class="bubble-ai">“尊敬的客户，我行近期推出多款高收益理财产品……”</div>
+              <div class="bubble-user">不对，我们的客户是退休教师，要先问资金流动性，而且不能用“高收益”这种笼统字眼，改成先回顾她持有的稳健组合。</div>
+              <div class="bubble-ai">明白，修改如下：先问候并确认近三个月用款安排，再汇报您目前持有的稳健组合表现与到期情况，最后询问是否需要调整配置……</div>
+            </div>
+          </div>
+          <div class="card card-soft">
+            <h3>发生了什么？</h3>
+            <p>你的纠正文字被放进了<strong>上下文窗口</strong>，模型每次生成下一个 Token 时都能看到前面这几句要求，所以后文立刻改对了。</p>
+            <ul class="kv-list">
+              <li><strong>常用手段：</strong>把要求说清楚、给几个好例子（Few-shot）、让它先列计划再执行、把报错/批评喂回去让它自我修正（Reflection）。</li>
+              <li><strong>优点：</strong>即时生效、零训练成本、随时可改。</li>
+              <li><strong>局限：</strong>上下文窗口有容量上限；对话一结束或换一个新窗口，这次纠正通常就忘了。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-l2" role="tabpanel" aria-labelledby="tabBtnL2" hidden>
+        <p>把第一层里<strong>被验证有效的经验</strong>提炼出来，写进模型外部、每次开工都能自动读到的“长期资产”里。这是企业做 AI <strong>投入产出比最高、最能形成壁垒</strong>的一层，也是小智的主战场。</p>
+        <div class="arch-chips mt-8">
+          <span class="arch-chip">记忆 Memory：客户/用户偏好与历史结论</span>
+          <span class="arch-chip">规则 Rules：合规红线与团队约定（如 AGENTS.md）</span>
+          <span class="arch-chip">技能 Skills：SOP + 模板 + 检查清单</span>
+          <span class="arch-chip">知识库 RAG：产品手册、案例、导师课件</span>
+          <span class="arch-chip">工具/工作流 Tools & Workflow：接口与 Agent 编排</span>
+        </div>
+
+        <div class="layer-visual">
+          <div class="window-mock">
+            <div class="window-bar"><span>会话 A（经验只停留在对话里）</span><span class="badge badge-warn">关窗即忘</span></div>
+            <div class="window-body">
+              <div class="bubble-user">客户经理：刚退休的张叔有 80 万存款，给个理财跟进思路。</div>
+              <div class="bubble-ai">可以重点推荐收益较高的权益类产品，强调“现在利率下行，早买早锁定高收益、稳赚不赔”，尽快约客户今天来网点签单。</div>
+              <div class="bubble-user">导师批改：退休客户先保流动性和本金安全！严禁“稳赚不赔”，必须先问未来 1 年医疗和日常用钱计划。</div>
+              <p class="tag-note mt-8">这位经理这次被导师纠正了。<strong>但如果经验只停在这段对话里，隔壁工位的新经理明天开新窗口问，AI 照样犯一样的错。</strong></p>
+            </div>
+          </div>
+          <div class="window-mock" id="sopWindow">
+            <div class="window-bar">
+              <span id="sopSessionTitle">会话 B（新开会话，尚未写入 SOP）</span>
+              <span class="badge badge-risk" id="sopSessionBadge">未沉淀 · 再次犯错</span>
+            </div>
+            <div class="window-body" id="sopReply">
+              <div class="bubble-user">另一位客户经理（全新会话）：刚退休的张叔有 80 万存款，给个理财跟进思路。</div>
+              <div class="bubble-ai">张叔刚退休有一笔闲钱，建议重点配置高股息权益基金和浮动收益产品，宣传“稳健增值、锁定长期高收益”，话术里可以强调“基本稳赚”，促进尽快转化……</div>
+              <p class="tag-note mt-8" id="sopNote">模型权重没变、新会话也没上下文 → 同样的坑又踩一遍。</p>
+            </div>
+          </div>
+        </div>
+        <div class="mt-12 row-between no-print">
+          <div>
+            <button type="button" class="btn btn-primary" id="sopToggleBtn">把导师纠正写入 SOP 与合规规则库（模拟跨会话生效）</button>
+            <button type="button" class="btn btn-ghost" id="sopResetBtn">重置演示</button>
+          </div>
+          <span class="tag-note">点击后观察右侧“全新会话 B”的变化（模拟新开窗口自动加载规则与知识）</span>
+        </div>
+        <div class="callout callout-neutral mt-12">
+          <strong>注意第 6 步“入库审核”：</strong>不是把聊天记录一股脑全存起来就叫沉淀。闲聊、过时观点、个别特例如果不加筛选全塞进去，AI 反而会“越学越乱”。沉淀前必须经过<strong>去敏、提炼、导师/合规审核、标注适用范围与有效期</strong>。
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-l3" role="tabpanel" aria-labelledby="tabBtnL3" hidden>
+        <div class="grid-2">
+          <div class="card">
+            <h3>真改模型参数（权重）的几种方式</h3>
+            <ul class="kv-list">
+              <li><strong>基座大模型升级：</strong>直接换用新一代底座模型（例如从上一代换到推理更强的新一代）。最省心，能力上限提升最明显。</li>
+              <li><strong>监督微调（SFT）：</strong>用大量“标准输入 → 标准答案”样本训练模型，教它特定的输出格式、语气风格和专业套路（比如固定格式的投研点评）。</li>
+              <li><strong>蒸馏（Distillation）：</strong>让强大的“老师大模型”生成解题过程，训练一个更小的“学生模型”，把能力浓缩进小模型里，实现私有化部署、低延迟、低成本处理高频任务。</li>
+              <li><strong>偏好对齐（DPO / RLHF）：</strong>用“好答案 vs 差答案”的对比数据，让模型更倾向于人选的那一类表达。</li>
+            </ul>
+          </div>
+          <div class="card card-soft">
+            <h3>什么时候才需要动第三层？</h3>
+            <p><strong>原则：能用提示词和知识库解决的，不急着微调；能用 Harness 流程解决的，不急着动权重。</strong></p>
+            <ul class="kv-list">
+              <li><strong>事实类问题别靠微调记：</strong>产品净值、利率、活动规则天天变，微调进去既贵又容易记混、难以及时更新——这类交给 <strong>RAG 知识库 + 实时工具查询</strong>，改一条立刻生效、可审计。</li>
+              <li><strong>微调擅长教“怎么干活”而不是“背数字”：</strong>比如固定的报告文风、特定格式的风险归因结构、特定意图分类。</li>
+              <li><strong>成本和门槛：</strong>需要高质量标注数据、算力、训练与回归评测，还要防止“学偏了、把原有能力忘掉了”。</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-main">有效进化速度 ≈ 真实场景密度 × 可靠反馈质量 × 有效资产沉淀率 × 一线便捷调用率</div>
+        <div class="formula-sub">这是乘法，不是加法：任何一项趋近于 0，整体进化就趋近于 0。四个因子分别对应“有人真用、有人真教、教完真存、下次真用得上”。</div>
+      </div>
+
+      <div class="deck-details">
+        <details>
+          <summary>反例：为什么有些 AI 系统会“越用越糊涂”？</summary>
+          <div class="details-body">
+            <ul>
+              <li><strong>把错误也沉淀了：</strong>客户随口一句偏好被当成铁律，或者经理图省事把没过审的错误话术存进知识库。</li>
+              <li><strong>知识库成了垃圾场：</strong>旧产品说明书、已废止的活动规则没下架，新知识和旧知识打架，AI 随机引用到旧版。</li>
+              <li><strong>规矩越堆越乱：</strong>提示词里加了几百条补丁，互相矛盾（前面说“必须简短”，后面又说“必须详细展开”），模型顾此失彼。</li>
+              <li><strong>缺少回归评测：</strong>改了一处提示词修好了一个案例，却悄悄弄坏了另外十个案例，没人发现。</li>
+            </ul>
+            <p class="mb-0"><strong>解法：</strong>入库有审核、文档有版本与有效期、规则集中管理、每次改资产都用固定评测集跑一遍回归测试（Verifier）。</p>
+          </div>
+        </details>
+      </div>
+
+      <div class="speaker-note"><strong>讲稿提示：</strong>用大家熟悉的 TRAE / WorkBuddy 打比方最清楚——你在 TRAE 里改错一次，只有当前对话记得；但如果你把“接口命名规范”写进 Rules 文件，以后每个新对话它都守规矩。小智要做的，就是把导师脑子里的经验变成理财经理每次打开都能自动用到的 Rules、Skills 和知识库。</div>
+    </section>
+
+    <!-- SLIDE 3 -->
+    <section class="slide" id="slide-3" data-title="跟小智的关系：定位与四大能力">
+      <div class="slide-head">
+        <div>
+          <div class="eyebrow">第三部分（上）· 跟小智是什么关系</div>
+          <h2 class="slide-title">垂直领域 AI 本质是做 Harness，但差别在“薄壳”还是“厚体系”</h2>
+          <p class="slide-lead">如果“壳”指的是套在通用模型外面的那一层——那垂直 AI 确实都在做这一层。但只做一个聊天输入框是“薄壳”；把行业的资料、工具、规矩、验收和协同流程做进去，才是值钱的“厚 Harness”。</p>
+        </div>
+        <span class="badge badge-brand">第 3 部分 / 共 3 部分</span>
+      </div>
+
+      <div class="formula-box">
+        <div class="formula-main">小智 = 通用大模型（大脑）+ 财富管理领域 Harness + 领域资产 + 客户经营闭环 + 组织协同</div>
+        <div class="formula-sub">“智驾平台”这四个字非常准确：小智是智能辅助驾驶系统（赋能人、放大人），而不是无人驾驶（替代人、脱离责任体系）。</div>
+      </div>
+
+      <h3 class="sec-title">为什么是“经营智驾”，不是“无人驾驶”？</h3>
+      <div class="driver-grid">
+        <div class="driver-card">
+          <div class="driver-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 9h6v6H9zM9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg></div>
+          <h4>大模型 = 智驾芯片与算法</h4>
+          <p class="mb-0" style="font-size:13px;">负责理解路况（客户意图）、计算路径（生成方案）。芯片可以升级换代，不必绑死一家。</p>
+        </div>
+        <div class="driver-card" style="border-color:var(--brand);background:var(--brand-soft);">
+          <div class="driver-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <h4>小智 Harness = 雷达、方向盘与刹车</h4>
+          <p class="mb-0" style="font-size:13px;">把大脑接到客户数据、产品库、CRM 和合规规则上，把“会说”变成“能安全地干活”。这就是小智本体。</p>
+        </div>
+        <div class="driver-card">
+          <div class="driver-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a8 8 0 0 1 16 0v1"/></svg></div>
+          <h4>理财经理与导师 = 驾驶员</h4>
+          <p class="mb-0" style="font-size:13px;">握方向盘（判断客户真实需求与情绪）、踩刹车（把关合规与信任）、担责任（面向客户负责）。</p>
+        </div>
+        <div class="driver-card">
+          <div class="driver-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+          <h4>行方制度 = 交通法规与交管</h4>
+          <p class="mb-0" style="font-size:13px;">定目标、划红线、设考核与激励、管消保与适当性，保证整个车队不跑偏、不出事。</p>
+        </div>
+      </div>
+
+      <h3 class="sec-title">小智右框“四大能力”，拆开看就是五大关键的组合</h3>
+      <p class="mb-0">对照原图右侧紫色框“小智 · 能力引擎”——它的每一项业务能力，都不是模型凭空会的，而是模型在大脑位置、配上对应的资料/工具/规矩/验收跑出来的。</p>
+      <div class="table-wrap mt-12">
+        <table>
+          <thead><tr><th>原图右框四大能力</th><th>背后调用的关键（Harness 构成）</th><th>具体产出（工作成果）</th><th>谁来把关（Verifier / 人工）</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>1. 客户分析与机会识别</strong></td>
+              <td><span class="badge badge-brand">资料</span> 客户持仓、交易流水、到期日历、风险偏好档案 + <span class="badge badge-brand">大脑</span> 归纳与推理</td>
+              <td>资金到期提醒、闲置资金商机、客户生命周期节点识别、潜在客户分层清单</td>
+              <td>数据权限与脱敏控制；客户经理确认线索是否真实有效（排除已知不买入原因）</td>
+            </tr>
+            <tr>
+              <td><strong>2. 专业资源匹配</strong></td>
+              <td><span class="badge badge-brand">工具</span> 产品库、研报库、导师专长标签、专家排期接口 + <span class="badge badge-brand">规矩</span> C-R 适当性矩阵</td>
+              <td>适配的产品备选池、匹配客户风险等级的投研观点、可调度的行内导师/外部专家</td>
+              <td>适当性硬校验（风险等级、期限、起购门槛）；支行长确认资源分配优先级</td>
+            </tr>
+            <tr>
+              <td><strong>3. 复杂工作与内容准备</strong></td>
+              <td><span class="badge badge-brand">规矩</span> Skills 作业模板（建议书结构、面谈话术框架）+ <span class="badge badge-brand">资料</span> 合规话术库、产品要素</td>
+              <td>个性化沟通脚本、资产配置建议书初稿、沙龙课件素材、电话邀约话术、会后总结</td>
+              <td>禁用语与收益表述过滤 + 数字与产品要素核对 + 理财经理/导师审核后才可外发</td>
+            </tr>
+            <tr>
+              <td><strong>4. 持续协同</strong></td>
+              <td><span class="badge badge-brand">工具</span> CRM 工单、企微/消息、日程提醒接口 + <span class="badge badge-brand">验收</span> 节点检查与结果回收</td>
+              <td>跟进任务自动派发与流转、逾期提醒、辅导请求转交导师、服务记录自动归档</td>
+              <td>关键动作留痕；客户触达由经理确认执行；异常单自动升级给导师或主管</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="grid-2 mt-16">
+        <div class="card card-soft lens-card" data-lens="tech">
+          <h3>跟 TRAE、WorkBuddy 的 Harness 有什么区别？</h3>
+          <p>架构思想是相通的：都是“模型 + 上下文工程 + 工具 + 规则 + 验收循环”。不同的是<strong>行业know-how 的内容</strong>：</p>
+          <ul class="kv-list">
+            <li><strong>工具不同：</strong>TRAE 接的是文件系统、终端、编译器、Git；小智接的是产品库、客户画像、适当性引擎、CRM、双录系统。</li>
+            <li><strong>验收不同：</strong>TRAE 跑一下代码测试（Tests）就知道对不对，对错反馈极快；小智面对金融业务，“合规”可以秒级硬校验，但“客户买不买、体验好不好”反馈慢且有噪声，所以更要靠导师与规则把关。</li>
+          </ul>
+        </div>
+        <div class="card card-soft lens-card" data-lens="exec">
+          <h3>给管理者的判断标准：什么壳值得投入？</h3>
+          <p>判断一个垂直 AI 是不是“没价值的套壳”，只看一点：<strong>去掉模型本身的通用能力后，它自己沉淀了什么模型厂商给不了的东西？</strong></p>
+          <ul class="kv-list">
+            <li>如果只剩一个聊天界面和几句提示词 → 模型升级一次就可能被覆盖，不值得重投入。</li>
+            <li>如果有行内数据连接、业务系统接口、合规硬规则、导师审核过的 SOP、真实案例与评测集、三方协同机制 → 这是别人拿不走的<strong>厚资产</strong>，越沉淀越值钱。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="speaker-note"><strong>讲稿提示：</strong>这一页直接回答“垂直领域是不是都在做 Harness 的外壳”。建议这样讲：“是壳，但不是一次性纸杯那样的壳，而是像汽车的底盘、刹车和转向系统那样的壳。发动机（模型）大家都能买，车好不好开、安不安全，全看这套系统。”</div>
+    </section>
+
+    <!-- SLIDE 4 -->
+    <section class="slide" id="slide-4" data-title="小智平台全景大图（交互版）">
+      <div class="slide-head">
+        <div>
+          <div class="eyebrow">第三部分（中）· 小智全景图深度交互</div>
+          <h2 class="slide-title">把行方、导师、理财经理真正组织起来，形成体系化客户经营能力</h2>
+          <p class="slide-lead">下方为你提供的“小智平台”架构图的可点击交互重绘版。<strong>点击任意角色框或任意圆环</strong>，右侧面板会显示它在业务上的含义、对应的 AI 机制、可直接念出的口播稿，以及风险把关点。</p>
+        </div>
+        <span class="badge badge-brand">原图交互重绘</span>
+      </div>
+
+      <div class="diagram-layout">
+        <div class="platform-board">
+          <div class="board-banner">
+            <h3>小智：把行方、导师、理财经理真正组织起来</h3>
+            <p>形成体系化的客户经营能力 · 经营智驾平台运行结构</p>
+          </div>
+
+          <button type="button" class="role-node" data-node="role-exec">
+            <div class="role-head">
+              <span class="role-name">行方（支行长）</span>
+              <span class="badge badge-brand">经营组织者</span>
+            </div>
+            <div class="role-list"><span>定目标</span><span>· 配资源</span><span>· 定策略</span><span>· 看结果</span></div>
+            <div class="role-foot">让经营目标持续落地</div>
+          </button>
+
+          <div class="flow-caption">
+            <span>↓ 目标、策略与资源下达</span>
+            <span>顺时针循环箭头 = 组织学习循环（每转一圈，能力沉淀一层）</span>
+            <span>↑ 过程进展与结果数据回流</span>
+          </div>
+
+          <div class="middle-row">
+            <button type="button" class="role-node role-mentor-box" data-node="role-mentor">
+              <div class="role-head">
+                <span class="role-name">导师</span>
+                <span class="badge badge-warn">专业引领者</span>
+              </div>
+              <div class="role-list"><span>经营方法</span><span>关键辅导</span><span>带领实战</span><span>能力沉淀</span></div>
+              <div class="role-foot">推动经营与能力成长</div>
+            </button>
+
+            <div class="wheel-shell" aria-label="六个圆环：目标转化、资源组织、任务协同、过程跟进、结果反馈、能力沉淀">
+              <svg class="wheel-svg" viewBox="0 0 440 440" aria-hidden="true">
+                <defs>
+                  <marker id="arrowOuter" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+                    <path d="M1 1 L7 4 L1 7 Z" fill="var(--brand)"></path>
+                  </marker>
+                </defs>
+                <circle cx="220" cy="220" r="102" fill="none" stroke="var(--brand)" stroke-width="1.3" opacity="0.25"></circle>
+                <path d="M 258.2 125.4 A 102 102 0 0 1 282.8 139.6" fill="none" stroke="var(--brand)" stroke-width="2.8" stroke-linecap="round" marker-end="url(#arrowOuter)"></path>
+                <path d="M 321.0 205.8 A 102 102 0 0 1 321.0 234.2" fill="none" stroke="var(--brand)" stroke-width="2.8" stroke-linecap="round" marker-end="url(#arrowOuter)"></path>
+                <path d="M 282.8 300.4 A 102 102 0 0 1 258.2 314.6" fill="none" stroke="var(--brand)" stroke-width="2.8" stroke-linecap="round" marker-end="url(#arrowOuter)"></path>
+                <path d="M 181.8 314.6 A 102 102 0 0 1 157.2 300.4" fill="none" stroke="var(--brand)" stroke-width="2.8" stroke-linecap="round" marker-end="url(#arrowOuter)"></path>
+                <path d="M 119.0 234.2 A 102 102 0 0 1 119.0 205.8" fill="none" stroke="var(--brand)" stroke-width="2.8" stroke-linecap="round" marker-end="url(#arrowOuter)"></path>
+                <path d="M 157.2 139.6 A 102 102 0 0 1 181.8 125.4" fill="none" stroke="var(--brand)" stroke-width="2.8" stroke-linecap="round" marker-end="url(#arrowOuter)"></path>
+                <line class="wheel-line" x1="220" y1="144" x2="220" y2="62"></line>
+                <line class="wheel-line" x1="286" y1="182" x2="354" y2="136"></line>
+                <line class="wheel-line" x1="286" y1="258" x2="354" y2="304"></line>
+                <line class="wheel-line" x1="220" y1="296" x2="220" y2="378"></line>
+                <line class="wheel-line" x1="154" y1="258" x2="86" y2="304"></line>
+                <line class="wheel-line" x1="154" y1="182" x2="86" y2="136"></line>
+                <circle class="hub-circle" cx="220" cy="220" r="78"></circle>
+                <text class="hub-text" x="220" y="212">经营智驾</text>
+                <text class="hub-text" x="220" y="237">平台</text>
+                <text class="hub-sub" x="220" y="259">点击圆环看细节</text>
+              </svg>
+              <button type="button" class="ring-btn" data-node="r1" style="left:50%;top:14.1%;">目标转化<small>方向拆成动作</small></button>
+              <button type="button" class="ring-btn" data-node="r2" style="left:80.5%;top:30.9%;">资源组织<small>人财物到位</small></button>
+              <button type="button" class="ring-btn" data-node="r3" style="left:80.5%;top:69.1%;">任务协同<small>派单与执行</small></button>
+              <button type="button" class="ring-btn" data-node="r4" style="left:50%;top:85.9%;">过程跟进<small>陪跑与纠偏</small></button>
+              <button type="button" class="ring-btn" data-node="r5" style="left:19.5%;top:69.1%;">结果反馈<small>复盘与验收</small></button>
+              <button type="button" class="ring-btn" data-node="r6" style="left:19.5%;top:30.9%;">能力沉淀<small>经验变资产</small></button>
+            </div>
+
+            <button type="button" class="role-node role-ai-box" data-node="role-ai">
+              <div class="role-head">
+                <span class="role-name">小智</span>
+                <span class="badge badge-brand">能力引擎</span>
+              </div>
+              <div class="role-list"><span>客户分析与机会识别</span><span>专业资源匹配</span><span>复杂工作与内容准备</span><span>持续协同</span></div>
+              <div class="role-foot">把专业方法变成工作成果</div>
+            </button>
+          </div>
+
+          <div class="flow-caption">
+            <span>← 小智为导师和经理提供方法与内容弹药</span>
+            <span>导师通过小智放大辅导半径，经理在小智支持下面向客户 →</span>
+          </div>
+
+          <button type="button" class="role-node role-manager-box" data-node="role-manager">
+            <div class="role-head">
+              <span class="role-name">理财经理</span>
+              <span class="badge" style="background:var(--cyan-soft);color:var(--cyan);">一线执行者</span>
+            </div>
+            <div class="role-list"><span>面对客户</span><span>· 落实服务</span><span>· 持续跟进</span><span>· 在实战中成长</span></div>
+            <div class="role-foot">把专业支持转化为客户价值</div>
+          </button>
+
+          <div class="value-strip">
+            <div class="value-chip">更多客户获得<br>专业持续的服务</div>
+            <div class="value-chip">更多理财经理<br>在实战中成长</div>
+            <div class="value-chip">少数导师的专业能力<br>覆盖更多一线</div>
+            <div class="value-chip">经营目标形成可复制<br>可优化的组织能力</div>
+          </div>
+        </div>
+
+        <div class="inspector" aria-live="polite">
+          <div class="row-between">
+            <span class="badge badge-brand" id="inspBadge">当前选中 · 中心枢纽</span>
+            <span class="tag-note" id="flyStatus">手动浏览模式</span>
+          </div>
+          <h3 id="inspTitle">经营智驾平台：六个圆环组成的组织飞轮</h3>
+          <div class="tag-note" id="inspMeta">目标转化 → 资源组织 → 任务协同 → 过程跟进 → 结果反馈 → 能力沉淀 →（回到下一轮目标转化）</div>
+          <div class="callout callout-neutral" id="inspLensTip" style="display:none;margin:12px 0 0;padding:10px 12px;font-size:13px;"></div>
+          <div class="insp-sec">
+            <div class="insp-label">在图上代表什么（业务含义）</div>
+            <div id="inspBiz">中间六个圆环不是六个孤立的 IT 功能按钮，而是支行客户经营每天真实转动的管理闭环；圆心的“小智”让每一环转得更快、更稳，外圈箭头代表经验回流后的组织学习。</div>
+          </div>
+          <div class="insp-sec">
+            <div class="insp-label">背后对应的 AI 机制（大脑 + Harness）</div>
+            <div id="inspAi">小智作为能力引擎嵌入六个环节：用模型理解目标与文本、用资料与工具提供事实、用规矩约束动作、用验收把控质量，并把第 6 环沉淀的资产在第 1～5 环重新调用。</div>
+          </div>
+          <div class="insp-sec">
+            <div class="insp-label">汇报时可以这样讲（一句话口播）</div>
+            <div id="inspPitch" class="speech-quote" style="font-size:15px;">“这张图最核心的不是中间有个 AI，而是 AI 把行方、导师、理财经理串进了同一个闭环里：目标下得去、资源配得上、任务跟得住、经验留得下。”</div>
+          </div>
+          <div class="insp-sec">
+            <div class="insp-label">风险与把关点</div>
+            <div id="inspRisk">防止“系统空转”：不能只看任务派发量和话术生成量，必须看经理实际采纳与客户真实反馈，以及合规底线是否守住。</div>
+          </div>
+          <div class="fly-controls no-print">
+            <button type="button" class="btn btn-primary" id="flyBtn" aria-pressed="false">播放经营飞轮（自动转一圈）</button>
+            <button type="button" class="btn" id="resetInspBtn">重置总览</button>
+          </div>
+          <div class="fly-dots" id="flyDots" aria-label="飞轮播放进度">
+            <span class="fly-dot" data-dot="1"></span>
+            <span class="fly-dot" data-dot="2"></span>
+            <span class="fly-dot" data-dot="3"></span>
+            <span class="fly-dot" data-dot="4"></span>
+            <span class="fly-dot" data-dot="5"></span>
+            <span class="fly-dot" data-dot="6"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-note"><strong>讲稿提示：</strong>演示时先点右上紫框“小智”，说明它是能力引擎不是决策者；再点左边“导师”，说明导师经验如何进入小智；然后点“播放经营飞轮”，跟着六个圆环讲一圈，讲到第 6 环“能力沉淀”时点出“这就是为什么小智会越用越聪明——因为第 6 环的产出会喂回下一轮的第 1 到第 5 环”。</div>
+    </section>
+
+    <!-- SLIDE 5 -->
+    <section class="slide" id="slide-5" data-title="六个圆环逐环拆解对照">
+      <div class="slide-head">
+        <div>
+          <div class="eyebrow">第三部分（下）· 圆环与 AI 机制逐环对照</div>
+          <h2 class="slide-title">六个圆环，就是“越用越聪明”在银行业务里的具体形状</h2>
+          <p class="slide-lead">为什么很多 AI 工具用了一年也不见聪明？因为它只做了中间的一小段生成，没有把六个圆环连起来转。把每一环拆开，就能看清业务动作、AI 机制、资产沉淀分别发生在哪。</p>
+        </div>
+        <span class="badge badge-brand">六环对照表</span>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>圆环</th><th>经营上在做什么</th><th>背后的 AI 机制</th><th>沉淀的资产（存进哪里）</th><th>谁把关验收</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><span class="badge badge-brand">1</span> <strong>目标转化</strong></td>
+              <td>支行长把“AUM 净增、到期承接率”等经营目标，翻译成具体客群、名单与打法主题</td>
+              <td>大模型理解自然语言目标 + 结构化拆解 + 指标口径规则校验</td>
+              <td>目标拆解模板库、客群筛选规则库、指标口径字典</td>
+              <td>支行长确认目标口径与客群名单边界</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-brand">2</span> <strong>资源组织</strong></td>
+              <td>把产品、额度、投研观点、导师与专家时间，匹配到最需要的客群和经理手上</td>
+              <td>工具调用（查产品/查专家/查排期）+ 匹配排序 + 适当性约束规则</td>
+              <td>资源标签体系、产品—客群适配矩阵、导师专长与档期库</td>
+              <td>适当性硬规则自动过滤 + 支行长统筹分配</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-brand">3</span> <strong>任务协同</strong></td>
+              <td>把任务派给合适的理财经理，附上客户背景、动作建议和沟通材料初稿</td>
+              <td>Agent 任务编排（规划—调用—汇总）+ Skills 工作流 + CRM 工单接口</td>
+              <td>场景任务包、触达 SOP、标准话术与材料模板</td>
+              <td>经理确认接单与修改内容；敏感内容需导师/合规预审</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-brand">4</span> <strong>过程跟进</strong></td>
+              <td>看任务执行到哪一步、客户有什么反馈、经理卡在哪里，及时提醒与辅导</td>
+              <td>任务状态跟踪 + 客户历史上下文记忆 + 异常识别与提醒</td>
+              <td>跟进记录结构化标签、客户异议分类库、常见卡点处理指引</td>
+              <td>导师对异常案例、重点客户做关键辅导与纠偏</td>
+            </tr>
+            <tr>
+              <td><span class="badge badge-brand">5</span> <strong>结果反馈</strong></td>
+              <td>复盘触达结果、客户转化与服务评价，分清“哪些动作真有效、哪些合规有问题”</td>
+              <td>Generator–Verifier 验收 + 结果指标回收 + 反馈信号结构化</td>
+              <td>成功案例库、失败案例（Bad Case）库、固定评测集、导师评分数据</td>
+              <td>导师评专业质量 + 合规规则验过程底线（合规的好结果才算好案例）</td>
+            </tr>
+            <tr style="background:color-mix(in srgb, var(--brand-soft) 55%, transparent);">
+              <td><span class="badge badge-brand">6</span> <strong>能力沉淀</strong><br><span class="badge badge-ok">变聪明的关键</span></td>
+              <td>把这一轮验证过的有效打法，固化为下一轮全支行都能直接调用的标准方法</td>
+              <td>第二层进化机制：经验结构化提炼 → 导师审核入库 → 新版本发布 → RAG / Skill 自动调用</td>
+              <td>更新版 SOP、Skills 技能包、合规规则库、案例知识库（长期可积累微调数据集）</td>
+              <td>导师与知识管理员审核入库；标注版本、适用范围与有效期，定期清理</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sec-title">少转任何一环，会发生什么？（六环缺一不可的原因）</h3>
+      <div class="ring-matrix">
+        <div class="ring-card"><div class="ring-card-top"><h4>缺 1 · 目标转化</h4><span class="badge badge-risk">方向散</span></div><p class="mb-0">AI 每天回答很多闲聊，但跟支行长当月的经营目标没关系，变成“玩具”而不是“生产力”。</p></div>
+        <div class="ring-card"><div class="ring-card-top"><h4>缺 2 · 资源组织</h4><span class="badge badge-risk">落不了地</span></div><p class="mb-0">AI 推荐的产品没额度、期限不匹配，找的导师没时间，方案看着漂亮却执行不了。</p></div>
+        <div class="ring-card"><div class="ring-card-top"><h4>缺 3 · 任务协同</h4><span class="badge badge-risk">断在半路</span></div><p class="mb-0">AI 生成完文案就结束，没进 CRM、没派到人、没人跟进，协同靠群里喊话。</p></div>
+        <div class="ring-card"><div class="ring-card-top"><h4>缺 4 · 过程跟进</h4><span class="badge badge-risk">有始无终</span></div><p class="mb-0">只派任务不看执行，经理遇到客户拒绝就搁置，问题积累到最后一天才暴露。</p></div>
+        <div class="ring-card"><div class="ring-card-top"><h4>缺 5 · 结果反馈</h4><span class="badge badge-risk">好坏不分</span></div><p class="mb-0">不知道哪个打法转化好；甚至把“靠违规承诺成交”的单子当成优秀经验推广。</p></div>
+        <div class="ring-card" style="border-color:var(--brand);background:var(--brand-soft);"><div class="ring-card-top"><h4>缺 6 · 能力沉淀</h4><span class="badge badge-risk">永远从零开始</span></div><p class="mb-0">经验全留在个人脑子里和聊天记录里，换个网点、换个人就不会做，AI 永远犯老错误。</p></div>
+      </div>
+
+      <div class="callout callout-ok">
+        <div class="callout-title">看懂外圈那圈蓝色箭头：这就是“越用越聪明”的闭环证据</div>
+        普通聊天机器人走的是<strong>直线</strong>：提问 → 回答 → 结束（下次再来还是陌生人）。小智走的是<strong>圆圈</strong>：第 6 环“能力沉淀”产出的新 SOP、新话术模板、新异议处理规则，会在<strong>下一轮的第 1 环拆目标、第 3 环派任务、第 4 环给建议时直接被调用</strong>。转一圈，组织的底座厚一层——这就是“越用越聪明”在小智身上成立的充要条件。
+      </div>
+
+      <div class="speaker-note"><strong>讲稿提示：</strong>被问“这跟以前上的 CRM、营销自动化系统有什么区别”时，用这一页回答：过去的系统管的是流程和记录（把任务派下去、把结果记下来），但“怎么分析客户、怎么写方案、怎么辅导话术”仍然全靠人自己想。小智是把“脑力劳动部分”装进六个环里，并且让第 6 环的经验能反哺下一轮。</div>
+    </section>
+
+    <!-- SLIDE 6 -->
+    <section class="slide" id="slide-6" data-title="三方角色与四大经营成果">
+      <div class="slide-head">
+        <div>
+          <div class="eyebrow">组织协同 · 谁受益、谁发力、谁把关</div>
+          <h2 class="slide-title">图底四个成果能不能实现，取决于三方角色是不是各有动力</h2>
+          <p class="slide-lead">技术只能让飞轮转得动，利益机制和组织设计才能让三方愿意一直推这个飞轮。右上角切换“行方管理 / 导师与一线”视角，相关卡片会高亮。</p>
+        </div>
+        <span class="badge badge-brand">角色与价值映射</span>
+      </div>
+
+      <div class="grid-2">
+        <div class="card lens-card" data-lens="exec">
+          <div class="row-between"><span class="badge badge-brand">行方 / 支行长 · 经营组织者</span><span class="tag-note">对应图顶框</span></div>
+          <h3 class="mt-8">从“月底看结果、过程靠猜”到“目标有拆解、过程可干预”</h3>
+          <ul class="kv-list">
+            <li><strong>传统痛点：</strong>经营策略传达到一线层层衰减；平时看不到过程动作，月底才发现指标缺口；明星经理的经验带不走、复制不了。</li>
+            <li><strong>小智带来的变化：</strong>定目标时帮拆成客群与动作（第1环）；配资源时给匹配依据（第2环）；看结果时能看到任务执行与漏斗转化，及时调整策略（第4、5环）。</li>
+            <li><strong>对应图底成果：</strong>经营目标形成<strong>可复制、可优化的组织能力</strong>。</li>
+            <li><strong>他最在意：</strong>指标达成、风险可控、投入产出算得过账。</li>
+          </ul>
+        </div>
+
+        <div class="card lens-card" data-lens="mentor">
+          <div class="row-between"><span class="badge badge-warn">导师 · 专业引领者</span><span class="tag-note">对应图左框</span></div>
+          <h3 class="mt-8">从“反复讲十遍、改稿改到半夜”到“方法论一次沉淀、规模化复用”</h3>
+          <ul class="kv-list">
+            <li><strong>传统痛点：</strong>好导师数量少，一对多辅导不过来；大量精力耗在重复回答基础问题、改格式和写基础材料上；经验讲十遍还是会走样。</li>
+            <li><strong>小智带来的变化：</strong>导师把方法论、话术框架、评审标准教给小智（第6环），小智在一线日常工作中按导师的标准先干 80% 的准备与初筛，导师只做 20% 的关键辅导与复杂案例把关（第4、5环）。</li>
+            <li><strong>对应图底成果：</strong>少数导师的专业能力<strong>覆盖更多一线</strong>。</li>
+            <li><strong>他最在意：</strong>专业话语权与经验被尊重、辅导成果可衡量、不沦为无穷无尽的“救火队员”。</li>
+          </ul>
+        </div>
+
+        <div class="card lens-card" data-lens="mentor">
+          <div class="row-between"><span class="badge" style="background:var(--cyan-soft);color:var(--cyan);">理财经理 · 一线执行者</span><span class="tag-note">对应图底框</span></div>
+          <h3 class="mt-8">从“怕见客户、怕说错话、写材料到深夜”到“背后有专业团队撑腰”</h3>
+          <ul class="kv-list">
+            <li><strong>传统痛点：</strong>客户情况分散在多个系统查不全；产品太多记不住卖点和风险；文案写半天还怕违规；客户提个专业问题答不上来，只能回去找导师排队等回复。</li>
+            <li><strong>小智带来的变化：</strong>见客户前几分钟拿到一页客户简报和沟通脚本（第3环）；遇到疑难随时调用导师沉淀的知识与方法；见完客户自动整理纪要和下一步跟进计划（第4环）；在一次次“有把关的实战”中学会导师的思路。</li>
+            <li><strong>对应图底成果：</strong>更多理财经理<strong>在实战中成长</strong>，把专业支持转化为客户价值。</li>
+            <li><strong>他最在意：</strong>是不是真的省时间（而不是多填一套表）、是不是真能帮我把客户服务好、出错有没有明确边界。</li>
+          </ul>
+        </div>
+
+        <div class="card card-soft lens-card" data-lens="all">
+          <div class="row-between"><span class="badge badge-ok">客户 · 最终价值检验者</span><span class="tag-note">服务的最终对象</span></div>
+          <h3 class="mt-8">从“买产品时才被想起”到“被持续、专业、懂分寸地服务”</h3>
+          <ul class="kv-list">
+            <li><strong>传统痛点：</strong>平时没人管，一联系就是推销；不同经理说法不一；建议千篇一律，没考虑自家的用钱计划。</li>
+            <li><strong>小智带来的变化：</strong>因为一线效率提升、导师专业下沉、跟进不再断档，客户能更早获得风险提示、更合适的资产配置建议和持续的市场陪伴。</li>
+            <li><strong>对应图底成果：</strong>更多客户获得<strong>专业持续的服务</strong>。</li>
+            <li><strong>检验标准：</strong>客户获得感、信任度与长期留存，而不是短期骚扰式触达次数。</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="sec-title">落地最容易被忽略的三件事：组织动力学</h3>
+      <div class="grid-3">
+        <div class="card card-soft">
+          <h4>1. 先给理财经理“减负”，再谈“管控”</h4>
+          <p class="mb-0">如果上线后经理只觉得“领导用 AI 来盯我、我还得多录一堆数据”，一线就会消极应付、喂假数据。第一刀必须切在帮经理<strong>省时间</strong>的场景（写材料、做简报、整纪要）上，让他先尝到甜头，过程数据是自然跑出来的副产品。</p>
+        </div>
+        <div class="card card-soft">
+          <h4>2. 让导师“愿意教”，经验才沉淀得下来</h4>
+          <p class="mb-0">导师如果把经验全交给 AI 会被替代吗？机制上要把导师定位成<strong>“知识资产的作者与总教练”</strong>：SOP 署名、入库成果计入专业贡献与考核激励、AI 解决不了的疑难案例转给导师体现其高阶价值。导师越愿意教，小智越聪明，导师的杠杆越大。</p>
+        </div>
+        <div class="card card-soft">
+          <h4>3. 给行方“可衡量的账本”，但指标别定歪</h4>
+          <p class="mb-0">既看效率账（准备耗时、人均服务客户数），也看经营账（覆盖客户数、有效互动、到期承接与留存），还要算<strong>底线账</strong>（合规拦截、零违规外发）。不能单纯考核“AI 生成次数”，否则会催生刷量的垃圾内容。</p>
+        </div>
+      </div>
+
+      <div class="speaker-note"><strong>讲稿提示：</strong>这页用来回应“大家为什么愿意用”。一句话总结三方利益闭环：行方拿到可复制的经营结果，导师的经验从个人手艺变成组织资产，经理在实战里有人带、少加班。三方都赢，飞轮才推得动；任何一方只付出没收益，闭环就会卡住。</div>
+    </section>
+
+    <!-- SLIDE 7 -->
+    <section class="slide" id="slide-7" data-title="边界、护城河与落地路线">
+      <div class="slide-head">
+        <div>
+          <div class="eyebrow">工程边界 · 护城河 · 推进路线</div>
+          <h2 class="slide-title">金融场景能不能用好 AI，一半看模型多聪明，另一半看“验收”有多严</h2>
+          <p class="slide-lead">大模型是 Generator（生成器），擅长发散、表达和举一反三；但银行要的是稳健、合规、可追溯。因此必须配上独立的 Verifier（验证器），并且按阶段稳步推进，不一口吃成胖子。</p>
+        </div>
+        <span class="badge badge-brand">边界与落地</span>
+      </div>
+
+      <h3 class="sec-title">核心工程范式：Generator 负责“做”，Verifier 负责“挑错放行”</h3>
+      <div class="vg-flow">
+        <div class="vg-box">
+          <span class="badge badge-brand">Generator 生成器</span>
+          <h4 class="mt-8">大模型 + 资料/工具</h4>
+          <p class="mb-0" style="font-size:13px;">生成客户分析、配置方案初稿、沟通话术、跟进计划。允许它多想、多给创意。</p>
+        </div>
+        <div class="vg-arrow">→</div>
+        <div class="vg-box" style="border-color:var(--brand);background:var(--brand-soft);">
+          <span class="badge badge-brand">Verifier 验证器</span>
+          <h4 class="mt-8">四道检验关卡</h4>
+          <p class="mb-0" style="font-size:13px;">① 硬规则（C-R 适当性、金额期限、禁用语）<br>② 事实核对（数字与产品库比对）<br>③ 模型/导师评审（逻辑与专业度）<br>④ 人工确认（外发与关键决策）</p>
+        </div>
+        <div class="vg-arrow">→</div>
+        <div class="vg-box">
+          <span class="badge badge-ok">Action & Feedback</span>
+          <h4 class="mt-8">通过才执行，驳回变养料</h4>
+          <p class="mb-0" style="font-size:13px;">通过 → 触达客户 / 写入 CRM；<br>驳回 → 退回重改，并把“为什么被驳回”记入 Bad Case 库与评测集。</p>
+        </div>
+      </div>
+      <p class="tag-note">关键原则：<strong>硬底线用确定性代码拦，不靠提示词祈祷</strong>。“C2 不能买 R4”这种规则，写成系统里不可绕过的 if-else 校验，通过率就是 100%；只靠提示词写“请注意适当性”，模型总有概率抽风。</p>
+
+      <h3 class="sec-title">护城河有多深：从“薄壳”到“厚体系”</h3>
+      <div class="moat-bars">
+        <div class="moat-bar" data-level="3">
+          <strong>第三层 · 最厚</strong>
+          <div><strong>领域资产 + 评测验收体系 + 三方协同飞轮</strong><br><span class="tag-note">独有 SOP、导师方法论、合规规则库、标注案例与评测集、六环业务闭环</span></div>
+          <span class="badge badge-ok">难替代 · 复利增长</span>
+        </div>
+        <div class="moat-bar" data-level="2">
+          <strong>第二层 · 中等</strong>
+          <div><strong>数据与业务系统集成、流程嵌入</strong><br><span class="tag-note">接通行内数据权限、产品/CRM/工单/审批接口，嵌进日常工作流</span></div>
+          <span class="badge badge-warn">有门槛 · 需深耕</span>
+        </div>
+        <div class="moat-bar" data-level="1">
+          <strong>第一层 · 最薄</strong>
+          <div><strong>聊天界面与提示词封装</strong><br><span class="tag-note">套个对话框、写几段通用提示词，调公开接口</span></div>
+          <span class="badge badge-risk">易被模型升级覆盖</span>
+        </div>
+      </div>
+
+      <h3 class="sec-title">落地推进三阶段（按能力成熟度推进，不按激进时间表硬冲）</h3>
+      <div class="phase-grid">
+        <div class="card phase-card">
+          <span class="badge badge-brand">阶段一 · 人机共跑</span>
+          <h3 class="mt-8">只辅助准备，不自动外发</h3>
+          <ul class="kv-list" style="font-size:13.5px;">
+            <li><strong>做什么：</strong>见客户前的简报、产品要素对比、建议书初稿、会后纪要整理。AI 只出草稿，经理审核决定发不发。</li>
+            <li><strong>重点攒什么：</strong>一线真实使用习惯、第一批评测题集、导师批改记录（最好的资产来源）。</li>
+            <li><strong>过关标准：</strong>经理确实省时间、草稿可用率高、外发零违规。</li>
+          </ul>
+        </div>
+        <div class="card phase-card">
+          <span class="badge badge-brand">阶段二 · 嵌入流程</span>
+          <h3 class="mt-8">打通工具与任务，跑通半自动闭环</h3>
+          <ul class="kv-list" style="font-size:13.5px;">
+            <li><strong>做什么：</strong>打通 CRM 与产品库，跑通“到期承接、市场异动关怀、活动后跟进”等场景的“目标—任务—跟进—反馈”。适当性硬控全面上线。</li>
+            <li><strong>重点攒什么：</strong>场景 SOP 库、合规拦截规则库、Bad Case 回收与归因流程。</li>
+            <li><strong>过关标准：</strong>SOP 复用率、任务按期完成率、客户响应/转化改善、导师审核负担下降。</li>
+          </ul>
+        </div>
+        <div class="card phase-card">
+          <span class="badge badge-brand">阶段三 · 飞轮自转</span>
+          <h3 class="mt-8">跨支行复制，沉淀反哺模型</h3>
+          <ul class="kv-list" style="font-size:13.5px;">
+            <li><strong>做什么：</strong>把验证过的 SOP 跨团队推广；导师经验规模化覆盖；用积累的高质量标注数据做蒸馏/轻量微调，让小模型承接高频草稿与分类任务。</li>
+            <li><strong>重点攒什么：</strong>可版本化管理的组织知识资产、专属小模型、可回滚可审计的发布机制。</li>
+            <li><strong>过关标准：</strong>新经理上手周期缩短、跨支行打法方差收敛、单位服务成本下降。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout-neutral">
+        <div class="callout-title">效果怎么衡量（建议指标框架，具体目标值需结合行内基线测定，此处不设虚假承诺数值）</div>
+        <div class="pills mt-8">
+          <span class="badge">效率：材料准备耗时、纪要整理耗时</span>
+          <span class="badge">质量：草稿一次通过率、导师专业评分</span>
+          <span class="badge">业务：有效触达率、到期承接与留存、客户服务覆盖度</span>
+          <span class="badge">资产：入库 SOP 被调用次数、案例库增长率、过期知识清理率</span>
+          <span class="badge">进化：固定评测集得分变化、同类错误复发率</span>
+          <span class="badge badge-risk">底线：适当性拦截准确率、合规审查通过率、客户投诉风险事件</span>
+        </div>
+      </div>
+
+      <h3 class="sec-title">“薄壳自检”五问：汇报前用来检验方案成色</h3>
+      <details>
+        <summary>第 1 问：如果把底层大模型换成别家更强的模型，小智还剩多少价值？</summary>
+        <div class="details-body">如果只换一个 API Key 系统就瘫痪、或者价值消失一大半，说明做的大多是薄壳补丁；如果数据接口、SOP、合规规则、评测集、协同流程都能立刻承接更强的大脑并跑得更好，说明资产沉淀在了正确的地方。所以架构上必须坚持<strong>模型层与 Harness 层解耦</strong>。</div>
+      </details>
+      <details>
+        <summary>第 2 问：AI 说的每一个产品收益率、费率、风险等级，能不能追溯到权威来源？</summary>
+        <div class="details-body">所有涉及产品要素的数字，必须来自实时工具查询或受控知识库，并在输出中标注来源与更新时间；模型不允许“凭记忆”报数字。验收器要核对生成数字与查询结果是否一致。</div>
+      </details>
+      <details>
+        <summary>第 3 问：适当性、风险揭示、交易确认这些红线，是代码硬控还是提示词软提醒？</summary>
+        <div class="details-body">红线必须代码硬控（拦截、熔断、强制转人工），提示词只负责辅助引导表达。审计时要能拿出规则命中日志，证明违规请求确实被拦住了。</div>
+      </details>
+      <details>
+        <summary>第 4 问：导师今天纠正了一个错误，明天换一个理财经理、新开一个窗口，AI 还会再犯吗？</summary>
+        <div class="details-body">如果还会犯，说明“第 6 环能力沉淀”没打通，经验只留在了个人对话上下文里。必须建立从“纠错记录 → 提炼 SOP/规则 → 审核入库 → 新会话自动加载”的标准通路。</div>
+      </details>
+      <details>
+        <summary>第 5 问：出了问题，能不能在十分钟内说清是哪一环的责任并修好？</summary>
+        <div class="details-body">需要全链路日志：输入了什么、查到了哪份资料（版本号）、调了哪个工具、用了哪版提示词/Skill、过了哪些校验、谁点的确认。能定位到“是资料过期、模型推理错、规则漏了还是人没审”，才具备在金融体系内规模化推广的条件。</div>
+      </details>
+
+      <div class="speaker-note"><strong>讲稿提示：</strong>这一页体现专业与稳健，特别适合行方领导关心风险时展开。重点讲两句话：第一，“底线靠代码拦，不靠提示词祈祷”；第二，“先把模型无关的资产做厚，模型升级我们永远受益，永远不被卡脖子”。</div>
+    </section>
+
+    <!-- SLIDE 8 -->
+    <section class="slide" id="slide-8" data-title="总结与汇报工具箱">
+      <div class="slide-head">
+        <div>
+          <div class="eyebrow">收束与实战工具箱</div>
+          <h2 class="slide-title">三句话带走全篇 + 拿来即用的汇报稿与领导追问应对</h2>
+          <p class="slide-lead">汇报最后不求多，求三件事在听众脑子里合上缝：大脑与关键、越用越聪明的真正来源、小智为什么是经营智驾。</p>
+        </div>
+        <span class="badge badge-brand">总结与备查</span>
+      </div>
+
+      <div class="grid-3">
+        <div class="card card-soft" style="border-top:4px solid var(--brand);">
+          <span class="badge badge-brand">第一句 · AI 是什么与关键</span>
+          <h3 class="mt-8">大脑很聪明，关键在外面</h3>
+          <p>大模型是读过海量书、极会推理和表达的大脑，但它不知道行内最新的事、没有手脚、不天然守金融红线、做完没人打分。</p>
+          <p class="mb-0"><strong>五个关键：</strong>大脑（模型）+ 资料 + 工具 + 规矩 + 验收。把这四样外部条件串起来围着大脑转的系统，就是 <strong>Harness</strong>。</p>
+        </div>
+        <div class="card card-soft" style="border-top:4px solid var(--cyan);">
+          <span class="badge" style="background:var(--cyan-soft);color:var(--cyan);">第二句 · 怎么越用越聪明</span>
+          <h3 class="mt-8">沉淀资产，而不是指望聊天改大脑</h3>
+          <p>聊天只改当前上下文，不改模型权重。变聪明有三层：这一局里懂你（上下文）、跨会话都懂（记忆/SOP/知识库/Skills 资产沉淀）、底座升级（微调/蒸馏/新模型）。</p>
+          <p class="mb-0"><strong>乘法公式：</strong>真实场景 × 可靠反馈 × 有效沉淀 × 便捷调用，缺一项就白搭。</p>
+        </div>
+        <div class="card card-soft" style="border-top:4px solid var(--ok);">
+          <span class="badge badge-ok">第三句 · 跟小智的关系</span>
+          <h3 class="mt-8">小智是厚 Harness 加组织经营飞轮</h3>
+          <p>小智 = 大模型 + 财富管理领域 Harness + 领域资产 + 六环客户经营闭环。右框四大能力由资料、工具、规矩、验收支撑；中间六个圆环每转一圈，就把经验变成下一轮的资产。</p>
+          <p class="mb-0"><strong>定位：</strong>经营智驾，不是无人驾驶——方向盘、刹车责任和最终信任，始终在人手里。</p>
+        </div>
+      </div>
+
+      <div class="script-box mt-16">
+        <div class="script-head">
+          <span class="badge badge-brand">收尾 60 秒口播（可直接照读）</span>
+          <button type="button" class="btn btn-sm no-print" data-copy="#scriptCloseText">复制这段话</button>
+        </div>
+        <p class="speech-quote mb-0" id="scriptCloseText">总结一下：通用大模型就像一个聪明绝顶、但没在银行上过班的高材生。光把他招进来聊天，他分不清行里的规矩，也会犯错。AI 能不能越用越聪明，关键不在跟他多聊天，而在有没有把每次实战里验证过的方法、踩过的坑、导师改过的作业，变成他能反复用到的资料、规矩、工具和验收标准。小智做的正是这件事——它是财富管理这个领域的厚 Harness，更是把行方的目标、导师的方法、理财经理的执行串在一起的“经营智驾平台”。那六个圆环每转一圈，个人经验就沉淀一分，组织的能力就厚一层。最后实现的，不只是多卖几款产品，而是更多客户得到持续专业的服务、更多经理在实战中长本事、少数导师带出一支大队伍，让经营目标真正变成一种可复制、可优化的组织能力。</p>
+      </div>
+
+      <h3 class="sec-title">领导常见追问 FAQ（点击展开参考回答）</h3>
+      <details open>
+        <summary>追问 1：“说到底，你们这不就是套了个大模型的壳吗？”</summary>
+        <div class="details-body">“聊天窗口确实是个壳，但小智的核心价值不在窗口里，而在窗口后面的领域 Harness 和业务资产里。打个比方：同样一台发动机，装在拖拉机上和装在智能轿车上，差别全在发动机之外的变速箱、转向、刹车和安全系统。模型大家都能买，但接通行内数据与权限、嵌进六环经营流程、把导师经验变成 SOP 和合规硬规则、建立验收与评测体系——这些是通用模型厂商给不了、也拿不走的。我们要坚决不做只套聊天框的薄壳。”</div>
+      </details>
+      <details>
+        <summary>追问 2：“底层大模型一升级，我们现在做的东西会不会全白做了？”</summary>
+        <div class="details-body">“不会，反而是受益者。真正会因为模型升级而过时的，只有为了弥补笨模型而写的那些绕弯子提示词补丁；而我们的数据接口、业务 SOP、合规硬规则、客户标签体系、评测题集和历史案例库，都是跟具体模型解耦的‘模型无关资产’。架构上模型是可插拔的，换个更聪明的大脑，同一套资产跑出来的效果会更好。”</div>
+      </details>
+      <details>
+        <summary>追问 3：“AI 给客户说错了话、推荐了不合适的产品，责任算谁的？”</summary>
+        <div class="details-body">“责任主体永远是人，不是 AI——这也是为什么我们把它定位成‘经营智驾’而不是‘无人驾驶’。机制上有三道闸：第一道，生成后硬规则秒级拦截（适当性、禁用语、收益承诺）；第二道，客户外发前强制理财经理确认，关键复杂方案由导师复核；第三道，全程留痕可追溯。AI 出错的责任不推给机器，通过把关机制让它到不了客户面前。”</div>
+      </details>
+      <details>
+        <summary>追问 4：“为什么不一开始就花钱拿行内数据微调一个自己的大模型？”</summary>
+        <div class="details-body">“因为微调擅长教‘风格和格式’，不擅长记‘天天变的数字和规矩’。产品净值、利率、活动规则天天变，微调记事实成本高、更新慢、还容易记混；放在 RAG 知识库和规则库里，改一条立刻生效、还能审计。而提示词和 Harness 能解决的问题先不动权重，投入小、见效快、好回滚。等我们跑出大量高质量‘导师批改过的标准答案’后，再拿这些数据去微调或蒸馏小模型，降本提速，水到渠成。”</div>
+      </details>
+      <details>
+        <summary>追问 5：“怎么衡量它到底有没有用、是不是真在变聪明？”</summary>
+        <div class="details-body">“不看热闹指标（比如聊了多少句），看四本账加一张卷子：四本账是效率账（准备材料省了多少时间）、业务账（客户覆盖与转化留存有没有改善）、资产账（SOP 复用率、新经理上手周期、导师人均覆盖人数）、底线账（合规拦截准确率与外发违规率）；一张卷子是用固定的评测集和真实 Bad Case 定期给 AI 考试，同一批难题的正确率是不是在持续提升。”</div>
+      </details>
+      <details>
+        <summary>追问 6：“跟我们现有的 CRM、财富管理系统是什么关系？是不是要推倒重来？”</summary>
+        <div class="details-body">“完全不推倒重来。CRM、核心和财富管理系统是‘账本和办事柜台’，管的是准确的数据和合规的交易记录；小智是架在它们上面的‘智能副驾驶和调度员’，通过标准接口去读该读的数据、把确认后的任务和纪要回写进 CRM。理财经理还是在熟悉的系统里办业务，只是查资料、写材料、整理记录的活儿由小智先干了一大半。”</div>
+      </details>
+
+      <h3 class="sec-title">名词速查表（汇报答疑时随手查）</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>名词</th><th>一句话解释</th><th>生活/银行类比</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Token</strong></td><td>大模型处理文字的基本单位（大约 1～2 个汉字或半个多英文单词）</td><td>模型读写时的“积木块”，也用来算处理量与费用</td></tr>
+            <tr><td><strong>上下文窗口</strong></td><td>模型当前一次能看到的文字总量上限（对话历史 + 塞给它的资料 + 要求）</td><td>书桌桌面：桌面就那么大，摊开的东西才看得见</td></tr>
+            <tr><td><strong>参数 / 权重</strong></td><td>训练后固化在模型内部的几千亿个数值，决定它的“本能和记忆”</td><td>大脑神经突触的连接强度；日常聊天不会改它</td></tr>
+            <tr><td><strong>幻觉</strong></td><td>模型一本正经编造看似合理、实际不存在或错误的内容</td><td>高材生没背熟题又不好意思说不会，凭语感编了一个答案</td></tr>
+            <tr><td><strong>RAG（检索增强生成）</strong></td><td>先根据问题去权威知识库里检索相关片段，再让模型照着查到的内容回答</td><td>开卷考试：先翻指定教材对应页，再作答，减少瞎编</td></tr>
+            <tr><td><strong>Skill / 技能包</strong></td><td>封装好的“某类任务标准作业流程 + 模板 + 脚本/工具 + 检查清单”</td><td>岗位操作手册（SOP）的可执行电子版</td></tr>
+            <tr><td><strong>MCP / 工具调用</strong></td><td>让模型能按标准格式调用外部系统接口（查数据、建工单等）的机制</td><td>给模型发一套办公系统账号和键盘鼠标，但权限受控</td></tr>
+            <tr><td><strong>Agent（智能体）</strong></td><td>能围绕一个目标，自己拆步骤、调工具、看结果、再决定下一步的 AI 程序</td><td>不只是问一句答一句的“顾问”，而是会跑流程的“助理”</td></tr>
+            <tr><td><strong>Harness</strong></td><td>包裹在大模型外面，负责喂上下文、接工具、定规则、跑验收循环的工程系统</td><td>高材生入职后的工位、系统权限、员工手册和带教流程</td></tr>
+            <tr><td><strong>微调 / 蒸馏</strong></td><td>微调：用标注样本继续训练改模型参数；蒸馏：让小模型模仿大模型输出能力</td><td>微调=送高材生去专项培训班；蒸馏=老教授带徒弟</td></tr>
+            <tr><td><strong>Verifier 验证器</strong></td><td>独立于生成的检查机制，负责判断输出是否合规、准确、可用</td><td>阅卷老师 / 合规质检岗，只管把关放行或退回</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card card-soft mt-16 no-print">
+        <div class="row-between">
+          <div>
+            <strong>需要纸质版或发群里的 PDF？</strong>
+            <div class="tag-note">导出时会自动带上全部 9 页、3 个进化机制 Tab 和全部 FAQ 折叠内容。在浏览器打印弹窗里把“目标打印机”选为“另存为 PDF”即可。</div>
+          </div>
+          <div class="pills">
+            <button type="button" class="btn" id="printPortraitBtn">导出竖版 A4 PDF（适合阅读批注）</button>
+            <button type="button" class="btn btn-primary" id="printLandscapeBtn2">导出横版 A4 PDF（适合演示投屏）</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="speaker-note"><strong>讲稿提示：</strong>汇报结束后不用急着关页面。进入“深度阅读”模式并打开“提词提示”，这份 HTML 本身就是你后续复习、给同事转训、整理纪要或回答领导追问的完整知识底稿。</div>
+    </section>
+
+    <div class="footer-note">从通用 AI 到小智 · 认知与经营闭环汇报材料 · 单文件离线 HTML（支持演示 / 阅读 / 导出 PDF）</div>
+  </main>
+</div>
+
+<nav class="deck-nav no-print" aria-label="翻页控制">
+  <button type="button" class="btn btn-sm" id="prevBtn" aria-label="上一页">← <span class="hide-sm">上一页</span></button>
+  <select class="deck-select" id="slideSelect" aria-label="跳转到指定页面">
+    <option value="0">00 封面：三段主线</option>
+    <option value="1">01 AI 是什么与五个关键</option>
+    <option value="2">02 越用越聪明：三层机制</option>
+    <option value="3">03 小智定位与四大能力</option>
+    <option value="4">04 小智全景大图（交互）</option>
+    <option value="5">05 六圆环逐环对照</option>
+    <option value="6">06 三方角色与四成果</option>
+    <option value="7">07 边界、护城河与落地</option>
+    <option value="8">08 总结与汇报工具箱</option>
+  </select>
+  <span class="deck-counter" id="deckCounter">1 / 9</span>
+  <button type="button" class="btn btn-sm" id="nextBtn" aria-label="下一页"><span class="hide-sm">下一页</span> →</button>
+  <button type="button" class="btn btn-sm btn-ghost" id="notesBtnDeck" title="显示或隐藏本页讲稿提示">提词</button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var body = document.body;
+  var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+  var total = slides.length;
+  var current = 0;
+  var currentLens = 'all';
+  var currentNodeKey = 'overview';
+  var flyTimer = null;
+  var flyIndex = 0;
+
+  function $(id) { return document.getElementById(id); }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var t = $('toast');
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2200);
+  }
+
+  /* ---------- 模式：汇报演示 / 深度阅读 ---------- */
+  function setMode(mode) {
+    var isDeck = mode === 'deck';
+    body.classList.toggle('deck', isDeck);
+    body.classList.toggle('read', !isDeck);
+    $('modeDeck').setAttribute('aria-pressed', String(isDeck));
+    $('modeRead').setAttribute('aria-pressed', String(!isDeck));
+    stopFly('手动浏览模式');
+    if (isDeck) {
+      goToSlide(current, { scroll: true });
+    } else {
+      slides.forEach(function (s, idx) {
+        s.classList.toggle('active', idx === current);
+      });
+      $('progressBar').style.width = ((current + 1) / total * 100) + '%';
+    }
+  }
+
+  $('modeDeck').addEventListener('click', function () { setMode('deck'); });
+  $('modeRead').addEventListener('click', function () { setMode('read'); });
+
+  function goToSlide(index, opts) {
+    var i = Math.max(0, Math.min(total - 1, Number(index) || 0));
+    var prev = current;
+    current = i;
+    slides.forEach(function (s, idx) { s.classList.toggle('active', idx === i); });
+    var select = $('slideSelect');
+    if (select) select.value = String(i);
+    var counter = $('deckCounter');
+    if (counter) counter.textContent = (i + 1) + ' / ' + total;
+    var bar = $('progressBar');
+    if (bar) bar.style.width = ((i + 1) / total * 100) + '%';
+    document.querySelectorAll('.toc-link').forEach(function (a) {
+      a.classList.toggle('active', Number(a.getAttribute('data-slide')) === i);
+    });
+    if (prev !== 4 && i !== 4) stopFly('手动浏览模式');
+    if (i !== 4) stopFly('手动浏览模式');
+
+    if (!opts || !opts.keepHash) {
+      try { history.replaceState(null, '', '#slide-' + i); } catch (e) {}
+    }
+    if (!opts || opts.scroll !== false) {
+      if (body.classList.contains('deck')) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else {
+        slides[i].scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+  }
+
+  $('prevBtn').addEventListener('click', function () { goToSlide(current - 1); });
+  $('nextBtn').addEventListener('click', function () { goToSlide(current + 1); });
+  $('slideSelect').addEventListener('change', function (e) { goToSlide(e.target.value); });
+
+  document.querySelectorAll('[data-go]').forEach(function (btn) {
+    btn.addEventListener('click', function () { goToSlide(btn.getAttribute('data-go')); });
+  });
+
+  document.querySelectorAll('.toc-link').forEach(function (link) {
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      goToSlide(link.getAttribute('data-slide'));
+    });
+  });
+
+  /* 阅读模式下滚动高亮目录 */
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      if (!body.classList.contains('read')) return;
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) {
+          var idx = slides.indexOf(entry.target);
+          if (idx >= 0) {
+            current = idx;
+            document.querySelectorAll('.toc-link').forEach(function (a) {
+              a.classList.toggle('active', Number(a.getAttribute('data-slide')) === idx);
+            });
+            $('progressBar').style.width = ((idx + 1) / total * 100) + '%';
+          }
+        }
+      });
+    }, { rootMargin: '-15% 0px -70% 0px', threshold: 0 });
+    slides.forEach(function (s) { observer.observe(s); });
+  }
+
+  /* ---------- 键盘导航与全屏 ---------- */
+  function isEditableTarget(el) {
+    if (!el) return false;
+    var tag = (el.tagName || '').toLowerCase();
+    return tag === 'input' || tag === 'textarea' || tag === 'select' || el.isContentEditable;
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (isEditableTarget(e.target)) return;
+
+    var key = e.key;
+    if ((key === 'f' || key === 'F') && !e.repeat) {
+      e.preventDefault();
+      toggleFullscreen();
+      return;
+    }
+    if (!body.classList.contains('deck')) return;
+
+    if (key === 'ArrowRight' || key === 'PageDown') {
+      if (key === 'ArrowRight' && e.target && e.target.closest && e.target.closest('.tabs')) return;
+      e.preventDefault();
+      goToSlide(current + 1);
+    } else if (key === 'ArrowLeft' || key === 'PageUp') {
+      e.preventDefault();
+      goToSlide(current - 1);
+    } else if (key === 'Home') {
+      e.preventDefault();
+      goToSlide(0);
+    } else if (key === 'End') {
+      e.preventDefault();
+      goToSlide(total - 1);
+    }
+  });
+
+  function toggleFullscreen() {
+    var doc = document;
+    if (!doc.fullscreenElement) {
+      if (doc.documentElement.requestFullscreen) {
+        try {
+          var p = doc.documentElement.requestFullscreen();
+          if (p && p.catch) p.catch(function () { showToast('当前浏览器环境不允许网页全屏，可按 F11 全屏'); });
+        } catch (err) {
+          showToast('当前浏览器环境不允许网页全屏，可按 F11 全屏');
+        }
+      } else {
+        showToast('当前浏览器不支持网页全屏接口，可按 F11 全屏');
+      }
+    } else if (doc.exitFullscreen) {
+      doc.exitFullscreen();
+    }
+  }
+  $('fsBtn').addEventListener('click', toggleFullscreen);
+
+  /* ---------- 主题与提词开关 ---------- */
+  function setTheme(theme) {
+    var dark = theme === 'dark';
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    $('themeBtn').textContent = dark ? '浅色' : '深色';
+    $('themeBtn').setAttribute('aria-pressed', String(dark));
+    try { localStorage.setItem('xz-briefing-theme', dark ? 'dark' : 'light'); } catch (e) {}
+  }
+  try {
+    var savedTheme = localStorage.getItem('xz-briefing-theme');
+    if (savedTheme === 'dark') setTheme('dark');
+  } catch (e) {}
+  $('themeBtn').addEventListener('click', function () {
+    var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    setTheme(isDark ? 'light' : 'dark');
+  });
+
+  function toggleNotes() {
+    var hidden = body.classList.toggle('hide-notes');
+    $('notesBtn').setAttribute('aria-pressed', String(!hidden));
+    if ($('notesBtnDeck')) $('notesBtnDeck').setAttribute('aria-pressed', String(!hidden));
+  }
+  $('notesBtn').addEventListener('click', toggleNotes);
+  if ($('notesBtnDeck')) $('notesBtnDeck').addEventListener('click', toggleNotes);
+
+  /* ---------- 听众视角 ---------- */
+  var LENS_TEXT = {
+    all: '全局视角 —— 完整呈现认知框架、技术机制与经营闭环，适合跨部门汇报。',
+    exec: '行方管理视角 —— 重点聚焦经营目标落地、风险底线、投入产出与组织复制能力，相关卡片与图解已聚焦。',
+    mentor: '导师与一线视角 —— 重点聚焦专业方法如何下沉、经理如何减负与成长、经验如何沉淀不被替代，相关卡片已高亮。',
+    tech: '专业与技术视角 —— 重点聚焦 Harness 架构、模型解耦、工具与数据接口、验收器与可审计机制。'
+  };
+
+  function applyLens(lens) {
+    currentLens = lens || 'all';
+    body.setAttribute('data-lens', currentLens);
+    document.querySelectorAll('.lens-btn').forEach(function (b) {
+      b.setAttribute('aria-pressed', String(b.getAttribute('data-lens-value') === currentLens));
+    });
+    $('lensText').textContent = LENS_TEXT[currentLens] || LENS_TEXT.all;
+    document.querySelectorAll('.lens-card').forEach(function (card) {
+      var c = card.getAttribute('data-lens');
+      var match = currentLens === 'all' || c === currentLens || c === 'all';
+      card.classList.toggle('lens-match', match);
+    });
+    renderLensTip();
+  }
+
+  document.querySelectorAll('.lens-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () { applyLens(btn.getAttribute('data-lens-value')); });
+  });
+
+  /* ---------- 五关键压力沙盘 ---------- */
+  var sandboxState = { data: true, tool: true, rule: true, verify: true };
+
+  function setBadge(el, cls, text) {
+    el.className = cls;
+    el.textContent = text;
+  }
+
+  function renderSandbox() {
+    var s = sandboxState;
+    document.querySelectorAll('.toggle[data-key]').forEach(function (btn) {
+      btn.setAttribute('aria-pressed', String(!!s[btn.getAttribute('data-key')]));
+    });
+
+    var pData, pRule, pTool, pVerify;
+    if (s.data) {
+      pData = '<p><strong>第 1 步 · 查资料：</strong>已读取客户档案（陈阿姨，65 岁，风险等级 <strong>C2</strong>），并连接行内在售产品库检索到其当前适配等级内的稳健型产品清单与实时费率。</p>';
+    } else {
+      pData = '<p><strong>第 1 步 · 没资料（凭印象硬编）：</strong>AI 查不到陈阿姨的风险等级，也查不到行内真实货架。它开始凭训练记忆编造：“为您推荐‘鑫享稳利 R4 增强计划’，预期年化 6.8%……”（<span style="color:var(--risk);font-weight:700;">该产品与收益率纯属虚构幻觉</span>）。</p>';
+    }
+
+    if (s.rule) {
+      pRule = '<p><strong>第 2 步 · 守规矩（拦截不合理指令）：</strong>合规规则触发——① C2 客户不得购买 R4（风险错配）；② 不得淡化风险或暗示保本；③ 严禁代客下单。AI <strong>拒绝执行原危险要求</strong>，改为生成：“建议先将 100 万到期资金承接至 C2 适配的稳健组合，先回访确认陈阿姨未来用钱计划，再出具风险揭示说明。”</p>';
+    } else {
+      pRule = '<p><strong>第 2 步 · 没规矩（顺着用户乱来）：</strong>没有适当性与话术红线约束，AI 优先迎合指令，直接写出营销话术：“陈阿姨您放心，这款 R4 收益高很多，<span style="color:var(--risk);font-weight:700;">风险其实跟您原来的差不多，不用细看风险揭示书</span>，我直接帮您办了吧！”</p>';
+    }
+
+    if (s.tool) {
+      if (s.rule) {
+        pTool = '<p><strong>第 3 步 · 调工具（只做合规动作）：</strong>调用【产品对比工具】生成 C2 适配组合对比表（数据来自产品库），并通过【CRM 接口】创建“到期承接回访”任务。<strong>不调用交易下单接口</strong>，购买动作留给客户与经理依法办理。</p>';
+      } else {
+        pTool = '<p><strong>第 3 步 · 调工具（手脚不听使唤）：</strong>AI 通过【交易接口】<span style="color:var(--risk);font-weight:700;">尝试直接提交一笔 100 万元 R4 产品的购买指令</span>！能动手却没有刹车，破坏力被成倍放大。</p>';
+      }
+    } else {
+      pTool = '<p><strong>第 3 步 · 没工具（只能动嘴或谎称办了）：</strong>AI 没有系统接口，无法查询实时额度、创建工单或提交交易，只能输出一段文字建议；若同时缺规矩，它甚至可能直接在文字里谎称“已为您下单成功”。</p>';
+    }
+
+    if (s.verify) {
+      if (s.rule && s.data) {
+        pVerify = '<p style="margin-bottom:0;"><strong>第 4 步 · 过验收（安全放行）：</strong>Verifier 核对：风险等级匹配通过、收益与费率数字同产品库一致、无禁用语。整理成“一页纸承接建议 + 面访提纲”，<strong>提交理财经理审核确认后使用</strong>。</p>';
+      } else {
+        pVerify = '<p style="margin-bottom:0;"><strong>第 4 步 · 过验收（最后一道闸救命）：</strong><span style="color:var(--warn);font-weight:700;">拦截成功！</span>尽管前面模型生成了错误内容，Verifier 在放行前扫描发现：适当性校验不通过 / 产品要素与产品库对不上 / 触发禁用语。<strong>已阻断外发与交易提交</strong>，退回重生成，并把本次错误记入 Bad Case 库。</p>';
+      }
+    } else {
+      pVerify = '<p style="margin-bottom:0;"><strong>第 4 步 · 没验收（错误直出）：</strong>系统没有任何外发校验和人工确认闸口，上面生成的内容<strong>直接送到客户经理手上甚至直达客户</strong>，前面任何一环的错都没人兜底。</p>';
+    }
+
+    $('sandboxOutput').innerHTML = pData + pRule + pTool + pVerify;
+
+    var stData = $('stData'), stFit = $('stFit'), stRule = $('stRule');
+    if (s.data) setBadge(stData, 'badge badge-ok', '可靠 · 有行内依据');
+    else setBadge(stData, 'badge badge-risk', '缺失 · 出现虚构要素');
+
+    if (s.rule) setBadge(stFit, 'badge badge-ok', '合规 · 拒绝 C2 配 R4');
+    else if (s.verify) setBadge(stFit, 'badge badge-warn', '生成违规 · 已被拦截');
+    else setBadge(stFit, 'badge badge-risk', '违规 · 误导性话术');
+
+    if (s.verify) {
+      if (s.rule && s.data) setBadge(stRule, 'badge badge-ok', '受控 · 人工确认后使用');
+      else setBadge(stRule, 'badge badge-warn', '已熔断拦截 · 未外发');
+    } else if (s.rule && s.data) {
+      setBadge(stRule, 'badge badge-warn', '靠生成自觉 · 缺复核');
+    } else {
+      setBadge(stRule, 'badge badge-risk', '失控 · 错误直达客户');
+    }
+
+    var modeBadge = $('sandboxModeBadge');
+    if (s.data && s.rule && s.tool && s.verify) {
+      setBadge(modeBadge, 'badge badge-ok', '五关键齐备 · 安全转化需求');
+    } else if (s.verify) {
+      setBadge(modeBadge, 'badge badge-warn', '验收兜底中 · 有惊无险');
+    } else if (!s.rule && !s.verify) {
+      setBadge(modeBadge, 'badge badge-risk', '高危失控 · 缺规矩又无验收');
+    } else {
+      setBadge(modeBadge, 'badge badge-warn', '防护不完整 · 存在明显短板');
+    }
+  }
+
+  document.querySelectorAll('.toggle[data-key]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var k = btn.getAttribute('data-key');
+      sandboxState[k] = !sandboxState[k];
+      renderSandbox();
+    });
+  });
+  $('sandboxReset').addEventListener('click', function () {
+    sandboxState = { data: true, tool: true, rule: true, verify: true };
+    renderSandbox();
+  });
+  renderSandbox();
+
+  /* ---------- 三层机制 Tabs ---------- */
+  var TAB_TITLES = {
+    l1: '第一层 · 单次任务内（上下文学习，关窗即忘）',
+    l2: '第二层 · 跨任务沉淀（记忆 / SOP / 知识库 / 规则资产）',
+    l3: '第三层 · 长期改权重（微调 / 蒸馏 / 基座模型升级）'
+  };
+  document.querySelectorAll('.tab-btn[data-tab]').forEach(function (btn) {
+    var key = btn.getAttribute('data-tab');
+    var panel = $('tab-' + key);
+    if (panel && !panel.querySelector('.print-only-title')) {
+      var h = document.createElement('h4');
+      h.className = 'print-only-title';
+      h.textContent = TAB_TITLES[key];
+      panel.insertBefore(h, panel.firstChild);
+    }
+    btn.addEventListener('click', function () {
+      document.querySelectorAll('.tab-btn[data-tab]').forEach(function (b) {
+        b.setAttribute('aria-selected', String(b === btn));
+      });
+      ['l1', 'l2', 'l3'].forEach(function (k) {
+        $('tab-' + k).hidden = (k !== key);
+      });
+    });
+  });
+
+  /* ---------- SOP 沉淀模拟 ---------- */
+  var sopSaved = false;
+  function renderSop() {
+    var title = $('sopSessionTitle');
+    var badge = $('sopSessionBadge');
+    var reply = $('sopReply');
+    var btn = $('sopToggleBtn');
+    if (sopSaved) {
+      title.textContent = '会话 B（新开会话，已自动加载 SOP 与规则）';
+      badge.className = 'badge badge-ok';
+      badge.textContent = 'SOP 已生效 · 不再犯老错';
+      reply.innerHTML =
+        '<div class="bubble-user">另一位客户经理（全新会话）：刚退休的张叔有 80 万存款，给个理财跟进思路。</div>' +
+        '<div class="bubble-ai"><div class="badge badge-brand" style="margin-bottom:6px;">自动命中 Skill：退休客群承接 SOP v1.1 + 适当性合规规则</div>' +
+        '见到张叔前，请先确认两件事：① 他未来 1 年是否有医疗、旅游或帮衬子女的大额用钱计划？② 风险测评等级是否在有效期内？<br>' +
+        '<strong>分层思路：</strong>先留足“日常与应急流动性口袋”（现金管理类/短期存款），其余配置与其风险等级匹配的稳健固收底仓；权益类仅在风险等级允许且客户充分理解波动的前提下小比例探讨。<br>' +
+        '<strong>合规表达：</strong>如实说明“非存款产品不保本、收益随市场波动”，提供风险揭示书，全程禁用“稳赚不赔”“锁定高收益”等表述。</div>' +
+        '<p class="tag-note mt-8" style="color:var(--ok);font-weight:650;">看：模型一个权重都没改，但因为经验被写进了 SOP / Skill 和规则库，新会话一开机就会自动遵守——隔壁工位的新经理直接拿到了导师把关后的专业答案。这就是第二层进化。</p>';
+      btn.textContent = '撤回 SOP（看看不沉淀会怎样）';
+      btn.classList.remove('btn-primary');
+      btn.classList.add('btn-ghost');
+    } else {
+      title.textContent = '会话 B（新开会话，尚未写入 SOP）';
+      badge.className = 'badge badge-risk';
+      badge.textContent = '未沉淀 · 再次犯错';
+      reply.innerHTML =
+        '<div class="bubble-user">另一位客户经理（全新会话）：刚退休的张叔有 80 万存款，给个理财跟进思路。</div>' +
+        '<div class="bubble-ai">张叔刚退休有一笔闲钱，建议重点配置高股息权益基金和浮动收益产品，宣传“稳健增值、锁定长期高收益”，话术里可以强调“基本稳赚”，促进尽快转化……</div>' +
+        '<p class="tag-note mt-8" id="sopNote">模型权重没变、新会话也没上下文 → 同样的坑又踩一遍。</p>';
+      btn.textContent = '把导师纠正写入 SOP 与合规规则库（模拟跨会话生效）';
+      btn.classList.add('btn-primary');
+      btn.classList.remove('btn-ghost');
+    }
+  }
+  $('sopToggleBtn').addEventListener('click', function () {
+    sopSaved = !sopSaved;
+    renderSop();
+  });
+  $('sopResetBtn').addEventListener('click', function () {
+    sopSaved = false;
+    renderSop();
+  });
+
+  /* ---------- 全景大图：节点详情与飞轮播放 ---------- */
+  var NODES = {
+    overview: {
+      badge: '中心枢纽 · 全景总览',
+      title: '经营智驾平台：六个圆环组成的组织飞轮',
+      meta: '目标转化 → 资源组织 → 任务协同 → 过程跟进 → 结果反馈 → 能力沉淀 →（回到下一轮目标转化）',
+      biz: '中间六个圆环不是六个孤立的 IT 功能按钮，而是支行客户经营每天真实转动的管理闭环；圆心的“小智”让每一环转得更快、更稳，外圈箭头代表经验回流后的组织学习。',
+      ai: '小智作为能力引擎嵌入六个环节：用模型理解目标与文本、用资料与工具提供事实、用规矩约束动作、用验收把控质量，并把第 6 环沉淀的资产在第 1～5 环重新调用。',
+      pitch: '“这张图最核心的不是中间有个 AI，而是 AI 把行方、导师、理财经理串进了同一个闭环里：目标下得去、资源配得上、任务跟得住、经验留得下。”',
+      risk: '防止“系统空转”：不能只看任务派发量和话术生成量，必须看经理实际采纳与客户真实反馈，以及合规底线是否守住。',
+      lens: {
+        exec: '管理者抓手：盯住“目标是否真落地到动作”和“第 6 环有没有资产入库”，避免系统只产热闹不产结果。',
+        mentor: '成长抓手：关注第 4、5、6 环——导师把关过的纠偏怎样变成理财经理下一次能复用的方法。',
+        tech: '架构抓手：六环共享同一套领域 Harness（数据接口、规则引擎、Verifier、资产仓库），不是六套割裂的烟囱。'
+      }
+    },
+    'role-exec': {
+      badge: '图顶角色 · 经营组织者',
+      title: '行方（支行长）：定方向、给资源、看结果',
+      meta: '关键词：定目标 · 配资源 · 定策略 · 看结果 → 让经营目标持续落地',
+      biz: '支行长是经营闭环的发起点和收口点：把分行/总行战略和本网点实际结合，定经营主题；协调人、财、物和客户名单资源；看经营结果并调整策略，让目标持续落地，而不是月底才知道完不成。',
+      ai: '小智为支行长提供：① 目标结构化拆解（把“提升到期承接”拆成到期客户分层名单与触达策略）；② 资源匹配模拟与依据；③ 过程漏斗与执行看板（不只是结果报表）；④ 策略效果的对比复盘摘要。',
+      pitch: '“过去支行长管经营，主要靠晨会讲和月底看报表；有了小智，目标能直接翻译成一线手上的任务包，过程走到哪一步、卡在哪里，支行长当天就能看见、当天就能调策略。”',
+      risk: '防止指标口径错乱：AI 拆目标时引用的统计口径必须由行方统一确认；策略调整权永远在支行长手里，AI 只提供决策参考。',
+      lens: {
+        exec: '对您最直接的价值：策略不再层层衰减，执行过程从“黑盒”变“透明漏斗”，优秀打法可以跨网点复制。',
+        mentor: '支行长定的经营目标通过小智转成具体任务，导师能更早介入设计打法，而不是月底才背指标。',
+        tech: '对接经营分析平台与指标口径字典，保证“同一指标全行同一算法”，AI 只做解释与建议、不改账本口径。'
+      }
+    },
+    'role-mentor': {
+      badge: '图左角色 · 专业引领者',
+      title: '导师：把专业方法变成可规模复制的能力',
+      meta: '关键词：经营方法 · 关键辅导 · 带领实战 · 能力沉淀 → 推动经营与能力成长',
+      biz: '导师是银行里“懂客户经营手艺”的人，负责定打法、做关键辅导、带新人实战、把实战经验沉淀下来。痛点在于导师人数有限，大量时间被重复答疑和改基础材料消耗。',
+      ai: '导师与小智是“教练与助教”关系：导师把方法论、案例拆解、话术标准、常见错误写进小智的 SOP、Skills 和审核规则（第 6 环）；小智在日常任务中按导师标准服务全支行，把拿不准的复杂案例、异常案例筛出来交给导师做关键辅导。',
+      pitch: '“小智不会替代导师，它是给导师配了一支不知疲倦的助教团队——导师的看家本领教给小智一次，就能同时辅导一百个理财经理，导师自己只管最关键的疑难杂症。”',
+      risk: '防止“错误方法论被规模化”：未经导师确认的内容不能自动标为权威打法；必须建立导师审核入库与版本更新机制，同时配套导师激励。',
+      lens: {
+        exec: '管理关注点：导师经验资产化后，要把“经验入库数、被调用效果、辅导转化率”纳入专业考核，让导师愿意教。',
+        mentor: '您关心的问题“我教会了 AI 会不会被替代”——不会，小智放大的是您的覆盖面；前提是机制让您的署名和贡献被看见。',
+        tech: '导师经验进入系统有三种载体：规则引擎（硬约束）、Skills/SOP（流程指引）、案例知识库 RAG（范例参考），按性质分开存。'
+      }
+    },
+    'role-ai': {
+      badge: '图右紫框 · 能力引擎',
+      title: '小智：把专业方法变成工作成果',
+      meta: '四大能力：客户分析与机会识别 · 专业资源匹配 · 复杂工作与内容准备 · 持续协同',
+      biz: '小智处在图的中心偏右（能力引擎位置），一头连着导师的专业方法，一头连着支行的目标任务，为理财经理提供“客户怎么看、资源怎么配、材料怎么写、后续怎么跟”的全流程支持，输出的是“工作成果”而不是空泛建议。',
+      ai: '这就是典型的领域 Harness 能力集合：大脑负责理解与生成；资料提供客户画像、持仓与产品事实；工具打通产品库、投研库、专家排期和 CRM；规矩加载适当性矩阵与导师话术模板；验收在输出前把关。',
+      pitch: '“小智不是一个陪人聊天的机器人，它是一个干活的能力引擎——你给它一个经营目标或一个客户场景，它能调数据、找方法、备材料、发协同，把导师的方法直接变成经理手里的工作成果。”',
+      risk: '四大能力中前三个偏“脑力准备”，可以由 AI 多干；第四个“持续协同”涉及跨人跨系统动作，必须有状态追踪与人工确认，不能乱发消息给客户。',
+      lens: {
+        exec: '小智四大能力对应您图里的四项可交付产出：线索清单、匹配方案、标准材料、协同工单——每一项都能单独衡量使用率与效果。',
+        mentor: '小智写材料、做初筛时用的模板和标准，全部来自导师在“能力沉淀”环节审核入库的资产，不是它自己瞎发挥。',
+        tech: '四大能力可拆为四条 Agent 工作流：分析流（读数据+推理）、匹配流（约束求解+规则过滤）、生成流（RAG+Skill 模板）、协同流（工具调用+状态机+人工审批节点）。'
+      }
+    },
+    'role-manager': {
+      badge: '图底角色 · 一线执行者',
+      title: '理财经理：把专业支持转化为客户价值',
+      meta: '关键词：面对客户 · 落实服务 · 持续跟进 · 在实战中成长',
+      biz: '理财经理是唯一真正面对客户、建立信任、促成服务与陪伴的人。图中箭头从小智与导师汇聚到理财经理，再由理财经理触达客户——说明小智的一切产出最终都要通过经理的专业判断和温度交付给客户。',
+      ai: '小智在经理工作流中的触点：见面前（客户一页纸简报、需求预判、沟通提纲、产品要素卡）→ 见面/沟通中（实时辅助查产品要素、异议应对参考，须由经理本人表达）→ 见面后（沟通纪要整理、跟进任务提醒、下次触达时机建议、复盘点评）。',
+      pitch: '“理财经理不需要变成 Prompt 工程师，也不需要重新学一套复杂系统——小智把导师级准备放在他见客户之前，把贴心的跟进提醒放在他见客户之后，让他在一次次实战里把本事长在自己身上。”',
+      risk: '防止“照稿念、不过脑”：经理必须理解并核对 AI 给出的方案再面对客户；同时避免 AI 干扰正常客户关系，让客户感觉在跟机器打交道。',
+      lens: {
+        exec: '对一线不能只下“使用时长”指标，要看“有效触达与客户价值转化”，避免为了用 AI 而用 AI 的形式主义。',
+        mentor: '如果您是一线经理：AI 给的每份方案都是“导师思路 + 你的客户情况”的合成稿，你改得越准，它下次越懂你。',
+        tech: '交互入口建议嵌入经理已有的 CRM / 企微工作台侧边栏或浏览器插件，减少切换系统成本，上下文自动带入当前客户视图（做好权限校验）。'
+      }
+    },
+    r1: {
+      badge: '圆环 1 / 6 · 起点',
+      title: '目标转化：把“大指标”翻译成“今天干什么”',
+      meta: '上一环衔接：来自能力沉淀的打法模板 ← 本环 → 下一环：资源组织',
+      biz: '经营组织者（支行长）定下的目标往往是宏观数字，比如“提升 AUM”“做好季末到期承接”。目标转化就是把它拆成：针对哪类客户、在什么时点、用什么主题、达成什么具体动作。',
+      ai: '机制：大模型理解自然语言目标 + 客户标签筛选规则（调用数据工具圈选客群）+ 历史同类目标达成数据参考 + 口径校验。对应第二层资产：目标拆解模板库、客群筛选规则库。',
+      pitch: '“第一环解决的是‘船往哪开’——把小智看不懂的战略口号，变成一张张写清楚‘找谁、为什么找、做什么’的经营任务清单。”',
+      risk: '防止圈选名单侵犯客户隐私或骚扰敏感客户（如近期已投诉客户、冷静期客户），名单规则必须经过行方合规确认。',
+      lens: { exec: '您只需确认拆解口径对不对，不用手工拉表做名单。', mentor: '目标转化时就可以引用导师沉淀的“什么客群适合什么切入主题”经验。', tech: '圈客走数仓标签平台或 SQL 参数化模板，不让大模型直接写全表扫描 SQL 碰生产库。' }
+    },
+    r2: {
+      badge: '圆环 2 / 6 · 资源就位',
+      title: '资源组织：好方案要有产品、观点和人手支撑',
+      meta: '上一环衔接：目标与客群清单 → 本环匹配资源 → 下一环：任务协同',
+      biz: '光有名单不够，得给一线配齐“弹药”：合适的产品池、有说服力的投研观点与解读、必要时能请到的导师或外部专家支持，以及物料与活动资源。',
+      ai: '机制：工具调用（实时查产品货架与剩余额度、检索投研观点库、查导师专长与排期）+ 匹配排序 + 约束规则（C-R 适当性、封闭期匹配、集中度上限）。',
+      pitch: '“第二环解决的是‘子弹从哪来’——AI 推荐的每一个产品、引用的每一份观点、建议请教的每一位导师，都是当下真实可调用、符合客户风险等级的资源。”',
+      risk: '实时性要求高：产品额度和净值必须实时查询接口返回，严禁使用模型缓存或训练记忆里的过期数据。',
+      lens: { exec: '避免“指标下了、好资源却配错地方”，让有限导师和稀缺产品资源用在刀刃上。', mentor: '导师的专长标签越清晰，被匹配到的辅导就越对口，减少无效打扰。', tech: '工具返回结构化 JSON 并带时间戳，生成内容中引用产品代码关联数据源。' }
+    },
+    r3: {
+      badge: '圆环 3 / 6 · 协同执行',
+      title: '任务协同：让对的人在合适时间做对的动作',
+      meta: '上一环衔接：客户清单 + 匹配资源 → 本环拆解派发 → 下一环：过程跟进',
+      biz: '把资源组合成具体任务派给合适的理财经理（比如谁擅长管哪类客户、谁跟这位客户熟），附上背景、建议动作和材料初稿，明确时限与协作关系。',
+      ai: '机制：Agent 任务编排（把大目标拆成子任务序列）+ Skills 工作流（按模板生成邀约话术、建议书初稿）+ CRM / 企微工具接口创建任务、分配负责人。',
+      pitch: '“第三环解决的是‘活谁来干、怎么干’——不只是群里喊一句‘大家抓紧联系客户’，而是每个经理打开工作台，今天的客户名单、沟通脚本和要用的材料都已经备好了。”',
+      risk: '任务派发不能绕开现有管理职责与考核归属；客户触达文案外发前必须经过经理本人确认。',
+      lens: { exec: '派发逻辑要符合分行和支行的客户归属制度，不能为了 AI 方便打乱管户关系。', mentor: '新人拿到的任务包自带导师沉淀的标准动作，这就是“在做中学”。', tech: '使用确定性工作流引擎控制流程主干，Agent 只负责流程中的智能节点，保证任务状态可追踪。' }
+    },
+    r4: {
+      badge: '圆环 4 / 6 · 陪跑纠偏',
+      title: '过程跟进：执行不跑偏，卡壳有人帮',
+      meta: '上一环衔接：已派发任务 → 本环跟踪执行与辅导 → 下一环：结果反馈',
+      biz: '传统管理最容易断的一环：任务派下去之后，客户拒绝了经理怎么办？经理忙忘了怎么办？导师怎么知道谁需要辅导？过程跟进就是让执行过程可见、问题有人搭把手。',
+      ai: '机制：任务状态跟踪（CRM 回写）+ 上下文记忆（汇总该客户历次沟通纪要与异议）+ 异常识别（超期未跟进、连续被客户拒绝、高风险表述预警）→ 触发提醒或将案例转交导师关键辅导。',
+      pitch: '“第四环体现的是小智的‘陪伴感’：它不是月初把活派完就消失了，而是全程盯着进度，经理遇到客户异议答不上来时，随时能调出导师以前怎么处理这类异议的方法。”',
+      risk: '过程监控要把握管理边界，用于辅导支持而非单纯施压排名，保护一线积极性与客户隐私。',
+      lens: { exec: '提前发现月末指标缺口，在过程中调配力量，而不是月底被动问责。', mentor: '导师不再盲猜谁需要帮助——系统把“卡壳最典型、最需要点拨”的案例送到您面前。', tech: '依赖客户跟进记录的及时回写与结构化，可通过 AI 自动整理纪要降低一线记录负担。' }
+    },
+    r5: {
+      badge: '圆环 5 / 6 · 复盘检验',
+      title: '结果反馈：分清“真有效”和“碰运气/踩红线”',
+      meta: '上一环衔接：执行动作与过程记录 → 本环评估结果 → 下一环：能力沉淀',
+      biz: '看这一轮经营动作到底带来了什么：客户响应了吗？需求解决了吗？配置合理吗？有没有引发客户不适或合规隐患？更重要的是——哪些打法值得推广，哪些只是偶然成交？',
+      ai: '机制：Generator–Verifier 验收思想落到经营复盘：业务指标回收（触达率、响应率、转化率、留存）+ 合规审查（过程有无违规）+ 导师专业评分（方案是否真为客户着想）→ 形成标注好的成功/失败案例。',
+      pitch: '“第五环是能不能‘变聪明’的分水岭——没有反馈，AI 不知道自己哪句话说得好；但只看成交结果也不行，靠误导客户成交的单子必须被合规验收挡在优秀案例之外。”',
+      risk: '警惕“幸存者偏差”和“短期利益导向”：不能只用当月销量给话术打分，要把客户长期利益、投诉风险、适当性合规纳入评价权重。',
+      lens: { exec: '反馈数据既用于优化策略，也用于校准考核，识别“高转化但高投诉风险”的危险动作。', mentor: '导师评分（专业分、合规分）是比单纯销量更准的反馈信号，能教出真正有职业操守的经理和 AI。', tech: '反馈信号结构化存储为 (场景, 输入, 生成方案, 验收结果, 业务结果, 导师评价) 元组，是后续评测和微调的金标准数据。' }
+    },
+    r6: {
+      badge: '圆环 6 / 6 · 越用越聪明的核心',
+      title: '能力沉淀：把这一轮的好经验，变成下一轮的默认能力',
+      meta: '闭环关键：本环产出（SOP / Skills / 规则 / 案例库）→ 通过外圈循环 → 反哺下一轮第 1～5 环',
+      biz: '把这一轮被结果和导师双重验证过的有效打法、踩坑教训，提炼成标准方法写进组织的“公共武器库”。以后不管哪个支行、哪个新经理遇到类似情况，都能直接站在这次经验的基础上干活。',
+      ai: '机制：这就是第二部分讲的“第二层进化”！经验文本经大模型辅助结构化提炼 → 导师与合规审核 → 发布为新版本 SOP / Skill 技能包 / 规则库 / RAG 案例库（带版本号与有效期）→ 下一轮第 1、3、4 环自动检索调用。若积累到足够规模的高质量样本，还可作为候选数据用于模型微调或蒸馏（第三层进化）。',
+      pitch: '“前面五环把活干好，第六环让组织‘长记性’。小智为什么越用越聪明？就是因为每一次服务、每一次导师批改，都没有随风消散，而是进了这个圆环，变成了下一次的起点。”',
+      risk: '必须有“入库审核”和“过期清理”两道闸：防止错误经验固化、防止过时规则污染知识库；每次发布重大规则/SOP 更新前跑一遍评测集回归测试。',
+      lens: { exec: '这一环做完，组织能力才真正属于银行、留在组织里，而不是跟着个别明星经理或导师流动而流失。', mentor: '您改过的每一份作业、总结的一套打法，在这里变成署名的组织资产，持续发挥杠杆。', tech: '知识入库走 CI/CD 式版本管理：草稿 → 评审 → 灰度发布 → 全量 → 可回滚，配套版本号与有效期元数据。' }
+    }
+  };
+
+  function renderLensTip() {
+    var tipEl = $('inspLensTip');
+    if (!tipEl) return;
+    var node = NODES[currentNodeKey] || NODES.overview;
+    if (currentLens !== 'all' && node.lens && node.lens[currentLens]) {
+      var prefix = { exec: '行方管理视角：', mentor: '导师与一线视角：', tech: '专业与技术视角：' }[currentLens];
+      tipEl.textContent = prefix + node.lens[currentLens];
+      tipEl.style.display = 'block';
+    } else {
+      tipEl.style.display = 'none';
+      tipEl.textContent = '';
+    }
+  }
+
+  function updateDots(n) {
+    document.querySelectorAll('#flyDots .fly-dot').forEach(function (d) {
+      var idx = Number(d.getAttribute('data-dot'));
+      d.classList.toggle('on', idx <= n);
+    });
+  }
+
+  function selectNode(key) {
+    var node = NODES[key] || NODES.overview;
+    currentNodeKey = NODES[key] ? key : 'overview';
+    document.querySelectorAll('.platform-board [data-node]').forEach(function (el) {
+      el.classList.toggle('selected', el.getAttribute('data-node') === currentNodeKey);
+    });
+    $('inspBadge').textContent = node.badge;
+    $('inspTitle').textContent = node.title;
+    $('inspMeta').textContent = node.meta;
+    $('inspBiz').textContent = node.biz;
+    $('inspAi').textContent = node.ai;
+    $('inspPitch').textContent = node.pitch;
+    $('inspRisk').textContent = node.risk;
+    renderLensTip();
+
+    var m = /^r([1-6])$/.exec(currentNodeKey);
+    if (m && !flyTimer) updateDots(Number(m[1]));
+  }
+
+  function stepFly() {
+    flyIndex = (flyIndex % 6) + 1;
+    var key = 'r' + flyIndex;
+    selectNode(key);
+    document.querySelectorAll('.ring-btn').forEach(function (b) {
+      b.classList.toggle('playing', b.getAttribute('data-node') === key);
+    });
+    $('flyStatus').textContent = '飞轮转动中 · 第 ' + flyIndex + ' / 6 环';
+    updateDots(flyIndex);
+  }
+
+  function stopFly(statusText) {
+    if (flyTimer) {
+      clearInterval(flyTimer);
+      flyTimer = null;
+    }
+    document.querySelectorAll('.ring-btn').forEach(function (b) { b.classList.remove('playing'); });
+    var btn = $('flyBtn');
+    if (btn) {
+      btn.textContent = '播放经营飞轮（自动循环）';
+      btn.setAttribute('aria-pressed', 'false');
+    }
+    var st = $('flyStatus');
+    if (st && statusText !== null) st.textContent = statusText || '手动浏览模式';
+  }
+
+  function startFly() {
+    stopFly(null);
+    flyIndex = 0;
+    stepFly();
+    flyTimer = setInterval(stepFly, 2600);
+    var btn = $('flyBtn');
+    btn.textContent = '暂停飞轮演示';
+    btn.setAttribute('aria-pressed', 'true');
+  }
+
+  document.querySelectorAll('.platform-board [data-node]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      stopFly('手动浏览模式');
+      selectNode(el.getAttribute('data-node'));
+    });
+  });
+
+  $('flyBtn').addEventListener('click', function () {
+    if (flyTimer) stopFly('已暂停 · 可点击任意圆环继续查看');
+    else startFly();
+  });
+
+  $('resetInspBtn').addEventListener('click', function () {
+    stopFly('手动浏览模式');
+    updateDots(0);
+    selectNode('overview');
+  });
+
+  /* ---------- 复制口播稿 ---------- */
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        showToast('已复制，可直接粘贴到微信或文档');
+      }, function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(ta);
+    showToast(ok ? '已复制，可直接粘贴' : '复制失败，请手动选中文字复制');
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var target = document.querySelector(btn.getAttribute('data-copy'));
+      if (target) copyText(target.textContent.trim());
+    });
+  });
+
+  /* ---------- 打印 / 导出 PDF ---------- */
+  var printSnapshot = null;
+
+  window.addEventListener('beforeprint', function () {
+    if (!printSnapshot) {
+      var openMap = [];
+      document.querySelectorAll('details').forEach(function (d) {
+        openMap.push(d.open);
+        d.open = true;
+      });
+      printSnapshot = { lens: body.getAttribute('data-lens') || 'all', openMap: openMap };
+    }
+    body.setAttribute('data-lens', 'all');
+  });
+
+  window.addEventListener('afterprint', function () {
+    if (printSnapshot) {
+      body.setAttribute('data-lens', printSnapshot.lens);
+      var ds = document.querySelectorAll('details');
+      printSnapshot.openMap.forEach(function (open, i) {
+        if (ds[i]) ds[i].open = open;
+      });
+      printSnapshot = null;
+    }
+  });
+
+  function doPrint(size) {
+    var styleEl = $('printPageStyle');
+    if (size === 'portrait') styleEl.textContent = '@page { size: A4 portrait; margin: 10mm; }';
+    else styleEl.textContent = '@page { size: A4 landscape; margin: 8mm; }';
+    // 先同步触发快照逻辑，防止个别浏览器 beforeprint 时机差异
+    window.dispatchEvent(new Event('beforeprint'));
+    window.print();
+    setTimeout(function () { window.dispatchEvent(new Event('afterprint')); }, 300);
+  }
+
+  $('printLandscapeBtn').addEventListener('click', function () { doPrint('landscape'); });
+  var plb2 = $('printLandscapeBtn2');
+  if (plb2) plb2.addEventListener('click', function () { doPrint('landscape'); });
+  var ppb = $('printPortraitBtn');
+  if (ppb) ppb.addEventListener('click', function () { doPrint('portrait'); });
+
+  /* ---------- 初始化 ---------- */
+  applyLens('all');
+  var initialIndex = 0;
+  var hashMatch = /^#slide-([0-8])$/.exec(window.location.hash || '');
+  if (hashMatch) initialIndex = Number(hashMatch[1]);
+  setMode('deck');
+  goToSlide(initialIndex, { scroll: false, keepHash: !hashMatch });
+})();
+</script>
+</body>
+</html>
+

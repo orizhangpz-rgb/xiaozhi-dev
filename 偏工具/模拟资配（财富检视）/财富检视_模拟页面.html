@@ -1,0 +1,1674 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>财富检视 · 模拟页面（从录入到报告）</title>
+<style>
+  :root{
+    --red:#DB0011; --red-deep:#B2000E; --red-soft:#FCEBEB;
+    --ink:#171614; --ink-2:#3A3936; --muted:#76736D; --faint:#9B9891;
+    --line:#E8E5DF; --line-strong:#D4D0C8; --bg:#EEEBE6; --tint:#F7F5F1;
+    --green:#0B7A3E; --green-soft:#E7F3EC; --paper:#FFFFFF;
+    --font:"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC","Source Han Sans SC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    --shadow-card:0 1px 2px rgba(23,22,20,.04),0 14px 34px rgba(23,22,20,.07);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14.5px;line-height:1.6;font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+  button,input,select{font-family:inherit}
+  [hidden]{display:none !important}
+  svg text{font-family:inherit}
+
+  /* ---------- top bar ---------- */
+  .topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .tb-in{max-width:1220px;margin:0 auto;padding:0 24px;min-height:58px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand-mark{width:32px;height:32px;border-radius:8px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;box-shadow:0 5px 12px rgba(219,0,17,.22)}
+  .brand-name{font-size:15px;font-weight:800;letter-spacing:.03em;line-height:1.2}
+  .brand-en{font-size:9px;letter-spacing:.17em;color:var(--faint);font-weight:700}
+  .steps{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--faint);margin-left:8px}
+  .steps span{padding:4px 10px;border-radius:999px;font-weight:600;white-space:nowrap}
+  .steps span.active{background:var(--ink);color:#fff}
+  .steps i{width:16px;height:1px;background:var(--line-strong)}
+  .tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+  .demo-pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;color:var(--red-deep);background:var(--red-soft);border:1px solid #F3CCCD;border-radius:999px;padding:3px 11px;white-space:nowrap}
+  .demo-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--red)}
+  .btn-mini{border:1px solid var(--line-strong);background:#fff;border-radius:999px;padding:5px 12px;font-size:12px;color:var(--ink-2);cursor:pointer;font-weight:600;white-space:nowrap}
+  .btn-mini:hover{border-color:var(--ink);color:var(--ink)}
+  .btn-primary{background:var(--red);color:#fff;border:none;border-radius:10px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(219,0,17,.20);transition:background .15s}
+  .btn-primary:hover{background:var(--red-deep)}
+  .btn-primary.big{padding:14px 24px;font-size:15px}
+  .btn-ghost{background:#fff;color:var(--ink);border:1px solid var(--line-strong);border-radius:10px;padding:12px 18px;font-size:14.5px;font-weight:700;cursor:pointer}
+  .btn-ghost:hover{border-color:var(--ink)}
+  .btn-ghost.big{padding:14px 24px;font-size:15px}
+
+  /* ---------- shared tags ---------- */
+  .tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--tint);color:var(--ink-2);border:1px solid var(--line);white-space:nowrap;line-height:1.5}
+  .tag.red{background:var(--red-soft);color:var(--red-deep);border-color:#F3CCCD}
+  .tag.ok{background:var(--green-soft);color:var(--green);border-color:#CBE4D4}
+  .tag.warn{background:#FFF6E8;color:#8A5A10;border-color:#F1D9AE}
+  .tag.ink{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+  /* ---------- entry ---------- */
+  .entry-wrap{max-width:1080px;margin:0 auto;padding:46px 24px 70px}
+  .entry-hero{text-align:center;margin-bottom:30px}
+  .eyebrow{font-size:11.5px;letter-spacing:.18em;color:var(--red);font-weight:700}
+  .entry-hero h1{font-size:44px;margin:8px 0 10px;letter-spacing:.01em;line-height:1.15}
+  .entry-hero p{color:var(--muted);font-size:15px;margin:0}
+  .hero-flow{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px;padding:10px 16px;background:#fff;border:1px solid var(--line);border-radius:999px;font-size:12.5px;color:var(--ink-2)}
+  .hero-flow b{color:var(--line-strong);font-weight:400}
+  .entry-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+  .entry-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px 26px 24px;box-shadow:0 1px 2px rgba(23,22,20,.04),0 12px 30px rgba(23,22,20,.05);display:flex;flex-direction:column;transition:box-shadow .18s ease,transform .18s ease}
+  .entry-card:hover{box-shadow:var(--shadow-card);transform:translateY(-1px)}
+  .ec-top{display:flex;justify-content:space-between;align-items:center}
+  .ec-num{font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.08em}
+  .entry-card h3{font-size:22px;margin:14px 0 6px}
+  .entry-card > p{color:var(--muted);margin:0 0 16px;font-size:13.5px}
+  .preset-client{display:flex;gap:14px;align-items:center;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+  .pc-avatar{width:42px;height:42px;border-radius:50%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;flex:none}
+  .pc-avatar.ghost{background:#fff;border:1px dashed var(--line-strong);color:var(--faint);font-weight:600}
+  .preset-client b{font-size:15px}
+  .preset-client .pcs{font-size:12px;color:var(--muted);margin-left:6px}
+  .pc-meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .ec-list{list-style:none;margin:0 0 20px;padding:0;font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:7px}
+  .ec-list li{padding-left:15px;position:relative}
+  .ec-list li::before{content:"";position:absolute;left:0;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--red)}
+  .entry-card .btn-primary,.entry-card .btn-ghost{margin-top:auto}
+  .entry-foot{text-align:center;color:var(--faint);font-size:12px;margin-top:22px}
+
+  /* ---------- form flow ---------- */
+  .flow-wrap{max-width:980px;margin:0 auto;padding:34px 24px 70px}
+  .flow-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:16px;flex-wrap:wrap}
+  .flow-head h1{font-size:30px;margin:4px 0 4px;line-height:1.2}
+  .flow-head p{color:var(--muted);margin:0;font-size:13.5px}
+  .flow-head-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .flow-client-tag{font-size:12px;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:600}
+  .paper{background:#fff;border-top:4px solid var(--red);box-shadow:0 2px 4px rgba(23,22,20,.05),0 24px 60px rgba(23,22,20,.09)}
+  .form-paper{padding:6px 40px 32px;border-radius:0 0 14px 14px}
+  .fsec{padding:28px 0;border-bottom:1px solid var(--line)}
+  .fsec:last-of-type{border-bottom:none}
+  .fsec-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:16px}
+  .fsec-num{font-size:11.5px;font-weight:800;color:var(--red);background:var(--red-soft);border:1px solid #F3CCCD;border-radius:8px;padding:4px 7px;letter-spacing:.04em;margin-top:1px}
+  .fsec-head h2{font-size:18px;margin:0 0 3px}
+  .fsec-desc{margin:0;color:var(--muted);font-size:12.5px}
+  .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .grid-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .field{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+  .field em{color:var(--red);font-style:normal}
+  .field input,.field select{height:40px;border:1px solid var(--line-strong);border-radius:9px;padding:0 11px;font-size:14px;font-family:inherit;color:var(--ink);background:#fff;outline:none;min-width:0}
+  .field input:focus,.field select:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(23,22,20,.06)}
+  .field small{font-weight:400;color:var(--faint);font-size:11.5px}
+  .assets-grid{margin-top:14px}
+  .total-bar{display:flex;align-items:center;gap:12px;margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--tint);border:1px solid var(--line);font-size:13px;color:var(--muted);flex-wrap:wrap}
+  .total-bar b{font-size:19px;color:var(--ink);font-weight:800}
+  .total-bar i{font-style:normal;font-size:12px;color:var(--muted);margin-left:auto}
+  .holdings-box{margin-top:14px;border:1px dashed var(--line-strong);border-radius:12px;padding:16px;background:#FCFBF9}
+  .hb-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+  .hb-head b{font-size:13.5px}
+  .hb-head p{margin:4px 0 0;font-size:12px;color:var(--muted)}
+  .holding-rows{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .hrow{display:grid;grid-template-columns:1fr 190px 34px;gap:8px;align-items:center}
+  .hrow select,.hrow input{height:38px;border:1px solid var(--line-strong);border-radius:8px;padding:0 10px;font-family:inherit;font-size:13.5px;background:#fff;min-width:0}
+  .h-del{height:34px;width:34px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted);cursor:pointer;font-size:18px;line-height:1}
+  .h-del:hover{border-color:var(--red);color:var(--red)}
+  .hb-note{margin-top:10px;font-size:12.5px;color:var(--muted)}
+  .hb-note b{color:var(--ink)}
+  .goal-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+  .goal-card{border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px 12px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,background .15s,box-shadow .15s}
+  .goal-card b{font-size:14px;color:var(--ink)}
+  .goal-card span{font-size:11.5px;color:var(--muted);line-height:1.45}
+  .goal-card:hover{border-color:#BFBAB2}
+  .goal-card.selected{border-color:var(--red);background:var(--red-soft);box-shadow:0 0 0 1px var(--red)}
+  .goal-card.selected b{color:var(--red-deep)}
+  .dir-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .dir-card{border:1px solid var(--line);background:#fff;border-radius:13px;padding:16px;text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+  .dir-card:hover{border-color:#BFBAB2}
+  .dir-card.selected{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 10px 24px rgba(23,22,20,.08);background:linear-gradient(180deg,#FFF8F7 0,#fff 88px)}
+  .dc-head{display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .dc-head b{font-size:15px}
+  .dir-card p{font-size:12.5px;color:var(--muted);margin:7px 0 9px;line-height:1.65}
+  .dc-flow{font-size:11.5px;color:var(--ink-2);background:var(--tint);border-radius:8px;padding:5px 8px;border:1px solid var(--line)}
+  .form-actions{display:flex;justify-content:space-between;align-items:center;gap:14px;padding-top:22px;flex-wrap:wrap}
+  .fa-note{font-size:12px;color:var(--muted);max-width:520px}
+  .form-actions .acts{display:flex;gap:10px}
+  .form-error{margin-top:14px;background:var(--red-soft);border:1px solid #F3CCCD;color:var(--red-deep);padding:10px 14px;border-radius:10px;font-size:13px;font-weight:600}
+
+  /* ---------- modal ---------- */
+  .modal-mask{position:fixed;inset:0;background:rgba(23,22,20,.45);z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+  .modal{background:#fff;border-radius:16px;width:min(780px,100%);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 30px 70px rgba(0,0,0,.28);overflow:hidden}
+  .modal-head{padding:20px 24px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .modal-head h3{margin:0 0 4px;font-size:19px}
+  .modal-head p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
+  .modal-x{border:none;background:var(--tint);border-radius:8px;width:30px;height:30px;cursor:pointer;color:var(--muted);font-size:18px;line-height:1;flex:none}
+  .modal-body{padding:18px 24px;overflow:auto;display:flex;flex-direction:column;gap:14px}
+  .mg-group{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#FCFBF9}
+  .mg-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;margin-bottom:12px}
+  .mg-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .modal-foot{padding:14px 24px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--tint);flex-wrap:wrap}
+  .modal-note{font-size:12px;color:var(--muted)}
+  .modal-acts{display:flex;gap:10px;margin-left:auto}
+
+  /* ---------- report ---------- */
+  .report-paper{max-width:1180px;margin:22px auto 60px;border-radius:0 0 6px 6px;overflow:hidden}
+  .masthead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;padding:26px 52px 22px;flex-wrap:wrap}
+  .mh-brand{display:flex;align-items:center;gap:12px}
+  .mh-mark{width:40px;height:40px;border-radius:10px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:800;box-shadow:0 6px 14px rgba(219,0,17,.22)}
+  .mh-name{font-size:20px;font-weight:800;letter-spacing:.03em;line-height:1.2}
+  .mh-en{font-size:9.5px;letter-spacing:.19em;color:var(--faint);font-weight:700}
+  .mh-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;text-align:right}
+  .mh-meta{font-size:12px;color:var(--muted);line-height:1.7}
+  .mh-meta b{color:var(--ink-2);font-weight:600;white-space:nowrap}
+  .mh-meta i{font-style:normal;color:var(--line-strong);margin:0 6px}
+  .warn-strip{margin:0 52px 10px;padding:10px 14px;border-radius:10px;background:#FFF6E8;border:1px solid #F1D9AE;color:#7A5210;font-size:12.5px}
+  .profile{padding:20px 52px 18px;border-top:1px solid var(--line);border-bottom:1px solid var(--ink);display:grid;grid-template-columns:120px 280px 170px minmax(0,1fr);gap:0}
+  .pf{padding:0 22px;border-left:1px solid var(--line);min-width:0}
+  .pf:first-child{border-left:none;padding-left:0}
+  .pf:last-child{padding-right:0}
+  .pf-k{font-size:11.5px;color:var(--muted);letter-spacing:.05em;font-weight:600;margin-bottom:7px}
+  .pf-age b{font-size:38px;font-weight:800;line-height:.95;letter-spacing:-.02em}
+  .pf-age span{font-size:13px;color:var(--muted);font-weight:600;margin-left:4px}
+  .pf-money b{font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.2}
+  .pf-sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+  .goal-chips{display:flex;flex-wrap:wrap;gap:6px}
+  .goal-chip{font-size:12px;border:1px solid var(--line-strong);border-radius:999px;padding:3px 10px;background:#fff;font-weight:600;color:var(--ink-2);white-space:nowrap}
+  .dir-pill{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#fff;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+
+  .sec{padding:42px 52px;border-top:1px solid var(--line)}
+  .sec-tint{background:var(--tint)}
+  .sec-title{display:flex;align-items:flex-end;gap:15px;flex-wrap:wrap}
+  .sec-num{font-size:40px;font-weight:800;color:var(--red);line-height:.9;letter-spacing:-.02em}
+  .sec-heading .sec-en{font-size:9.5px;letter-spacing:.18em;color:var(--faint);font-weight:700}
+  .sec-heading h2{font-size:25px;margin:2px 0 0;font-weight:800;letter-spacing:.01em;line-height:1.25}
+  .sec-aside{margin-left:auto;font-size:12px;color:var(--muted);padding-bottom:3px;text-align:right}
+  .sec-desc{margin:12px 0 0;color:var(--muted);font-size:13.5px;max-width:880px;line-height:1.8}
+
+  .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .card-title{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:800;margin-bottom:12px;flex-wrap:wrap}
+  .card-title .hint{font-size:11.5px;color:var(--muted);font-weight:500}
+  .mini-note{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+  .tbl th{text-align:left;font-size:11.5px;color:var(--muted);font-weight:600;padding:8px 8px;border-bottom:1px solid var(--line-strong);white-space:nowrap}
+  .tbl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  .tbl tbody tr:last-child td{border-bottom:none}
+  .tbl tfoot td{border-top:1px solid var(--ink);font-weight:800;padding-top:9px}
+  .tbl .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .tbl .sub{display:block;font-size:11px;color:var(--muted);font-weight:400;margin-top:2px}
+  .pos{color:var(--red);font-weight:700}
+  .neg{color:var(--green);font-weight:700}
+  .risk{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:20px;padding:0 4px;border-radius:5px;background:var(--tint);border:1px solid var(--line);font-size:11px;font-weight:700;color:var(--ink-2)}
+
+  .hold-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px;margin-top:20px;align-items:start}
+  .donut-wrap{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .donut{flex:none}
+  .d-c1{font-size:11px;font-weight:800;fill:var(--ink)}
+  .d-c2{font-size:6.4px;fill:var(--muted)}
+  .legend{display:flex;flex-direction:column;gap:7px;flex:1;min-width:150px}
+  .lg-row{display:flex;align-items:center;gap:7px;font-size:12px;flex-wrap:wrap}
+  .lg-dot{width:9px;height:9px;border-radius:2px;flex:none;display:inline-block}
+  .lg-name{font-weight:600;color:var(--ink-2)}
+  .lg-val{margin-left:auto;font-weight:700}
+  .lg-amt{color:var(--muted);font-size:11px;min-width:74px;text-align:right}
+  .vtag{display:inline-flex;padding:1px 6px;border-radius:4px;font-size:10px;font-weight:700;white-space:nowrap}
+  .vtag.POSITIVE{background:var(--red-soft);color:var(--red-deep)}
+  .vtag.NEUTRAL{background:#EFEDE9;color:#6B6862}
+  .vtag.NEGATIVE{background:var(--green-soft);color:var(--green)}
+  .ccy-row{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);font-size:12px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .ccy-pill{border:1px solid var(--line);border-radius:999px;padding:2px 9px;background:var(--tint);font-weight:600;color:var(--ink-2)}
+  .theme-mini{margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+  .theme-mini .tm-title{font-size:12px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
+  .tm-row{display:flex;align-items:center;gap:8px;font-size:12px;margin-top:6px}
+  .tm-bar{flex:1;height:6px;border-radius:3px;background:var(--tint);overflow:hidden;border:1px solid var(--line)}
+  .tm-bar i{display:block;height:100%;background:var(--red);border-radius:3px}
+
+  .disc-head{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;flex-wrap:wrap}
+  .disc-head h3{font-size:17px;margin:0}
+  .disc-head span{font-size:12px;color:var(--muted)}
+  .disc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .disc-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+  .disc-card.wide{grid-column:1/-1}
+  .disc-head-row{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:10px}
+  .disc-badge{display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;background:var(--red);border-radius:6px;padding:3px 7px;letter-spacing:.03em}
+  .disc-card h3{font-size:15px;margin:0}
+  .disc-lead{font-size:13px;color:var(--ink-2);margin:0 0 12px;line-height:1.8}
+  .cmpbar{height:5px;border-radius:3px;background:var(--tint);margin:2px 0;overflow:hidden}
+  .cmpbar i{display:block;height:100%;border-radius:3px}
+  .cmpbar.saa i{background:#B9B4AC}
+  .diff-pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .diff-pill.up{background:var(--red-soft);color:var(--red-deep)}
+  .diff-pill.down{background:var(--green-soft);color:var(--green)}
+  .diff-pill.flat{background:var(--tint);color:var(--muted)}
+  .disc-item{display:flex;gap:12px;padding:10px 0;border-top:1px dashed var(--line);font-size:12.5px;line-height:1.75}
+  .disc-item:first-of-type{border-top:none;padding-top:2px}
+  .disc-item .goal-b{min-width:60px;font-weight:700;color:var(--ink);display:flex;flex-direction:column;gap:5px;align-items:flex-start}
+  .disc-item .d-txt{color:var(--ink-2)}
+  .risk-item{display:flex;gap:10px;padding:9px 0;border-top:1px dashed var(--line)}
+  .risk-item:first-of-type{border-top:none;padding-top:2px}
+  .risk-item .r-ico{width:20px;height:20px;border-radius:6px;background:var(--tint);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:var(--ink-2);flex:none;margin-top:2px}
+  .risk-item b{display:block;font-size:12.5px;margin-bottom:2px}
+  .risk-item p{margin:0;font-size:12px;color:var(--muted);line-height:1.7}
+
+  /* investment */
+  .inv-wrap{margin-top:18px}
+  .plan-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .plan-tab{position:relative;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:border-color .15s,box-shadow .15s,background .15s}
+  .plan-tab:hover{border-color:#BFBAB2;box-shadow:var(--shadow-card)}
+  .plan-tab.active{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink),0 10px 22px rgba(23,22,20,.08);background:linear-gradient(180deg,#FFF8F7,#fff 80px)}
+  .pt-name{font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .pt-sub{font-size:12px;color:var(--muted)}
+  .inv-detail{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+  .inv-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+  .inv-top h3{margin:0;font-size:20px}
+  .inv-amt{text-align:right}
+  .inv-amt span{display:block;font-size:11.5px;color:var(--muted)}
+  .inv-amt b{font-size:22px;font-weight:800}
+  .purpose{font-size:13px;color:var(--ink-2);margin:0;line-height:1.85}
+  .meta-row{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;font-size:12px;color:var(--muted)}
+  .meta-row .sep{color:var(--line-strong)}
+  .two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .theme-bars{display:flex;flex-direction:column;gap:7px;margin-top:4px}
+  .tb-row{display:grid;grid-template-columns:42px 1fr 58px;gap:8px;align-items:center;font-size:12px}
+  .tb-label{font-weight:600;color:var(--ink-2)}
+  .tb-track{height:8px;border-radius:4px;background:var(--tint);overflow:hidden;border:1px solid var(--line)}
+  .tb-fill{height:100%;border-radius:4px}
+  .tb-val{text-align:right;font-weight:700}
+  .stackbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--tint);margin:6px 0 12px}
+  .stackbar i{display:block;height:100%}
+  .lg-inline-wrap{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--ink-2)}
+  .lg-inline{display:inline-flex;align-items:center;gap:5px}
+
+  /* insurance */
+  .ins-wrap{margin-top:18px}
+  .ins-hero{display:grid;grid-template-columns:1.1fr 1fr;gap:14px}
+  .ins-k{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.05em;margin-bottom:6px}
+  .ins-big{font-size:21px;font-weight:800;line-height:1.35}
+  .ins-core{font-size:13px;color:var(--ink-2);margin:8px 0 0;line-height:1.8}
+  .arch-grid{display:grid;grid-template-columns:1fr 26px 1fr 26px 1fr;gap:8px;align-items:stretch;margin-top:10px}
+  .arch-role{border:1px solid var(--line);border-radius:12px;padding:14px;background:#FCFBF9}
+  .arch-role .ar-k{font-size:11.5px;color:var(--red-deep);font-weight:800;letter-spacing:.06em;margin-bottom:6px}
+  .arch-role b{font-size:15px;display:block;line-height:1.5}
+  .arch-arrow{display:flex;align-items:center;justify-content:center;color:var(--line-strong);font-weight:800}
+  .reason-card{margin-top:12px;background:var(--tint);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:13px;line-height:1.85;color:var(--ink-2)}
+  .reason-card b{color:var(--ink)}
+  .prio-list{display:flex;flex-direction:column;gap:2px}
+  .prio{display:grid;grid-template-columns:22px 1fr auto;gap:3px 8px;align-items:center;font-size:13px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .prio:last-child{border-bottom:none}
+  .prio-n{width:20px;height:20px;border-radius:50%;background:var(--tint);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--ink-2)}
+  .prio.first .prio-n{background:var(--red);color:#fff;border-color:var(--red)}
+  .prio .sub{grid-column:2/-1;font-size:11.5px;color:var(--muted);line-height:1.6}
+  .stage-bar{display:flex;flex-wrap:wrap;gap:6px}
+  .stage-chip{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:#fff;color:var(--muted);white-space:nowrap}
+  .stage-chip.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:700}
+  .light-flag{display:inline-flex;background:var(--ink);color:#fff;border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:700;letter-spacing:.03em}
+  .light-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+  .subpart + .subpart{margin-top:28px;padding-top:24px;border-top:1px dashed var(--line-strong)}
+  .subpart-head{display:flex;align-items:center;gap:10px;margin-bottom:2px;flex-wrap:wrap}
+  .subpart-head h3{margin:0;font-size:18px}
+
+  /* monthly views */
+  .view-meta{font-size:12px;color:var(--muted);display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+  .view-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .view-item{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .view-item p{flex-basis:100%;margin:2px 0 0;font-size:13px;color:var(--ink-2);line-height:1.7}
+  .scope-tag{font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px;background:var(--tint)}
+
+  /* footer */
+  .pfoot{border-top:1px solid var(--line);background:#FAF8F5;padding:28px 52px;display:grid;grid-template-columns:1.25fr 1fr;gap:32px}
+  .pfoot h5{font-size:12px;letter-spacing:.06em;margin:0 0 10px;color:var(--ink)}
+  .pfoot ol,.pfoot ul{margin:0;padding-left:18px;font-size:11.5px;color:var(--muted);line-height:1.85}
+  .pfoot li{margin-bottom:4px}
+  .pfoot b{color:var(--ink-2)}
+  .foot-bar{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--faint)}
+
+  @media (max-width:960px){
+    .entry-grid,.ins-hero,.two-col,.light-grid,.hold-grid,.pfoot{grid-template-columns:1fr}
+    .profile{grid-template-columns:1fr 1fr;row-gap:16px;padding:18px 28px 16px}
+    .pf{border-left:none;padding:0}
+    .sec{padding:32px 24px}
+    .masthead,.pfoot{padding-left:24px;padding-right:24px}
+    .warn-strip{margin-left:24px;margin-right:24px}
+    .goal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .dir-grid,.plan-tabs{grid-template-columns:1fr}
+    .grid-3{grid-template-columns:1fr 1fr}
+    .arch-grid{grid-template-columns:1fr}
+    .arch-arrow{transform:rotate(90deg);height:22px}
+    .sec-num{font-size:32px}
+  }
+  @media (max-width:620px){
+    .grid-3,.grid-2,.mg-fields{grid-template-columns:1fr}
+    .goal-grid{grid-template-columns:1fr 1fr}
+    .form-paper{padding:4px 18px 24px}
+    .hold-grid{display:flex;flex-direction:column}
+    .hrow{grid-template-columns:1fr 1fr 34px}
+    .steps{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="tb-in">
+    <div class="brand">
+      <div class="brand-mark">智</div>
+      <div><div class="brand-name">小智 · 财富检视</div><div class="brand-en">WEALTH REVIEW</div></div>
+    </div>
+    <div class="steps" id="top-steps">
+      <span data-step="entry">1 入口</span><i></i>
+      <span data-step="form">2 录入信息</span><i></i>
+      <span data-step="report">3 财富检视报告</span>
+    </div>
+    <div class="tb-right">
+      <span class="demo-pill">模拟演示 · 样例数据</span>
+      <button class="btn-mini" id="btn-restart" hidden>重新开始</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 入口 ================= -->
+  <section id="screen-entry" class="screen">
+    <div class="entry-wrap">
+      <div class="entry-hero">
+        <div class="eyebrow">小智新增能力 · 资产配置</div>
+        <h1>财富检视</h1>
+        <p>从客户信息到一份可讲解的资产配置报告。选一个入口开始体验（演示）。</p>
+        <div class="hero-flow">
+          <span>① 基础信息</span><b>→</b><span>② 配置目标与必要信息</span><b>→</b><span>③ 财富检视方向</span><b>→</b><span>④ 四部分报告</span>
+        </div>
+      </div>
+      <div class="entry-grid">
+        <article class="entry-card">
+          <div class="ec-top"><span class="ec-num">入口一</span><span class="tag red">小智已有客户信息</span></div>
+          <h3>从客户页面带入</h3>
+          <p>自动提取客户有效信息，理财经理只需确认配置目标与方向。</p>
+          <div class="preset-client">
+            <div class="pc-avatar">陈</div>
+            <div>
+              <b>陈女士</b><span class="pcs">38 岁 · 客户号 C0001</span>
+              <div class="pc-meta">需要配置的资产 ¥1,045,240 · 平衡型 · 小智已反显 8 项持仓</div>
+            </div>
+          </div>
+          <ul class="ec-list">
+            <li>自动回填姓名、年龄、需要配置的资产、风险偏好</li>
+            <li>当前持仓按小智反显 8 项资产带入（含基金 / 理财 / 保险 / 现金等）</li>
+            <li>已预置 3 个配置目标：投资增值、子女教育、退休计划（可修改）</li>
+          </ul>
+          <button class="btn-primary" id="btn-entry1">带入客户信息，开始配置 →</button>
+        </article>
+        <article class="entry-card">
+          <div class="ec-top"><span class="ec-num">入口二</span><span class="tag">无客户信息</span></div>
+          <h3>手动填写基础信息</h3>
+          <p>只需填写 4 项必输信息，其余按配置目标弹窗补充。</p>
+          <div class="preset-client">
+            <div class="pc-avatar ghost">+</div>
+            <div>
+              <b>新客户</b><span class="pcs">小智暂无有效信息</span>
+              <div class="pc-meta">不填资产类型时，默认全部资金为现金资产</div>
+            </div>
+          </div>
+          <ul class="ec-list">
+            <li>必输项：客户姓名、年龄、需要配置的资产（我行+他行）、风险偏好</li>
+            <li>点选配置目标后，弹窗提示补充该目标的必要信息</li>
+            <li>不输入资产类型 → 默认全部按现金资产处理（CASH_ONLY）</li>
+          </ul>
+          <button class="btn-ghost big" id="btn-entry2">手动填写信息 →</button>
+        </article>
+      </div>
+      <p class="entry-foot">演示原型：报告中的配置比例、回测、保险与月度观点数据基于“模拟资配（财富检视）”既有样例整理，仅用于展示流程与页面结构，不构成投资建议。</p>
+    </div>
+  </section>
+
+  <!-- ================= 录入表单 ================= -->
+  <section id="screen-form" class="screen" hidden>
+    <div class="flow-wrap">
+      <div class="flow-head">
+        <div>
+          <div class="eyebrow">STEP 2 / 3 · 信息录入</div>
+          <h1>填写基础信息</h1>
+          <p>前期尽量减少输入：带 <em style="color:#DB0011;font-style:normal">*</em> 为必输项，其余信息按配置目标弹窗补充。</p>
+        </div>
+        <div class="flow-head-right">
+          <span class="flow-client-tag" id="flow-source-tag">入口一 · 已带入客户信息</span>
+          <button class="btn-mini" id="btn-demo-fill" type="button">填入演示值</button>
+        </div>
+      </div>
+
+      <div class="paper form-paper">
+        <div class="fsec">
+          <div class="fsec-head">
+            <span class="fsec-num">01</span>
+            <div><h2>基础信息</h2><p class="fsec-desc">4 项必输信息 + 可选资产明细；不填资产类型则默认全部为现金资产</p></div>
+          </div>
+          <div class="grid-3">
+            <label class="field"><span>客户姓名 <em>*</em></span><input id="f-name" type="text" placeholder="请输入客户姓名"></label>
+            <label class="field"><span>年龄（周岁） <em>*</em></span><input id="f-age" type="number" min="18" max="80" placeholder="18–80"></label>
+            <label class="field">
+              <span>风险偏好 <em>*</em></span>
+              <select id="f-risk">
+                <option value="1">1 · 稳健型</option>
+                <option value="2">2 · 稳健型</option>
+                <option value="3" selected>3 · 平衡型</option>
+                <option value="4">4 · 进取型</option>
+                <option value="5">5 · 激进型</option>
+              </select>
+              <small>按 V1 口径：客户风险等级 1–5 → 风险画像</small>
+            </label>
+          </div>
+          <div class="grid-2 assets-grid">
+            <label class="field"><span>需要配置的资产 · 我行（元） <em>*</em></span><input id="f-bank" type="number" min="0" step="100" placeholder="0"></label>
+            <label class="field"><span>需要配置的资产 · 他行（元） <em>*</em></span><input id="f-other" type="number" min="0" step="100" placeholder="0"></label>
+          </div>
+          <div class="total-bar"><span>需要配置的资产合计</span><b id="f-total">¥0.00</b><i id="f-total-note"></i></div>
+
+          <div class="holdings-box">
+            <div class="hb-head">
+              <div>
+                <b>当前资产类型及对应金额</b> <span class="tag">选填</span>
+                <p>可提示客户输入当下资产类型及对应金额；不输入则默认客户资金全是现金资产。</p>
+              </div>
+              <button class="btn-mini" id="btn-add-holding" type="button">+ 添加一项</button>
+            </div>
+            <div class="holding-rows" id="holdings-rows"></div>
+            <div class="hb-note" id="holdings-empty">未填写资产明细 → 将按 <b>100% 现金资产</b> 处理（情景 A · CASH_ONLY，当前持仓 1 条“现金/存款”）</div>
+            <div class="hb-note" id="holdings-note" hidden></div>
+          </div>
+        </div>
+
+        <div class="fsec">
+          <div class="fsec-head">
+            <span class="fsec-num">02</span>
+            <div><h2>配置目标</h2><p class="fsec-desc">可多选（1–5 个）。点选后系统比对已有信息，弹窗提示补充该目标必要信息；映射表见需求文档 6.2</p></div>
+          </div>
+          <div class="goal-grid" id="goal-grid">
+            <button type="button" class="goal-card" data-goal="INVESTMENT_GROWTH"><b>投资增值</b><span>追求资产长期增值</span></button>
+            <button type="button" class="goal-card" data-goal="CHILDREN_EDUCATION"><b>子女教育</b><span>教育金支出时点规划</span></button>
+            <button type="button" class="goal-card" data-goal="RETIREMENT"><b>退休计划</b><span>养老现金流 / 退休储备</span></button>
+            <button type="button" class="goal-card" data-goal="FAMILY_PROTECTION"><b>家庭保障</b><span>家庭责任、健康与风险保障</span></button>
+            <button type="button" class="goal-card" data-goal="WEALTH_LEGACY"><b>财富传承</b><span>资产定向、确定传承</span></button>
+          </div>
+        </div>
+
+        <div class="fsec">
+          <div class="fsec-head">
+            <span class="fsec-num">03</span>
+            <div><h2>财富检视方向</h2><p class="fsec-desc">决定报告第 2、3 部分的结构：主规划方向不同，补充规划自动切换为另一侧的轻量版</p></div>
+          </div>
+          <div class="dir-grid" id="dir-grid">
+            <button type="button" class="dir-card selected" data-dir="INVEST">
+              <div class="dc-head"><b>投资规划为主</b><span class="tag red">推荐</span></div>
+              <p>第 2 部分：风险偏好对应产品组合 + 1–5 年回溯 + 按新组合配置后的大类资产 / 行业（主题）占比</p>
+              <div class="dc-flow">第 3 部分：轻量版保险规划</div>
+            </button>
+            <button type="button" class="dir-card" data-dir="INSURANCE">
+              <div class="dc-head"><b>保险规划为主</b></div>
+              <p>第 2 部分：按配置目标匹配“一个主题 · 一个配置方向 · 一个保险架构设计（投保人/被保险人/受益人）”及理由</p>
+              <div class="dc-flow">第 3 部分：轻量版投资规划</div>
+            </button>
+            <button type="button" class="dir-card" data-dir="BOTH">
+              <div class="dc-head"><b>两者兼顾</b></div>
+              <p>第 2 部分：投资规划先行、保险规划放后，两部分均完整呈现</p>
+              <div class="dc-flow">无第 3 部分（补充模块不展示）</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <div class="fa-note" id="form-note">演示页已预填样例值，可直接点击“生成财富检视”。</div>
+          <div class="acts">
+            <button class="btn-ghost" id="btn-back-entry" type="button">返回入口</button>
+            <button class="btn-primary big" id="btn-generate" type="button">生成财富检视 →</button>
+          </div>
+        </div>
+        <div class="form-error" id="form-error" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 报告 ================= -->
+  <section id="screen-report" class="screen" hidden>
+    <div id="report-root"></div>
+  </section>
+</main>
+
+<!-- ================= 必要信息弹窗 ================= -->
+<div class="modal-mask" id="modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <div>
+        <h3 id="modal-title">补充必要信息</h3>
+        <p id="modal-sub">已比对已有信息，以下为所选配置目标所缺的必要信息。</p>
+      </div>
+      <button class="modal-x" id="modal-x" type="button" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-foot">
+      <span class="modal-note">仅用于本次财富检视；弹窗字段来自需求文档 6.2 映射表（演示已预填示例值）。</span>
+      <div class="modal-acts">
+        <button class="btn-ghost" id="modal-cancel" type="button">取消</button>
+        <button class="btn-primary" id="modal-confirm" type="button">确认并生成财富检视 →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SAMPLE = {"meta": {"report_date": "2026-12-19", "report_month": "2026-12", "backtest_as_of_month": "2026-11", "model_version": "sim-2026-12-v2.2", "currency": "CNY", "index_proxy_version": "v2.2"}, "customer": {"customer_id": "C0001", "age": 38, "investable_assets_cny": 1045240.0, "goals": ["INVESTMENT_GROWTH", "CHILDREN_EDUCATION", "RETIREMENT"], "goal_labels": ["投资增值", "子女教育", "退休计划"], "holdings_source": "HOLDINGS", "holdings_count": 8}, "current_holdings": {"source": "HOLDINGS", "source_label": "已录入当前持仓", "as_of_date": "2026-12-19", "total_market_value_cny": 1045240.0, "items": [{"holding_id": "H1", "product_type": "FUND", "product_type_label": "基金相关产品", "name": "易方达供给改革灵活配置混合C（示例持仓）", "code": "002910", "currency": "CNY", "market_value_cny": 204120.0, "weight_pct": 19.53, "asset_class": "CN_EQ", "asset_class_label": "中国股票", "asset_class_mix": [{"asset_class": "CN_EQ", "label": "中国股票", "weight_pct": 100.0}], "valuation": "成本×(1+录入盈亏)×(1+录入至今涨幅)", "theme": "TECH", "theme_label": "科技", "theme_category": "主动-股票-主题-科技", "proxy_note": null}, {"holding_id": "H2", "product_type": "FUND", "product_type_label": "基金相关产品", "name": "嘉实科技创新混合（示例持仓）", "code": "007343", "currency": "CNY", "market_value_cny": 141120.0, "weight_pct": 13.5, "asset_class": "CN_EQ", "asset_class_label": "中国股票", "asset_class_mix": [{"asset_class": "CN_FI", "label": "中国固定收益", "weight_pct": 7.14}, {"asset_class": "CN_EQ", "label": "中国股票", "weight_pct": 92.86}], "valuation": "成本×(1+录入盈亏)×(1+录入至今涨幅)", "theme": "TECH", "theme_label": "科技", "theme_category": "主动-股票-主题-科技", "proxy_note": null}, {"holding_id": "H3", "product_type": "WM", "product_type_label": "理财产品", "name": "人民币固收理财（示例持仓）", "code": "—", "currency": "CNY", "market_value_cny": 270000.0, "weight_pct": 25.83, "asset_class": "CN_FI", "asset_class_label": "中国固定收益", "asset_class_mix": [{"asset_class": "CN_FI", "label": "中国固定收益", "weight_pct": 100.0}], "valuation": "按金额×汇率", "theme": null, "theme_label": null, "theme_category": null, "proxy_note": null}, {"holding_id": "H4", "product_type": "TRUST", "product_type_label": "资管计划及信托计划", "name": "固收类资管计划（示例持仓）", "code": "—", "currency": "CNY", "market_value_cny": 150000.0, "weight_pct": 14.35, "asset_class": "CN_FI", "asset_class_label": "中国固定收益", "asset_class_mix": [{"asset_class": "CN_FI", "label": "中国固定收益", "weight_pct": 100.0}], "valuation": "按金额×汇率", "theme": null, "theme_label": null, "theme_category": null, "proxy_note": null}, {"holding_id": "H5", "product_type": "BOND", "product_type_label": "债券", "name": "信用债持仓（示例）", "code": "—", "currency": "CNY", "market_value_cny": 50000.0, "weight_pct": 4.78, "asset_class": "CN_FI", "asset_class_label": "中国固定收益", "asset_class_mix": [{"asset_class": "CN_FI", "label": "中国固定收益", "weight_pct": 100.0}], "valuation": "按金额×汇率", "theme": null, "theme_label": null, "theme_category": null, "proxy_note": null}, {"holding_id": "H6", "product_type": "STRUCTURED", "product_type_label": "结构性存款", "name": "结构性存款（1 年内，示例）", "code": "—", "currency": "CNY", "market_value_cny": 30000.0, "weight_pct": 2.87, "asset_class": "CN_FI", "asset_class_label": "中国固定收益", "asset_class_mix": [{"asset_class": "CN_FI", "label": "中国固定收益", "weight_pct": 100.0}], "valuation": "按金额×汇率", "theme": null, "theme_label": null, "theme_category": null, "proxy_note": null}, {"holding_id": "H7", "product_type": "INSURANCE", "product_type_label": "保险产品", "name": "年金保险（示例）", "code": "—", "currency": "CNY", "market_value_cny": 80000.0, "weight_pct": 7.65, "asset_class": "OTHER", "asset_class_label": "其他", "asset_class_mix": [{"asset_class": "OTHER", "label": "其他", "weight_pct": 100.0}], "valuation": "按现金价值×汇率", "theme": null, "theme_label": null, "theme_category": null, "proxy_note": "产品库未命中：默认按中证货币基金指数+1%/年 近似（参考值）"}, {"holding_id": "H8", "product_type": "CASH", "product_type_label": "现金/存款", "name": "活期存款（示例）", "code": "—", "currency": "CNY", "market_value_cny": 120000.0, "weight_pct": 11.48, "asset_class": "LIQUIDITY", "asset_class_label": "流动性资产", "asset_class_mix": [{"asset_class": "LIQUIDITY", "label": "流动性资产", "weight_pct": 100.0}], "valuation": "按金额×汇率", "theme": null, "theme_label": null, "theme_category": null, "proxy_note": null}], "asset_class_allocation": [{"asset_class": "LIQUIDITY", "label": "流动性资产", "weight_pct": 11.48, "amount_cny": 120000.0}, {"asset_class": "CN_FI", "label": "中国固定收益", "weight_pct": 48.8, "amount_cny": 510077.66}, {"asset_class": "CN_EQ", "label": "中国股票", "weight_pct": 32.07, "amount_cny": 335162.34}, {"asset_class": "OTHER", "label": "其他", "weight_pct": 7.65, "amount_cny": 80000.0}], "currency_allocation": [{"currency": "CNY", "amount_cny": 1045240.0, "weight_pct": 100.0}], "theme_allocation": {"basis": "按《全部基金-分类表》主代码页「总分类」归入 7 大主题；仅统计基金持仓，非基金持仓不参与；weight_pct 分母为当前持仓总市值", "fund_market_value_cny": 345240.0, "classified_market_value_cny": 345240.0, "unclassified_fund_amount_cny": 0.0, "fund_coverage_pct": 100.0, "total_coverage_pct": 33.03, "items": [{"theme": "TECH", "label": "科技", "amount_cny": 345240.0, "weight_pct": 33.03}]}, "insurance_proxy_note": "保险现金价值回测：产品在行内产品库中则复用产品实际月度序列或产品代理配置；不在产品库中则按 中证货币基金指数 + 1%/年 近似（参考值，非实际结算利率或收益承诺）", "backtest": [{"horizon_years": 1, "available": true, "start_month": "2025-12", "end_month": "2026-11", "months": 12, "cumulative_return_pct": 2.06, "annualized_return_pct": 2.06, "annualized_volatility_pct": 3.38, "max_drawdown_pct": -3.76, "sharpe": 0.16, "positive_month_ratio_pct": 50.0, "used_proxy": true, "proxy_indices": ["IDX_CN_EQ", "IDX_CN_FI", "IDX_CN_FI_SHORT", "IDX_INSURANCE_CASH", "IDX_MONEY"]}, {"horizon_years": 2, "available": true, "start_month": "2024-12", "end_month": "2026-11", "months": 24, "cumulative_return_pct": 2.73, "annualized_return_pct": 1.36, "annualized_volatility_pct": 3.08, "max_drawdown_pct": -3.78, "sharpe": -0.05, "positive_month_ratio_pct": 50.0, "used_proxy": true, "proxy_indices": ["IDX_CN_EQ", "IDX_CN_FI", "IDX_CN_FI_SHORT", "IDX_INSURANCE_CASH", "IDX_MONEY"]}, {"horizon_years": 3, "available": true, "start_month": "2023-12", "end_month": "2026-11", "months": 36, "cumulative_return_pct": 6.92, "annualized_return_pct": 2.26, "annualized_volatility_pct": 3.22, "max_drawdown_pct": -3.78, "sharpe": 0.23, "positive_month_ratio_pct": 52.78, "used_proxy": true, "proxy_indices": ["IDX_CN_EQ", "IDX_CN_FI", "IDX_CN_FI_SHORT", "IDX_INSURANCE_CASH", "IDX_MONEY"]}, {"horizon_years": 4, "available": true, "start_month": "2022-12", "end_month": "2026-11", "months": 48, "cumulative_return_pct": 15.11, "annualized_return_pct": 3.58, "annualized_volatility_pct": 3.15, "max_drawdown_pct": -3.78, "sharpe": 0.66, "positive_month_ratio_pct": 58.33, "used_proxy": true, "proxy_indices": ["IDX_CN_EQ", "IDX_CN_FI", "IDX_CN_FI_SHORT", "IDX_INSURANCE_CASH", "IDX_MONEY"]}, {"horizon_years": 5, "available": true, "start_month": "2021-12", "end_month": "2026-11", "months": 60, "cumulative_return_pct": 22.2, "annualized_return_pct": 4.09, "annualized_volatility_pct": 3.16, "max_drawdown_pct": -3.78, "sharpe": 0.82, "positive_month_ratio_pct": 60.0, "used_proxy": true, "proxy_indices": ["IDX_CN_EQ", "IDX_CN_FI", "IDX_CN_FI_SHORT", "IDX_INSURANCE_CASH", "IDX_MONEY"]}]}, "investment_plans": [{"risk_type": "CONSERVATIVE", "label": "稳健投资", "risk_level": 2, "max_product_risk": 2, "purpose": "以本金安全和控制波动为首要目标，追求稳健的长期增值，作为家庭资产的压舱石。", "matched_goals": ["RETIREMENT"], "matched_goal_labels": ["退休计划"], "plan_amount_cny": 1045240.0, "executable": true, "warnings": [], "asset_class_allocation": [{"asset_class": "LIQUIDITY", "label": "流动性资产", "weight_pct": 10.0, "amount_cny": 104524.0, "monthly_view": null}, {"asset_class": "CN_FI", "label": "中国固定收益", "weight_pct": 50.0, "amount_cny": 522620.0, "monthly_view": {"view_code": "NEUTRAL", "view_label": "中性", "summary": "利率低位震荡，票息价值仍在，作为组合稳定器。"}}, {"asset_class": "OS_FI", "label": "海外固定收益", "weight_pct": 25.0, "amount_cny": 261310.0, "monthly_view": {"view_code": "NEGATIVE", "view_label": "谨慎", "summary": "美债利率高位反复，久期维持谨慎。"}}, {"asset_class": "CN_EQ", "label": "中国股票", "weight_pct": 8.0, "amount_cny": 83619.2, "monthly_view": {"view_code": "POSITIVE", "view_label": "看好", "summary": "盈利预期修复叠加政策托底，A 股中期配置价值提升，关注科技与高端制造。"}}, {"asset_class": "OTHER", "label": "其他", "weight_pct": 7.0, "amount_cny": 73166.8, "monthly_view": null}], "theme_allocation": {"basis": "按《全部基金-分类表》主代码页「总分类」归入 7 大主题；仅统计基金类产品槽位，非基金产品不参与；weight_pct 分母为方案金额", "fund_amount_cny": 418096.0, "classified_amount_cny": 0.0, "unclassified_fund_amount_cny": 418096.0, "fund_coverage_pct": 0.0, "total_coverage_pct": 0.0, "items": []}, "product_allocations": [{"product_code": "CASH-001", "product_name": "汇丰现金管理类产品（示例）", "product_type": "CASH", "risk_level": 1, "asset_class": "LIQUIDITY", "asset_class_label": "流动性资产", "weight_pct": 10.0, "amount_cny": 104524.0}, {"product_code": "CNFI-001", "product_name": "汇丰稳裕人民币固收理财（示例）", "product_type": "WM", "risk_level": 2, "asset_class": "CN_FI", "asset_class_label": "中国固定收益", "weight_pct": 50.0, "amount_cny": 522620.0}, {"product_code": "OSFI-001", "product_name": "汇丰环球债券基金（示例）", "product_type": "FUND", "risk_level": 2, "asset_class": "OS_FI", "asset_class_label": "海外固定收益", "weight_pct": 25.0, "amount_cny": 261310.0}, {"product_code": "CNEQ-001", "product_name": "汇丰红利低波股票基金（示例）", "product_type": "FUND", "risk_level": 2, "asset_class": "CN_EQ", "asset_class_label": "中国股票", "weight_pct": 8.0, "amount_cny": 83619.2}, {"product_code": "OTH-001", "product_name": "汇丰黄金配置基金（示例）", "product_type": "FUND", "risk_level": 2, "asset_class": "OTHER", "asset_class_label": "其他", "weight_pct": 7.0, "amount_cny": 73166.8}], "backtest": [{"horizon_years": 1, "available": true, "start_month": "2025-12", "end_month": "2026-11", "months": 12, "cumulative_return_pct": 2.43, "annualized_return_pct": 2.43, "annualized_volatility_pct": 0.34, "max_drawdown_pct": 0.0, "sharpe": 2.77, "positive_month_ratio_pct": 100.0, "used_proxy": true, "proxy_indices": ["IDX_CN_FI_SHORT"]}, {"horizon_years": 2, "available": true, "start_month": "2024-12", "end_month": "2026-11", "months": 24, "cumulative_return_pct": 5.1, "annualized_return_pct": 2.52, "annualized_volatility_pct": 0.24, "max_drawdown_pct": 0.0, "sharpe": 4.21, "positive_month_ratio_pct": 100.0, "used_proxy": true, "proxy_indices": ["IDX_CN_FI_SHORT"]}, {"horizon_years": 3, "available": true, "start_month": "2023-12", "end_month": "2026-11", "months": 36, "cumulative_return_pct": 7.4, "annualized_return_pct": 2.41, "annualized_volatility_pct": 0.2, "max_drawdown_pct": 0.0, "sharpe": 4.43, "positive_month_ratio_pct": 100.0, "used_proxy": true, "proxy_indices": ["IDX_CN_FI_SHORT"]}, {"horizon_years": 4, "available": true, "start_month": "2022-12", "end_month": "2026-11", "months": 48, "cumulative_return_pct": 10.33, "annualized_return_pct": 2.49, "annualized_volatility_pct": 0.21, "max_drawdown_pct": 0.0, "sharpe": 4.65, "positive_month_ratio_pct": 100.0, "used_proxy": true, "proxy_indices": ["IDX_CN_FI_SHORT"]}, {"horizon_years": 5, "available": true, "start_month": "2021-12", "end_month": "2026-11", "months": 60, "cumulative_return_pct": 13.19, "annualized_return_pct": 2.51, "annualized_volatility_pct": 0.28, "max_drawdown_pct": 0.0, "sharpe": 3.55, "positive_month_ratio_pct": 100.0, "used_proxy": true, "proxy_indices": ["IDX_CN_FI_SHORT"]}]}, {"risk_type": "BALANCED", "label": "平衡投资", "risk_level": 3, "max_product_risk": 3, "purpose": "在控制整体波动的前提下兼顾中期目标与长期资本增值，适合教育、养老等中期规划和长期闲钱的平衡增值。", "matched_goals": ["INVESTMENT_GROWTH", "CHILDREN_EDUCATION", "RETIREMENT"], "matched_goal_labels": ["投资增值", "子女教育", "退休计划"], "plan_amount_cny": 1045240.0, "executable": true, "warnings": [], "asset_class_allocation": [{"asset_class": "LIQUIDITY", "label": "流动性资产", "weight_pct": 5.0, "amount_cny": 52262.0, "monthly_view": null}, {"asset_class": "CN_FI", "label": "中国固定收益", "weight_pct": 25.0, "amount_cny": 261310.0, "monthly_view": {"view_code": "NEUTRAL", "view_label": "中性", "summary": "利率低位震荡，票息价值仍在，作为组合稳定器。"}}, {"asset_class": "OS_FI", "label": "海外固定收益", "weight_pct": 15.0, "amount_cny": 156786.0, "monthly_view": {"view_code": "NEGATIVE", "view_label": "谨慎", "summary": "美债利率高位反复，久期维持谨慎。"}}, {"asset_class": "CN_EQ", "label": "中国股票", "weight_pct": 27.0, "amount_cny": 282214.8, "monthly_view": {"view_code": "POSITIVE", "view_label": "看好", "summary": "盈利预期修复叠加政策托底，A 股中期配置价值提升，关注科技与高端制造。"}}, {"asset_class": "OS_EQ", "label": "海外股票", "weight_pct": 23.0, "amount_cny": 240405.2, "monthly_view": {"view_code": "NEUTRAL", "view_label": "中性", "summary": "海外科技股高位分化，估值波动加大，维持均衡配置。"}}, {"asset_class": "OTHER", "label": "其他", "weight_pct": 5.0, "amount_cny": 52262.0, "monthly_view": null}], "theme_allocation": {"basis": "按《全部基金-分类表》主代码页「总分类」归入 7 大主题；仅统计基金类产品槽位，非基金产品不参与；weight_pct 分母为方案金额", "fund_amount_cny": 992978.0, "classified_amount_cny": 0.0, "unclassified_fund_amount_cny": 992978.0, "fund_coverage_pct": 0.0, "total_coverage_pct": 0.0, "items": []}, "product_allocations": [{"product_code": "CASH-001", "product_name": "汇丰现金管理类产品（示例）", "product_type": "CASH", "risk_level": 1, "asset_class": "LIQUIDITY", "asset_class_label": "流动性资产", "weight_pct": 5.0, "amount_cny": 52262.0}, {"product_code": "CNFI-002", "product_name": "汇丰平衡增利债券基金（示例）", "product_type": "FUND", "risk_level": 3, "asset_class": "CN_FI", "asset_class_label": "中国固定收益", "weight_pct": 25.0, "amount_cny": 261310.0}, {"product_code": "OSFI-002", "product_name": "汇丰环球多元债券基金（示例）", "product_type": "FUND", "risk_level": 3, "asset_class": "OS_FI", "asset_class_label": "海外固定收益", "weight_pct": 15.0, "amount_cny": 156786.0}, {"product_code": "CNEQ-002", "product_name": "汇丰沪深300增强基金（示例）", "product_type": "FUND", "risk_level": 3, "asset_class": "CN_EQ", "asset_class_label": "中国股票", "weight_pct": 27.0, "amount_cny": 282214.8}, {"product_code": "OSEQ-001", "product_name": "汇丰全球股票配置基金（示例）", "product_type": "FUND", "risk_level": 3, "asset_class": "OS_EQ", "asset_class_label": "海外股票", "weight_pct": 23.0, "amount_cny": 240405.2}, {"product_code": "OTH-001", "product_name": "汇丰黄金配置基金（示例）", "product_type": "FUND", "risk_level": 2, "asset_class": "OTHER", "asset_class_label": "其他", "weight_pct": 5.0, "amount_cny": 52262.0}], "backtest": [{"horizon_years": 1, "available": true, "start_month": "2025-12", "end_month": "2026-11", "months": 12, "cumulative_return_pct": 3.62, "annualized_return_pct": 3.62, "annualized_volatility_pct": 2.67, "max_drawdown_pct": -2.17, "sharpe": 0.79, "positive_month_ratio_pct": 58.33, "used_proxy": false, "proxy_indices": []}, {"horizon_years": 2, "available": true, "start_month": "2024-12", "end_month": "2026-11", "months": 24, "cumulative_return_pct": 6.16, "annualized_return_pct": 3.03, "annualized_volatility_pct": 3.23, "max_drawdown_pct": -4.27, "sharpe": 0.47, "positive_month_ratio_pct": 54.17, "used_proxy": false, "proxy_indices": []}, {"horizon_years": 3, "available": true, "start_month": "2023-12", "end_month": "2026-11", "months": 36, "cumulative_return_pct": 13.8, "annualized_return_pct": 4.4, "annualized_volatility_pct": 3.81, "max_drawdown_pct": -4.38, "sharpe": 0.76, "positive_month_ratio_pct": 58.33, "used_proxy": false, "proxy_indices": []}, {"horizon_years": 4, "available": true, "start_month": "2022-12", "end_month": "2026-11", "months": 48, "cumulative_return_pct": 25.99, "annualized_return_pct": 5.95, "annualized_volatility_pct": 3.9, "max_drawdown_pct": -5.54, "sharpe": 1.14, "positive_month_ratio_pct": 60.42, "used_proxy": false, "proxy_indices": []}, {"horizon_years": 5, "available": true, "start_month": "2021-12", "end_month": "2026-11", "months": 60, "cumulative_return_pct": 33.39, "annualized_return_pct": 5.93, "annualized_volatility_pct": 4.06, "max_drawdown_pct": -5.63, "sharpe": 1.09, "positive_month_ratio_pct": 60.0, "used_proxy": false, "proxy_indices": []}]}, {"risk_type": "GROWTH", "label": "积极投资", "risk_level": 5, "max_product_risk": 5, "purpose": "承受较高短期波动，以长期资本增值为核心目标，争取跨越周期的较高回报。", "matched_goals": ["INVESTMENT_GROWTH"], "matched_goal_labels": ["投资增值"], "plan_amount_cny": 1045240.0, "executable": true, "warnings": [], "asset_class_allocation": [{"asset_class": "LIQUIDITY", "label": "流动性资产", "weight_pct": 3.0, "amount_cny": 31357.2, "monthly_view": null}, {"asset_class": "CN_FI", "label": "中国固定收益", "weight_pct": 10.0, "amount_cny": 104524.0, "monthly_view": {"view_code": "NEUTRAL", "view_label": "中性", "summary": "利率低位震荡，票息价值仍在，作为组合稳定器。"}}, {"asset_class": "OS_FI", "label": "海外固定收益", "weight_pct": 7.0, "amount_cny": 73166.8, "monthly_view": {"view_code": "NEGATIVE", "view_label": "谨慎", "summary": "美债利率高位反复，久期维持谨慎。"}}, {"asset_class": "CN_EQ", "label": "中国股票", "weight_pct": 35.0, "amount_cny": 365834.0, "monthly_view": {"view_code": "POSITIVE", "view_label": "看好", "summary": "盈利预期修复叠加政策托底，A 股中期配置价值提升，关注科技与高端制造。"}}, {"asset_class": "OS_EQ", "label": "海外股票", "weight_pct": 40.0, "amount_cny": 418096.0, "monthly_view": {"view_code": "NEUTRAL", "view_label": "中性", "summary": "海外科技股高位分化，估值波动加大，维持均衡配置。"}}, {"asset_class": "OTHER", "label": "其他", "weight_pct": 5.0, "amount_cny": 52262.0, "monthly_view": null}], "theme_allocation": {"basis": "按《全部基金-分类表》主代码页「总分类」归入 7 大主题；仅统计基金类产品槽位，非基金产品不参与；weight_pct 分母为方案金额", "fund_amount_cny": 1013882.8, "classified_amount_cny": 365834.0, "unclassified_fund_amount_cny": 648048.8, "fund_coverage_pct": 36.08, "total_coverage_pct": 35.0, "items": [{"theme": "TECH", "label": "科技", "amount_cny": 365834.0, "weight_pct": 35.0}]}, "product_allocations": [{"product_code": "CASH-001", "product_name": "汇丰现金管理类产品（示例）", "product_type": "CASH", "risk_level": 1, "asset_class": "LIQUIDITY", "asset_class_label": "流动性资产", "weight_pct": 3.0, "amount_cny": 31357.2}, {"product_code": "CNFI-003", "product_name": "汇丰增强收益债券基金（示例）", "product_type": "FUND", "risk_level": 3, "asset_class": "CN_FI", "asset_class_label": "中国固定收益", "weight_pct": 10.0, "amount_cny": 104524.0}, {"product_code": "OSFI-003", "product_name": "汇丰环球高收益债券基金（示例）", "product_type": "FUND", "risk_level": 4, "asset_class": "OS_FI", "asset_class_label": "海外固定收益", "weight_pct": 7.0, "amount_cny": 73166.8}, {"product_code": "CNEQ-003", "product_name": "易方达供给改革灵活配置混合C（002910）", "product_type": "FUND", "risk_level": 5, "asset_class": "CN_EQ", "asset_class_label": "中国股票", "weight_pct": 17.0, "amount_cny": 177690.8}, {"product_code": "CNEQ-004", "product_name": "嘉实科技创新混合（007343）", "product_type": "FUND", "risk_level": 5, "asset_class": "CN_EQ", "asset_class_label": "中国股票", "weight_pct": 18.0, "amount_cny": 188143.2}, {"product_code": "OSEQ-002", "product_name": "摩根太平洋科技基金-美元-累计（968063）", "product_type": "FUND", "risk_level": 5, "asset_class": "OS_EQ", "asset_class_label": "海外股票", "weight_pct": 15.0, "amount_cny": 156786.0}, {"product_code": "OSEQ-003", "product_name": "汇丰代客境外理财计划-贝莱德世界能源基金-欧元-累计（IPFD2146）", "product_type": "FUND", "risk_level": 5, "asset_class": "OS_EQ", "asset_class_label": "海外股票", "weight_pct": 15.0, "amount_cny": 156786.0}, {"product_code": "OSEQ-004", "product_name": "汇丰代客境外理财计划-百达保安基金-美元-累计（IPFD8043）", "product_type": "FUND", "risk_level": 4, "asset_class": "OS_EQ", "asset_class_label": "海外股票", "weight_pct": 10.0, "amount_cny": 104524.0}, {"product_code": "OTH-001", "product_name": "汇丰黄金配置基金（示例）", "product_type": "FUND", "risk_level": 2, "asset_class": "OTHER", "asset_class_label": "其他", "weight_pct": 5.0, "amount_cny": 52262.0}], "backtest": [{"horizon_years": 1, "available": true, "start_month": "2025-12", "end_month": "2026-11", "months": 12, "cumulative_return_pct": 8.93, "annualized_return_pct": 8.93, "annualized_volatility_pct": 4.07, "max_drawdown_pct": -2.34, "sharpe": 1.83, "positive_month_ratio_pct": 66.67, "used_proxy": false, "proxy_indices": []}, {"horizon_years": 2, "available": true, "start_month": "2024-12", "end_month": "2026-11", "months": 24, "cumulative_return_pct": 14.61, "annualized_return_pct": 7.05, "annualized_volatility_pct": 3.21, "max_drawdown_pct": -2.34, "sharpe": 1.73, "positive_month_ratio_pct": 70.83, "used_proxy": true, "proxy_indices": ["IDX_CN_EQ"]}, {"horizon_years": 3, "available": true, "start_month": "2023-12", "end_month": "2026-11", "months": 36, "cumulative_return_pct": 20.24, "annualized_return_pct": 6.34, "annualized_volatility_pct": 3.0, "max_drawdown_pct": -2.34, "sharpe": 1.61, "positive_month_ratio_pct": 66.67, "used_proxy": true, "proxy_indices": ["IDX_CN_EQ", "IDX_OS_EQ"]}, {"horizon_years": 4, "available": true, "start_month": "2022-12", "end_month": "2026-11", "months": 48, "cumulative_return_pct": 35.25, "annualized_return_pct": 7.84, "annualized_volatility_pct": 2.73, "max_drawdown_pct": -2.34, "sharpe": 2.32, "positive_month_ratio_pct": 75.0, "used_proxy": true, "proxy_indices": ["IDX_CN_EQ", "IDX_OS_EQ"]}, {"horizon_years": 5, "available": true, "start_month": "2021-12", "end_month": "2026-11", "months": 60, "cumulative_return_pct": 47.76, "annualized_return_pct": 8.12, "annualized_volatility_pct": 3.86, "max_drawdown_pct": -5.73, "sharpe": 1.72, "positive_month_ratio_pct": 70.0, "used_proxy": true, "proxy_indices": ["IDX_CN_EQ", "IDX_OS_EQ"]}]}], "insurance_allocation": {"lifecycle_stage": {"code": "FAMILY_BUILDING", "label": "家庭成长期", "age_min": 30, "age_max": 39, "summary": "家庭责任快速上升，优先补足家庭经济支柱的责任保障，同时为子女教育与退休储备提前布局。"}, "primary_direction": {"role": "FAMILY_RESPONSIBILITY", "label": "家庭责任保障"}, "core_role": "以寿险保额匹配房贷、收入中断与家庭刚性支出，确保家庭经济支柱不在时责任可续。", "priority_directions": [{"priority": 1, "role": "FAMILY_RESPONSIBILITY", "label": "家庭责任保障", "core_role": "以寿险保额匹配房贷、收入中断与家庭刚性支出，确保家庭经济支柱不在时责任可续。", "allowed_insurance_types": ["TERM_HEALTH", "WHOLE_LIFE_ENDOWMENT_CRITICAL"], "allowed_insurance_type_labels": ["定期寿险/健康险", "终身寿险/两全险/重疾险"]}, {"priority": 2, "role": "PROTECTION_BASE", "label": "基础风险保障", "core_role": "以医疗、重疾、意外、定期寿险等保障型工具，用确定的小额保费转移大额不确定风险，守住家庭财务底线。", "allowed_insurance_types": ["TERM_HEALTH", "WHOLE_LIFE_ENDOWMENT_CRITICAL"], "allowed_insurance_type_labels": ["定期寿险/健康险", "终身寿险/两全险/重疾险"]}, {"priority": 3, "role": "EDUCATION_RESERVE", "label": "子女教育储备", "core_role": "用长期确定给付的年金/寿险安排锁定子女教育金支出时点，降低投资波动对刚性目标的影响。", "allowed_insurance_types": ["ANNUITY", "WHOLE_LIFE_ENDOWMENT_CRITICAL"], "allowed_insurance_type_labels": ["年金险", "终身寿险/两全险/重疾险"]}, {"priority": 4, "role": "RETIREMENT_RESERVE", "label": "养老储备", "core_role": "把部分资产转化为与生命等长的确定现金流，补充退休后的生活与医疗支出。", "allowed_insurance_types": ["ANNUITY", "WHOLE_LIFE_ENDOWMENT_CRITICAL"], "allowed_insurance_type_labels": ["年金险", "终身寿险/两全险/重疾险"]}], "recommended_insurance_types": [{"code": "TERM_HEALTH", "label": "定期寿险/健康险"}, {"code": "WHOLE_LIFE_ENDOWMENT_CRITICAL", "label": "终身寿险/两全险/重疾险"}, {"code": "ANNUITY", "label": "年金险"}], "candidate_products": [{"product_code": "INS-TERM-001", "product_name": "汇丰守护定期寿险（示例）", "insurance_type": "TERM_HEALTH", "insurance_type_label": "定期寿险/健康险", "risk_level": 1}, {"product_code": "@E84", "product_name": "都会至臻(2026)终身寿险(分红型)", "insurance_type": "WHOLE_LIFE_ENDOWMENT_CRITICAL", "insurance_type_label": "终身寿险/两全险/重疾险", "risk_level": 1}, {"product_code": "@E85", "product_name": "汇丰汇裕盈家C款终身寿险（分红型）", "insurance_type": "WHOLE_LIFE_ENDOWMENT_CRITICAL", "insurance_type_label": "终身寿险/两全险/重疾险", "risk_level": 1}, {"product_code": "@E82", "product_name": "汇丰汇盈精彩年金保险（分红型）", "insurance_type": "ANNUITY", "insurance_type_label": "年金险", "risk_level": 1}, {"product_code": "@E93", "product_name": "大都会人寿都会长盈(2027)年金保险(分红型)", "insurance_type": "ANNUITY", "insurance_type_label": "年金险", "risk_level": 1}], "disclaimer": "保险配置方向基于年龄、所选财务目标与生命周期规则生成，仅作规划参考，不构成投保建议；实际方案需结合健康状况、家庭责任、现有保单、预算与核保结果综合确定。"}, "monthly_view": {"available": true, "requested_month": "2026-12", "view_month": "2026-12", "fallback": false, "items": [{"scope": "ASSET_CLASS", "target_code": "CN_EQ", "target_label": "中国股票", "view_code": "POSITIVE", "view_label": "看好", "summary": "盈利预期修复叠加政策托底，A 股中期配置价值提升，关注科技与高端制造。", "display_order": 10}, {"scope": "ASSET_CLASS", "target_code": "OS_EQ", "target_label": "海外股票", "view_code": "NEUTRAL", "view_label": "中性", "summary": "海外科技股高位分化，估值波动加大，维持均衡配置。", "display_order": 20}, {"scope": "ASSET_CLASS", "target_code": "CN_FI", "target_label": "中国固定收益", "view_code": "NEUTRAL", "view_label": "中性", "summary": "利率低位震荡，票息价值仍在，作为组合稳定器。", "display_order": 30}, {"scope": "ASSET_CLASS", "target_code": "OS_FI", "target_label": "海外固定收益", "view_code": "NEGATIVE", "view_label": "谨慎", "summary": "美债利率高位反复，久期维持谨慎。", "display_order": 40}, {"scope": "INDUSTRY", "target_code": "TECH", "target_label": "科技", "view_code": "POSITIVE", "view_label": "看好", "summary": "AI 资本开支持续，科技板块景气度相对占优。", "display_order": 50}]}};
+
+/* ======================= 常量与演示数据 ======================= */
+const CLASS_META = [
+  {code:'LIQUIDITY', label:'流动性资产'},
+  {code:'CN_FI', label:'中国固定收益'},
+  {code:'OS_FI', label:'海外固定收益'},
+  {code:'CN_EQ', label:'中国股票'},
+  {code:'OS_EQ', label:'海外股票'},
+  {code:'OTHER', label:'其他'}
+];
+const CLASS_LABEL = Object.fromEntries(CLASS_META.map(c=>[c.code,c.label]));
+const CLASS_COLORS = {LIQUIDITY:'#AEB8C6', CN_FI:'#44546A', OS_FI:'#8FA1B8', CN_EQ:'#DB0011', OS_EQ:'#F58E86', OTHER:'#6B5B4E'};
+const THEME_ORDER = ['科技','周期','消费','制造','基建','金融','医药'];
+const THEME_COLORS = {'科技':'#DB0011','周期':'#E08A4F','消费':'#E3B23C','制造':'#5B8C6A','基建':'#7D9BB8','金融':'#6C7FA0','医药':'#8B6BA8'};
+
+const PROFILE_LABEL = {1:'稳健型',2:'稳健型',3:'平衡型',4:'进取型',5:'激进型'};
+const PROFILE_CODE = {1:'CONSERVATIVE',2:'CONSERVATIVE',3:'BALANCED',4:'GROWTH',5:'AGGRESSIVE'};
+const GOAL_CODES = ['INVESTMENT_GROWTH','CHILDREN_EDUCATION','RETIREMENT','FAMILY_PROTECTION','WEALTH_LEGACY'];
+const GOAL_LABEL = {INVESTMENT_GROWTH:'投资增值', CHILDREN_EDUCATION:'子女教育', RETIREMENT:'退休计划', FAMILY_PROTECTION:'家庭保障', WEALTH_LEGACY:'财富传承'};
+const PLAN_SUITABLE = {
+  CONSERVATIVE:['RETIREMENT','FAMILY_PROTECTION','WEALTH_LEGACY'],
+  BALANCED:['CHILDREN_EDUCATION','RETIREMENT','INVESTMENT_GROWTH'],
+  GROWTH:['INVESTMENT_GROWTH','WEALTH_LEGACY']
+};
+/* 风险画像 → 战略配置（SAA，演示口径，参考 V1 SAA 对比；当前 − 战略 = 差异 pp） */
+const SAA = {
+  CONSERVATIVE:{LIQUIDITY:26, CN_FI:45, OS_FI:12, CN_EQ:8, OS_EQ:4, OTHER:5},
+  BALANCED:{LIQUIDITY:14, CN_FI:30, OS_FI:12, CN_EQ:22, OS_EQ:15, OTHER:7},
+  GROWTH:{LIQUIDITY:8, CN_FI:20, OS_FI:10, CN_EQ:30, OS_EQ:25, OTHER:7},
+  AGGRESSIVE:{LIQUIDITY:5, CN_FI:15, OS_FI:8, CN_EQ:35, OS_EQ:30, OTHER:7}
+};
+const ASSET_TYPES = {
+  CASH:{label:'现金/存款', ac:'LIQUIDITY'},
+  FUND:{label:'基金', ac:'CN_EQ'},
+  WM:{label:'理财产品', ac:'CN_FI'},
+  TRUST:{label:'资管/信托（固收类）', ac:'CN_FI'},
+  BOND:{label:'债券', ac:'CN_FI'},
+  STRUCTURED:{label:'结构性存款', ac:'CN_FI'},
+  INSURANCE:{label:'保险（现金价值）', ac:'OTHER'}
+};
+const PTYPE_LABEL = {FUND:'基金', WM:'理财', BOND:'债券', STRUCTURED:'结构性存款', TRUST:'资管/信托', CASH:'现金/存款', INSURANCE:'保险'};
+const PROXY_NAMES = {
+  IDX_MONEY:'中证货币基金指数（H11025.CSI）',
+  IDX_CN_FI_SHORT:'中债-新综合财富(1年以下)指数（CBA00111.CS）',
+  IDX_CN_FI_MID:'中债-新综合财富(1-3年)指数（CBA00121.CS）',
+  IDX_CN_FI:'中债-新综合财富(总值)指数（CBA00101.CS）',
+  IDX_CONVERTIBLE:'中证可转换债券指数（000832.CSI）',
+  IDX_CN_EQ:'沪深300全收益指数（H00300.CSI）',
+  IDX_OS_EQ:'MSCI 世界指数（人民币口径）',
+  IDX_OS_FI:'中债-投资级中资美元债指数（财富，折人民币）',
+  IDX_INSURANCE_CASH:'保险现金价值派生代理（中证货币基金指数 + 1%/年，近似参考值）'
+};
+const PLAN_THEME_SPEC = {
+  CONSERVATIVE:{map:{'消费':3,'制造':3,'金融':2}, coverage:8},
+  BALANCED:{map:{'科技':16,'消费':7,'制造':6,'医药':4,'金融':4,'周期':3,'基建':2}, coverage:42},
+  GROWTH:{map:{'科技':28,'制造':14,'消费':9,'医药':8,'金融':5,'周期':4,'基建':2}, coverage:70}
+};
+const MOCK_BT = {
+  LIQUIDITY:{cum:[1.8,3.65,5.5,7.4,9.5], vol:0.2, mdd:0},
+  CN_FI:{cum:[2.4,4.9,7.6,10.6,13.5], vol:0.8, mdd:-0.6},
+  OS_FI:{cum:[1.2,2.8,5.1,8.2,11.5], vol:2.8, mdd:-2.1},
+  CN_EQ:{cum:[8.5,13.2,19.0,30.5,40.2], vol:12.5, mdd:-9.5},
+  OS_EQ:{cum:[10.2,16.0,24.5,38.0,50.5], vol:14.2, mdd:-11.8},
+  OTHER:{cum:[3.0,6.2,9.8,15.5,21.0], vol:5.2, mdd:-4.2}
+};
+const H_START = ['2025-12','2024-12','2023-12','2022-12','2021-12'];
+
+const PRESET = {
+  name:'陈女士', age:38, bank:785240, other:260000, riskLevel:3,
+  holdings:[
+    {type:'FUND', amount:345240},
+    {type:'WM', amount:270000},
+    {type:'TRUST', amount:150000},
+    {type:'BOND', amount:50000},
+    {type:'STRUCTURED', amount:30000},
+    {type:'INSURANCE', amount:80000},
+    {type:'CASH', amount:120000}
+  ],
+  goals:['INVESTMENT_GROWTH','CHILDREN_EDUCATION','RETIREMENT'],
+  direction:'INVEST',
+  extra:{inv_horizon:'3–5年', inv_loss:'10%–20%', inv_liq:'长期不用', edu_age:10, edu_stage:'国内本科', edu_year:2033, edu_goal:600000, ret_age:60, ret_monthly:12000, ret_saved:300000}
+};
+
+/* 保险规则（沿用既有 v2 §6） */
+const STAGES = [
+  {code:'EARLY_CAREER', label:'青年起步期', min:18, max:29, summary:'收入起步、责任较轻，先建保障底仓，再逐步开启长期储备。', order:['PROTECTION_BASE','FAMILY_RESPONSIBILITY','EDUCATION_RESERVE','RETIREMENT_RESERVE','LEGACY']},
+  {code:'FAMILY_BUILDING', label:'家庭成长期', min:30, max:39, summary:'家庭责任快速上升，优先补足家庭经济支柱的责任保障，同时为子女教育与退休储备提前布局。', order:['FAMILY_RESPONSIBILITY','PROTECTION_BASE','EDUCATION_RESERVE','RETIREMENT_RESERVE','LEGACY']},
+  {code:'FAMILY_MATURITY', label:'家庭成熟期', min:40, max:49, summary:'收入与资产高峰，养老紧迫性上升，兼顾教育、养老与保障。', order:['RETIREMENT_RESERVE','FAMILY_RESPONSIBILITY','EDUCATION_RESERVE','PROTECTION_BASE','LEGACY']},
+  {code:'PRE_RETIREMENT', label:'准退休期', min:50, max:59, summary:'退休临近，重点是确定养老现金流与有序传承，同时维持健康/寿险保障。', order:['RETIREMENT_RESERVE','LEGACY','PROTECTION_BASE','FAMILY_RESPONSIBILITY','EDUCATION_RESERVE']},
+  {code:'RETIREMENT', label:'退休颐养期', min:60, max:80, summary:'以养老现金流、医疗护理与传承为核心，强调确定性与流动性。', order:['RETIREMENT_RESERVE','LEGACY','PROTECTION_BASE','FAMILY_RESPONSIBILITY','EDUCATION_RESERVE']}
+];
+const TYPE_LABELS = {TERM_HEALTH:'定期寿险/健康险', WHOLE_LIFE_ENDOWMENT_CRITICAL:'终身寿险/两全险/重疾险', ANNUITY:'年金险', UNIT_LINKED:'投连险'};
+const ROLES = {
+  PROTECTION_BASE:{code:'PROTECTION_BASE', label:'基础风险保障', core:'以医疗、重疾、意外、定期寿险等保障型工具，用确定的小额保费转移大额不确定风险，守住家庭财务底线。', types:['TERM_HEALTH','WHOLE_LIFE_ENDOWMENT_CRITICAL'], always:true},
+  FAMILY_RESPONSIBILITY:{code:'FAMILY_RESPONSIBILITY', label:'家庭责任保障', core:'以寿险保额匹配房贷、收入中断与家庭刚性支出，确保家庭经济支柱不在时责任可续。', types:['TERM_HEALTH','WHOLE_LIFE_ENDOWMENT_CRITICAL'], ageRange:[25,59], goals:['FAMILY_PROTECTION']},
+  EDUCATION_RESERVE:{code:'EDUCATION_RESERVE', label:'子女教育储备', core:'用长期确定给付的年金/寿险安排锁定子女教育金支出时点，降低投资波动对刚性目标的影响。', types:['ANNUITY','WHOLE_LIFE_ENDOWMENT_CRITICAL'], goals:['CHILDREN_EDUCATION']},
+  RETIREMENT_RESERVE:{code:'RETIREMENT_RESERVE', label:'养老储备', core:'把部分资产转化为与生命等长的确定现金流，补充退休后的生活与医疗支出。', types:['ANNUITY','WHOLE_LIFE_ENDOWMENT_CRITICAL'], ageMin:40, goals:['RETIREMENT']},
+  LEGACY:{code:'LEGACY', label:'财富传承', core:'通过终身寿险等工具实现资产定向、确定、低摩擦传承，兼顾资产隔离与流动性安排。', types:['WHOLE_LIFE_ENDOWMENT_CRITICAL','ANNUITY'], ageMin:50, goals:['WEALTH_LEGACY']}
+};
+
+/* 配置目标 → 必要信息（需求文档 6.2 映射表） */
+const GOAL_FIELDS = {
+  INVESTMENT_GROWTH:[
+    {key:'inv_horizon', label:'计划投资期限', type:'select', options:['1年以内','1–3年','3–5年','5年以上'], def:'3–5年', req:true},
+    {key:'inv_loss', label:'可承受的最大亏损', type:'select', options:['5%以内','5%–10%','10%–20%','20%以上'], def:'10%–20%', req:true},
+    {key:'inv_liq', label:'资金流动性要求', type:'select', options:['随时可用','可部分锁定','长期不用'], def:'长期不用', req:true}
+  ],
+  CHILDREN_EDUCATION:[
+    {key:'edu_age', label:'子女当前年龄', type:'number', unit:'岁', def:10, req:true},
+    {key:'edu_stage', label:'目标教育阶段 / 去向', type:'select', options:['国内本科','海外本科','海外中学','研究生','其他'], def:'国内本科', req:true},
+    {key:'edu_year', label:'预计用款年份', type:'number', unit:'年', def:2033, req:true},
+    {key:'edu_goal', label:'目标教育金总额', type:'number', unit:'元', def:600000, req:false}
+  ],
+  RETIREMENT:[
+    {key:'ret_age', label:'期望退休年龄', type:'number', unit:'岁', def:60, req:true},
+    {key:'ret_monthly', label:'退休后每月目标支出', type:'number', unit:'元/月', def:12000, req:true},
+    {key:'ret_saved', label:'已有养老储备', type:'number', unit:'元', def:300000, req:false}
+  ],
+  FAMILY_PROTECTION:[
+    {key:'fam_marriage', label:'婚姻状况', type:'select', options:['已婚','未婚','其他'], def:'已婚', req:true},
+    {key:'fam_children', label:'子女数量', type:'number', unit:'个', def:1, req:true},
+    {key:'fam_elders', label:'需赡养老人数', type:'number', unit:'位', def:2, req:true},
+    {key:'fam_income', label:'家庭年收入', type:'number', unit:'元/年', def:400000, req:true},
+    {key:'fam_debt', label:'家庭负债余额', type:'number', unit:'元（无则填 0）', def:800000, req:true},
+    {key:'fam_premium', label:'年保费预算', type:'number', unit:'元/年', def:30000, req:true},
+    {key:'fam_policy', label:'现有保单及保额', type:'text', def:'年金险 1 份（现金价值 8 万元）', req:false}
+  ],
+  WEALTH_LEGACY:[
+    {key:'leg_targets', label:'传承对象及人数', type:'select', options:['配偶与子女（2人）','子女（1人）','其他'], def:'配偶与子女（2人）', req:true},
+    {key:'leg_time', label:'期望传承时点', type:'select', options:['身故传承','计划年份：2045 年','暂不确定'], def:'计划年份：2045 年', req:true},
+    {key:'leg_assets', label:'现有资产主要形态及权属', type:'select', options:['现金存款、房产、保单','企业股权','以金融资产为主'], def:'现金存款、房产、保单', req:false},
+    {key:'leg_way', label:'意向传承方式', type:'select', options:['保单','信托','遗嘱','未定'], def:'保单', req:false}
+  ]
+};
+
+/* ======================= 工具函数 ======================= */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => Array.from(r.querySelectorAll(s));
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function r2(v){ return Math.round((Number(v)+Number.EPSILON)*100)/100; }
+function fmt(v){ return '¥' + (Number(v)||0).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmt0(v){ return '¥' + Math.round(Number(v)||0).toLocaleString('zh-CN'); }
+function pct(v,d=2){ return (Number(v)||0).toFixed(d) + '%'; }
+function signed(v,d=2){ const n=Number(v)||0; return (n>0?'+':'') + n.toFixed(d); }
+
+function donut(items, centerTop, centerBot, size=168){
+  const total = items.reduce((s,x)=>s+(+x.weight_pct||0),0) || 100;
+  const r=42, C=2*Math.PI*r; let off=0;
+  const segs = items.filter(x=>(+x.weight_pct||0)>0).map(x=>{
+    const len = C * (+x.weight_pct/total);
+    const seg = `<circle cx="60" cy="60" r="${r}" fill="none" stroke="${x.color||'#999'}" stroke-width="20" stroke-dasharray="${len.toFixed(3)} ${(C-len).toFixed(3)}" stroke-dashoffset="${(-off).toFixed(3)}" transform="rotate(-90 60 60)"><title>${esc(x.label)} ${(+x.weight_pct).toFixed(2)}%</title></circle>`;
+    off += len; return seg;
+  }).join('');
+  return `<svg class="donut" viewBox="0 0 120 120" width="${size}" height="${size}">${segs}<circle cx="60" cy="60" r="27" fill="#fff"/><text x="60" y="57" text-anchor="middle" class="d-c1">${esc(centerTop||'')}</text><text x="60" y="70" text-anchor="middle" class="d-c2">${esc(centerBot||'')}</text></svg>`;
+}
+
+/* ======================= 状态 ======================= */
+let state = {entry:null, name:'', age:'', bank:'', other:'', riskLevel:3, holdings:[], goals:[], direction:'INVEST', extra:{}, selectedPlanType:null};
+let currentModel = null;
+
+/* ======================= 入口与表单 ======================= */
+function showScreen(name){
+  $('#screen-entry').hidden = name !== 'entry';
+  $('#screen-form').hidden = name !== 'form';
+  $('#screen-report').hidden = name !== 'report';
+  $$('#top-steps span').forEach(sp=>sp.classList.toggle('active', sp.getAttribute('data-step') === name));
+  $('#btn-restart').hidden = name === 'entry';
+  window.scrollTo(0,0);
+}
+
+function syncGoalCards(){ $$('.goal-card').forEach(c=>c.classList.toggle('selected', state.goals.includes(c.dataset.goal))); }
+function syncDirCards(){ $$('.dir-card').forEach(c=>c.classList.toggle('selected', c.dataset.dir === state.direction)); }
+
+function renderHoldings(){
+  const wrap = $('#holdings-rows');
+  wrap.innerHTML = state.holdings.map((h,i)=>`<div class="hrow">
+    <select class="h-type" data-i="${i}">${Object.keys(ASSET_TYPES).map(t=>`<option value="${t}" ${h.type===t?'selected':''}>${ASSET_TYPES[t].label}</option>`).join('')}</select>
+    <input class="h-amount" data-i="${i}" type="number" min="0" step="100" placeholder="金额（元）" value="${h.amount===''||h.amount==null?'':h.amount}">
+    <button class="h-del" data-i="${i}" type="button" title="删除该行">×</button>
+  </div>`).join('');
+  $('#holdings-empty').hidden = state.holdings.length > 0;
+  updateHoldingsNote();
+}
+
+function updateHoldingsNote(){
+  const el = $('#holdings-note');
+  if(!state.holdings.length){ el.hidden = true; el.innerHTML = ''; return; }
+  const sum = state.holdings.reduce((s,h)=>s + (Number(h.amount)||0), 0);
+  const total = (Number(state.bank)||0) + (Number(state.other)||0);
+  el.hidden = false;
+  el.innerHTML = `资产明细合计 <b>${fmt(sum)}</b>` + (Math.abs(sum-total) > 1 ? ` <span style="color:#8A5A10">（与“需要配置的资产”相差 ${fmt(Math.abs(total-sum))}；按既有口径以持仓市值合计为准）</span>` : '');
+  $('#f-total-note').textContent = state.holdings.length ? `资产明细合计 ${fmt(sum)}` : '未填写资产类型，默认全部为现金资产';
+}
+
+function updateTotal(){
+  const bank = Number($('#f-bank').value)||0;
+  const other = Number($('#f-other').value)||0;
+  state.bank = bank; state.other = other;
+  $('#f-total').textContent = fmt(bank + other);
+  updateHoldingsNote();
+}
+
+function fillPreset(){
+  state = {entry:'entry1', name:PRESET.name, age:PRESET.age, bank:PRESET.bank, other:PRESET.other, riskLevel:PRESET.riskLevel,
+    holdings:PRESET.holdings.map(h=>({...h})), goals:[...PRESET.goals], direction:PRESET.direction, extra:{...PRESET.extra}, selectedPlanType:null};
+  $('#f-name').value = state.name; $('#f-age').value = state.age; $('#f-bank').value = state.bank; $('#f-other').value = state.other; $('#f-risk').value = state.riskLevel;
+  syncGoalCards(); syncDirCards(); renderHoldings(); updateTotal(); hideFormError();
+  $('#flow-source-tag').textContent = '入口一 · 已带入客户信息（陈女士 · 小智客户号 C0001）';
+  $('#form-note').textContent = '已从小智客户页面带入客户有效信息并预填样例值，可直接点击“生成财富检视”。';
+}
+
+function fillManual(){
+  state = {entry:'entry2', name:'', age:'', bank:'', other:'', riskLevel:3, holdings:[], goals:[], direction:'INVEST', extra:{}, selectedPlanType:null};
+  $('#f-name').value = ''; $('#f-age').value = ''; $('#f-bank').value = ''; $('#f-other').value = ''; $('#f-risk').value = '3';
+  syncGoalCards(); syncDirCards(); renderHoldings(); updateTotal(); hideFormError();
+  $('#flow-source-tag').textContent = '入口二 · 手动填写（无客户信息）';
+  $('#form-note').textContent = '演示页可只填 4 项必输项后点击“生成财富检视”，会弹窗补充必要信息（已预填示例值）；也可点击右上角“填入演示值”。';
+}
+
+function fillManualDemo(){
+  state = {entry:'entry2', name:'张女士', age:45, bank:600000, other:400000, riskLevel:2, holdings:[], goals:['RETIREMENT','FAMILY_PROTECTION'], direction:'INVEST', extra:{}, selectedPlanType:null};
+  $('#f-name').value = state.name; $('#f-age').value = state.age; $('#f-bank').value = state.bank; $('#f-other').value = state.other; $('#f-risk').value = state.riskLevel;
+  syncGoalCards(); syncDirCards(); renderHoldings(); updateTotal(); hideFormError();
+  $('#flow-source-tag').textContent = '入口二 · 手动填写（演示值：张女士 · 45 岁 · 全现金）';
+  $('#form-note').textContent = '已填入演示值（未填资产类型 → 默认全部为现金资产）；可直接点击“生成财富检视”。';
+}
+
+function showFormError(msg){
+  const el = $('#form-error');
+  el.textContent = msg; el.hidden = false;
+  el.scrollIntoView({behavior:'smooth', block:'center'});
+}
+function hideFormError(){ $('#form-error').hidden = true; }
+
+function handleGenerateClick(){
+  hideFormError();
+  state.name = ($('#f-name').value||'').trim();
+  state.age = Number($('#f-age').value);
+  state.bank = Number($('#f-bank').value)||0;
+  state.other = Number($('#f-other').value)||0;
+  state.riskLevel = Number($('#f-risk').value)||3;
+  const errs = [];
+  if(!state.name) errs.push('请填写客户姓名');
+  if(!Number.isFinite(state.age) || state.age < 18 || state.age > 80) errs.push('年龄需为 18–80 之间的整数');
+  if(state.bank + state.other <= 0) errs.push('需要配置的资产（我行 + 他行）需大于 0');
+  if(!state.goals.length) errs.push('请至少选择一个配置目标（1–5 个）');
+  if(state.holdings.some(h=>Number(h.amount) <= 0)) errs.push('资产明细每行需填写大于 0 的金额（或删除该行）');
+  if(errs.length){ showFormError(errs.join('；')); return; }
+  state.holdings = state.holdings.filter(h=>Number(h.amount) > 0);
+  state.selectedPlanType = null;
+  openGoalModal();
+}
+
+/* ======================= 弹窗 ======================= */
+function openGoalModal(){
+  const goals = state.goals;
+  if(!goals.length) return;
+  const html = goals.map(g=>{
+    const fields = GOAL_FIELDS[g] || [];
+    const fhtml = fields.map(f=>{
+      const val = (state.extra[f.key] !== undefined && state.extra[f.key] !== null && state.extra[f.key] !== '') ? state.extra[f.key] : f.def;
+      let input;
+      if(f.type === 'select'){
+        input = `<select data-mkey="${f.key}">${f.options.map(o=>`<option ${String(o)===String(val)?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+      } else if(f.type === 'number'){
+        input = `<input data-mkey="${f.key}" type="number" value="${esc(val)}">`;
+      } else {
+        input = `<input data-mkey="${f.key}" type="text" value="${esc(val)}">`;
+      }
+      return `<label class="field"><span>${esc(f.label)}${f.req?' <em>*</em>':''}${f.unit?` <small>（${esc(f.unit)}）</small>`:''}</span>${input}</label>`;
+    }).join('');
+    return `<div class="mg-group"><div class="mg-title"><span class="tag red">${GOAL_LABEL[g]}</span> 必要信息</div><div class="mg-fields">${fhtml}</div></div>`;
+  }).join('');
+  $('#modal-body').innerHTML = html;
+  $('#modal-sub').textContent = goals.length > 1
+    ? `已按所选 ${goals.length} 个目标比对已有信息，以下为所缺必要信息（演示已预填示例值，可直接确认）`
+    : '已比对已有信息，以下为该目标所缺必要信息（演示已预填示例值，可直接确认）';
+  $('#modal').hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+function closeModal(){ $('#modal').hidden = true; document.body.style.overflow = ''; }
+function confirmModal(){
+  $$('#modal-body [data-mkey]').forEach(el=>{
+    state.extra[el.dataset.mkey] = el.type === 'number' ? Number(el.value) : el.value;
+  });
+  closeModal();
+  generateReport();
+}
+
+/* ======================= 数据构建 ======================= */
+function profileCode(level){ return PROFILE_CODE[level] || 'BALANCED'; }
+
+function mockBacktest(wByClass){
+  return [1,2,3,4,5].map((h,i)=>{
+    let cum=0, vol=0, mdd=0;
+    Object.entries(wByClass).forEach(([k,wt])=>{
+      const m = MOCK_BT[k]; if(!m) return;
+      cum += wt*m.cum[i]; vol += wt*m.vol; mdd += wt*m.mdd;
+    });
+    const ann = (Math.pow(1 + cum/100, 1/h) - 1) * 100;
+    return {horizon_years:h, available:true, start_month:H_START[i], end_month:'2026-11', months:12*h,
+      cumulative_return_pct:r2(cum), annualized_return_pct:r2(ann), annualized_volatility_pct:r2(vol), max_drawdown_pct:r2(mdd),
+      sharpe: vol>0 ? r2((ann-1.5)/vol) : null, positive_month_ratio_pct:Math.max(20, Math.min(95, r2(50 + cum*0.6))),
+      used_proxy:true, proxy_indices:[], demo:true};
+  });
+}
+
+function buildCurrent(st){
+  const totalForm = (Number(st.bank)||0) + (Number(st.other)||0);
+  const rows = (st.holdings||[]).filter(r=>Number(r.amount) > 0);
+  const rowsSum = rows.reduce((s,r)=>s + Number(r.amount), 0);
+  const isPreset = st.entry === 'entry1' && Math.abs(totalForm - 1045240) < 1 && Math.abs(rowsSum - 1045240) < 1 && Number(st.age) === 38;
+  if(isPreset){
+    const ch = SAMPLE.current_holdings;
+    return {
+      source:'HOLDINGS', total:ch.total_market_value_cny,
+      items:ch.items.map(it=>({name:it.name, code:it.code||'—', typeLabel:it.product_type_label, product_type:it.product_type, currency:it.currency, value:it.market_value_cny, weight_pct:it.weight_pct, asset_class:it.asset_class, asset_class_label:it.asset_class_label, theme:it.theme, theme_label:it.theme_label, valuation:it.valuation})),
+      ac:ch.asset_class_allocation.map(a=>({...a})),
+      currency:ch.currency_allocation.map(c=>({...c})),
+      theme:ch.theme_allocation,
+      backtest:ch.backtest.map(b=>({...b})),
+      note:'小智反显持仓 · 8 项 · 合计 ' + fmt(ch.total_market_value_cny),
+      isSample:true
+    };
+  }
+  if(!rows.length){
+    return {
+      source:'CASH_ONLY', total:totalForm,
+      items:[{name:'现金/存款（未录入其他持仓）', code:'CASH-AUTO', typeLabel:'现金/存款', product_type:'CASH', currency:'CNY', value:totalForm, weight_pct:100, asset_class:'LIQUIDITY', asset_class_label:'流动性资产', theme:null, theme_label:null, valuation:'未录入其他持仓，按现金资产处理'}],
+      ac:[{asset_class:'LIQUIDITY', label:'流动性资产', weight_pct:100, amount_cny:r2(totalForm)}],
+      currency:[{currency:'CNY', amount_cny:r2(totalForm), weight_pct:100}],
+      theme:null,
+      backtest:mockBacktest({LIQUIDITY:1}),
+      note:'仅录入可投资资产（按现金持有处理）· 1 项'
+    };
+  }
+  const items = rows.map(r=>{
+    const t = ASSET_TYPES[r.type]; const amount = Number(r.amount);
+    return {name:t.label, code:'—', typeLabel:t.label, product_type:r.type, currency:'CNY', value:r2(amount), weight_pct:0, asset_class:t.ac, asset_class_label:CLASS_LABEL[t.ac], theme:null, theme_label:null, valuation:'按录入金额（演示口径）'};
+  });
+  const total = items.reduce((s,x)=>s+x.value, 0);
+  items.forEach(it=>{ it.weight_pct = r2(it.value/total*100); });
+  const acMap = {}; items.forEach(it=>{ acMap[it.asset_class] = (acMap[it.asset_class]||0) + it.value; });
+  const ac = CLASS_META.filter(c=>acMap[c.code] > 0).map(c=>({asset_class:c.code, label:c.label, amount_cny:r2(acMap[c.code]), weight_pct:r2(acMap[c.code]/total*100)}));
+  const wByClass = {}; CLASS_META.forEach(c=>{ wByClass[c.code] = (acMap[c.code]||0)/total; });
+  const fundAmt = items.filter(x=>x.product_type === 'FUND').reduce((s,x)=>s+x.value, 0);
+  const theme = fundAmt > 0 ? {fund_market_value_cny:fundAmt, classified_market_value_cny:0, unclassified_fund_amount_cny:fundAmt, fund_coverage_pct:0, total_coverage_pct:0, items:[]} : null;
+  return {source:'HOLDINGS', total:r2(total), items, ac, currency:[{currency:'CNY', amount_cny:r2(total), weight_pct:100}], theme, backtest:mockBacktest(wByClass), note:'已录入当前持仓（简化录入 · 演示估算）'};
+}
+
+function demoTheme(riskType, amount){
+  const spec = PLAN_THEME_SPEC[riskType] || PLAN_THEME_SPEC.BALANCED;
+  const items = THEME_ORDER.map(label=>{ const w = spec.map[label] || 0; return {theme:label, label, weight_pct:w, amount_cny:r2(amount*w/100)}; });
+  return {items, coverage:spec.coverage, total_coverage_pct:spec.coverage, fund_coverage_pct:100, unclassified_fund_amount_cny:r2(amount*(100-spec.coverage)/100), demo:true};
+}
+
+function buildPlans(st, total){
+  const growthOk = Number(st.age) >= 18 && Number(st.age) <= 55 && total >= 50000 && st.goals.some(g=>['INVESTMENT_GROWTH','CHILDREN_EDUCATION','RETIREMENT','WEALTH_LEGACY'].includes(g));
+  return SAMPLE.investment_plans.filter(p=>p.risk_type !== 'GROWTH' || growthOk).map(p=>{
+    const amount = r2(total);
+    const matched = (st.goals||[]).filter(g=>(PLAN_SUITABLE[p.risk_type]||[]).includes(g));
+    return {...p,
+      plan_amount_cny:amount,
+      asset_class_allocation:p.asset_class_allocation.map(a=>({...a, amount_cny:r2(amount*a.weight_pct/100)})),
+      product_allocations:p.product_allocations.map(x=>({...x, amount_cny:r2(amount*x.weight_pct/100)})),
+      theme_allocation:demoTheme(p.risk_type, amount),
+      matched_goals:matched,
+      matched_goal_labels:matched.map(g=>GOAL_LABEL[g])
+    };
+  });
+}
+
+function defaultPlanType(riskLevel, availableTypes){
+  let pref = riskLevel <= 2 ? 'CONSERVATIVE' : riskLevel === 3 ? 'BALANCED' : 'GROWTH';
+  if(!availableTypes.includes(pref)) pref = availableTypes.includes('BALANCED') ? 'BALANCED' : 'CONSERVATIVE';
+  return pref;
+}
+
+function buildArchitecture(st, primary, stage){
+  const name = st.name || '客户';
+  const ex = st.extra || {};
+  let theme, owner, insured, beneficiary, note;
+  switch(primary.code){
+    case 'EDUCATION_RESERVE':
+      theme = '子女教育 · 教育金储备主题';
+      owner = `${name}（本人）`;
+      insured = `子女${ex.edu_age ? `（${ex.edu_age} 岁）` : ''}`;
+      beneficiary = '子女（教育金领取人）';
+      note = '以父母为投保人、子女为被保险人，用年金/终身寿险的确定给付锁定教育金支出时点。';
+      break;
+    case 'RETIREMENT_RESERVE':
+      theme = '养老规划 · 退休现金流主题';
+      owner = `${name}（本人）`;
+      insured = `${name}（本人）`;
+      beneficiary = '本人（生存金领取人）';
+      note = '以本人为投保人与被保险人，把部分资产转化为与生命等长的确定现金流，身故金可指定子女。';
+      break;
+    case 'LEGACY':
+      theme = '财富传承 · 定向传承主题';
+      owner = `${name}（本人）`;
+      insured = `${name}（本人）`;
+      beneficiary = (ex.leg_targets ? String(ex.leg_targets).replace('与','、') : '指定子女');
+      note = '通过终身寿险等工具实现资产定向、确定传承，受益人及比例可按意愿指定。';
+      break;
+    case 'FAMILY_RESPONSIBILITY':
+      theme = '家庭责任 · 经济支柱保障主题';
+      owner = `${name}（本人）`;
+      insured = `${name}（家庭经济支柱）`;
+      beneficiary = '配偶 / 子女（指定受益）';
+      note = '以寿险保额匹配房贷与家庭刚性支出，确保经济支柱不在时家庭责任可续。';
+      break;
+    default:
+      theme = '基础保障 · 风险兜底主题';
+      owner = `${name}（本人）`;
+      insured = `${name}（本人）`;
+      beneficiary = '本人（医疗/重疾金）/ 法定';
+      note = '用确定的小额保费转移大额不确定风险，优先守住家庭财务底线。';
+  }
+  return {theme, owner, insured, beneficiary, note};
+}
+
+function insuranceReason(st, ins, cur){
+  const goalLabels = (st.goals||[]).map(g=>GOAL_LABEL[g]).join('、') || '—';
+  const insVal = cur.items.filter(i=>i.product_type === 'INSURANCE' || (i.typeLabel||'').includes('保险')).reduce((s,i)=>s+i.value, 0);
+  const holdingNote = insVal > 0
+    ? `当前持仓中保险类资产现金价值 ${fmt0(insVal)}（占比 ${pct(insVal/cur.total*100,2)}），保障是否充足需结合保额与家庭责任评估。`
+    : '当前未录入保险类持仓，保障是否充足需结合家庭责任与现有保单评估。';
+  return `${st.name}当前 ${st.age} 岁，处于「${ins.stage.label}」（${ins.stage.min}–${ins.stage.max} 岁）：${ins.stage.summary} 结合所选配置目标（${goalLabels}），按“生命周期阶段 × 目标触发”规则，将「${ins.primary.label}」列为当下最重要的配置方向。${holdingNote}`;
+}
+
+function buildInsurance(st, cur){
+  const age = Number(st.age) || 30;
+  const goals = st.goals || [];
+  const stage = STAGES.find(x=>age >= x.min && age <= x.max) || STAGES[0];
+  const dirs = stage.order.map(code=>({...ROLES[code]})).filter(r=>{
+    if(r.always) return true;
+    if(r.goals && r.goals.some(g=>goals.includes(g))) return true;
+    if(r.ageMin != null && age >= r.ageMin) return true;
+    if(r.ageRange && age >= r.ageRange[0] && age <= r.ageRange[1]) return true;
+    return false;
+  }).map((r,i)=>({priority:i+1, ...r}));
+  const primary = dirs[0];
+  const typeCodes = [];
+  dirs.forEach(d=>d.types.forEach(t=>{ if(!typeCodes.includes(t)) typeCodes.push(t); }));
+  const cands = [];
+  typeCodes.forEach(t=>{ SAMPLE.insurance_allocation.candidate_products.filter(c=>c.insurance_type === t).slice(0,2).forEach(c=>cands.push(c)); });
+  const arch = buildArchitecture(st, primary, stage);
+  const ins = {stage, directions:dirs, primary, core_role:primary.core, types:typeCodes.map(t=>({code:t, label:TYPE_LABELS[t]})), candidates:cands.slice(0,8), disclaimer:SAMPLE.insurance_allocation.disclaimer, arch};
+  ins.reason = insuranceReason(st, ins, cur);
+  return ins;
+}
+
+function buildGoalAssociations(st, cur){
+  const m = {}; cur.ac.forEach(a=>{ m[a.asset_class] = a.weight_pct; });
+  const eq = (m.CN_EQ||0) + (m.OS_EQ||0), fi = (m.CN_FI||0) + (m.OS_FI||0), liq = m.LIQUIDITY||0;
+  const ex = st.extra || {};
+  const insVal = cur.items.filter(i=>i.product_type === 'INSURANCE' || (i.typeLabel||'').includes('保险')).reduce((s,i)=>s+i.value, 0);
+  const out = [];
+  (st.goals||[]).forEach(g=>{
+    if(g === 'INVESTMENT_GROWTH'){
+      const ok = eq >= 20;
+      out.push({goal:GOAL_LABEL[g], tone:ok?'ok':'warn', status:ok?'基本匹配':'有提升空间',
+        text:`当前权益类资产合计 ${eq.toFixed(2)}%，${ok?'具备一定长期增值弹性':'增值弹性有限'}；固收类占 ${fi.toFixed(2)}%、流动性资产占 ${liq.toFixed(2)}%，${ok?'可结合投资期限保持均衡配置。':'可结合投资期限适度提升权益类配置。'}`});
+    } else if(g === 'CHILDREN_EDUCATION'){
+      const age = ex.edu_age != null ? ex.edu_age : 10;
+      const year = ex.edu_year || 2033;
+      const yrs = Number(year) - 2026;
+      const ok = yrs >= 5;
+      out.push({goal:GOAL_LABEL[g], tone:ok?'ok':'warn', status:ok?'基本匹配':'期限偏紧',
+        text:`子女 ${age} 岁，目标阶段「${ex.edu_stage||'国内本科'}」，预计 ${year} 年用款（约 ${yrs} 年后）；当前固收+流动性资产占比 ${(fi+liq).toFixed(2)}%，${ok?'与中期刚性支出基本匹配，可用教育年金/定投进一步锁定教育金。':'准备周期偏短，建议提高流动性资产与确定性给付工具占比。'}`});
+    } else if(g === 'RETIREMENT'){
+      const ra = Number(ex.ret_age) || 60;
+      const yrs = ra - Number(st.age || 30);
+      const ok = yrs >= 10;
+      out.push({goal:GOAL_LABEL[g], tone:ok?'ok':'warn', status:ok?'基本匹配':'需加快储备',
+        text:`距期望退休年龄 ${ra} 岁约 ${yrs} 年，当前权益+固收结构${ok?'可承载长期养老储备':'准备期偏短，需提高储备比例'}；${ex.ret_saved ? `已有养老储备 ${fmt0(ex.ret_saved)}，` : ''}可结合年金等工具补充退休后的确定现金流。`});
+    } else if(g === 'FAMILY_PROTECTION'){
+      out.push({goal:GOAL_LABEL[g], tone:'warn', status:'需关注',
+        text:`当前保险类持仓按现金价值计 ${fmt0(insVal)}（占 ${pct(cur.total ? insVal/cur.total*100 : 0,2)}）；建议结合家庭年收入、负债与现有保单，核查寿险/健康险保额与家庭责任是否匹配。`});
+    } else if(g === 'WEALTH_LEGACY'){
+      out.push({goal:GOAL_LABEL[g], tone:'warn', status:'需规划',
+        text:'当前持仓以金融资产为主，尚无定向传承安排；可结合终身寿险等工具，通过投保人、被保险人、受益人的架构设计明确传承对象与比例。'});
+    }
+  });
+  return out;
+}
+
+function buildRisks(st, cur, m, code){
+  const eq = (m.CN_EQ||0) + (m.OS_EQ||0), os = (m.OS_FI||0) + (m.OS_EQ||0), liq = m.LIQUIDITY||0;
+  const maxC = CLASS_META.map(c=>({...c, w:m[c.code]||0})).sort((a,b)=>b.w-a.w)[0];
+  const risks = [];
+  if(maxC && maxC.w >= 40) risks.push({title:'资产类别集中', level:'中', text:`${maxC.label}占比 ${maxC.w.toFixed(2)}%，单一资产类别集中度偏高；该类资产波动时将显著影响组合表现。`});
+  if(liq < 10) risks.push({title:'流动性缓冲不足', level:'高', text:`流动性资产占比 ${liq.toFixed(2)}%，低于 10% 的经验下限；如遇大额支出，可能被迫在不合适时点变现。`});
+  else risks.push({title:'流动性安排', level:liq < 15 ? '中' : '低', text:`流动性资产占比 ${liq.toFixed(2)}%，可覆盖日常备用需求；若近期有大额支出，建议单独预留高流动性资金。`});
+  if(os < 5) risks.push({title:'海外与币种敞口不足', level:'中', text:`海外资产合计仅 ${os.toFixed(2)}%，组合缺少跨市场、跨币种分散，收益来源较为单一。`});
+  const insVal = cur.items.filter(i=>i.product_type === 'INSURANCE' || (i.typeLabel||'').includes('保险')).reduce((s,i)=>s+i.value, 0);
+  if(insVal < cur.total*0.15) risks.push({title:'保障与投资边界', level:'中', text:`保险类持仓按现金价值计 ${fmt0(insVal)}（占 ${pct(cur.total ? insVal/cur.total*100 : 0,2)}）；保障是否充分需结合保额评估，不宜把保险当作纯投资工具。`});
+  const saa = SAA[code], saaEq = (saa.CN_EQ||0) + (saa.OS_EQ||0);
+  if(Math.abs(eq - saaEq) >= 8) risks.push({title:'风险水平偏离', level:'中', text:`组合权益类占比 ${eq.toFixed(2)}%，与${PROFILE_LABEL[st.riskLevel]}战略权益配置 ${saaEq.toFixed(0)}% 相差 ${signed(eq-saaEq,2)} 个百分点，波动特征可能与风险偏好不匹配。`});
+  return risks.slice(0,4);
+}
+
+function buildDisclosures(st, cur){
+  const code = profileCode(st.riskLevel), label = PROFILE_LABEL[st.riskLevel], saa = SAA[code];
+  const curMap = {}; cur.ac.forEach(a=>{ curMap[a.asset_class] = a.weight_pct; });
+  const rows = CLASS_META.map(c=>{ const cw = curMap[c.code]||0, sw = saa[c.code]||0; return {code:c.code, label:c.label, cur:r2(cw), saa:r2(sw), diff:r2(cw-sw)}; });
+  const sorted = [...rows].sort((a,b)=>Math.abs(b.diff)-Math.abs(a.diff));
+  const pos = sorted.find(x=>x.diff > 0), neg = sorted.find(x=>x.diff < 0);
+  const eqCur = (curMap.CN_EQ||0) + (curMap.OS_EQ||0), eqSaa = (saa.CN_EQ||0) + (saa.OS_EQ||0);
+  const parts = [];
+  if(pos) parts.push(`${pos.label}高出 ${Math.abs(pos.diff).toFixed(2)} 个百分点`);
+  if(neg) parts.push(`${neg.label}低 ${Math.abs(neg.diff).toFixed(2)} 个百分点`);
+  let summary = `与「${label}」的战略配置相比，` + (parts.length ? parts.join('，') + '。' : '各项资产配置与战略配置基本一致。');
+  if(eqCur < eqSaa - 5) summary += `当前权益类合计 ${eqCur.toFixed(2)}%，低于战略配置的 ${eqSaa.toFixed(0)}%，组合整体偏稳健，长期增值弹性可能不足。`;
+  else if(eqCur > eqSaa + 5) summary += `当前权益类合计 ${eqCur.toFixed(2)}%，高于战略配置的 ${eqSaa.toFixed(0)}%，组合波动可能高于风险画像的承受水平。`;
+  else summary += `当前权益类合计 ${eqCur.toFixed(2)}%，与战略配置的 ${eqSaa.toFixed(0)}% 总体接近，风险水平基本匹配。`;
+  return {r1:{profileCode:code, profileLabel:label, rows, summary}, r2:buildGoalAssociations(st, cur), r3:buildRisks(st, cur, curMap, code)};
+}
+
+function buildModel(){
+  const st = state;
+  const cur = buildCurrent(st);
+  const plans = buildPlans(st, cur.total);
+  const ins = buildInsurance(st, cur);
+  const dis = buildDisclosures(st, cur);
+  const warnings = [];
+  const totalForm = (Number(st.bank)||0) + (Number(st.other)||0);
+  if(cur.source === 'HOLDINGS' && Math.abs(cur.total - totalForm) > 1){
+    warnings.push({code:'ASSETS_MISMATCH', message:`录入的资产明细合计 ${fmt(cur.total)} 与需要配置的资产 ${fmt(totalForm)} 相差 ${fmt(Math.abs(cur.total-totalForm))}，按既有口径以持仓市值合计为准作为方案金额与回测分母。`});
+  }
+  const matchedType = defaultPlanType(st.riskLevel, plans.map(p=>p.risk_type));
+  const selected = (st.selectedPlanType && plans.some(p=>p.risk_type === st.selectedPlanType)) ? st.selectedPlanType : matchedType;
+  return {st, cur, plans, ins, dis, warnings, matchedType, selectedPlanType:selected, views:SAMPLE.monthly_view, meta:SAMPLE.meta};
+}
+
+/* ======================= 报告渲染 ======================= */
+function renderHead(m){
+  const s = m.st;
+  return `<header class="masthead">
+    <div class="mh-brand">
+      <div class="mh-mark">智</div>
+      <div><div class="mh-name">财富检视报告</div><div class="mh-en">WEALTH REVIEW · 模拟演示</div></div>
+    </div>
+    <div class="mh-right">
+      <span class="demo-pill">演示原型 · 样例数据</span>
+      <div class="mh-meta">客户 <b>${esc(s.name)}</b><i>|</i>报告日期 <b>2026-12-23</b><i>|</i>回测截止月 <b>${esc(m.meta.backtest_as_of_month)}</b><i>|</i>模型版本 <b>${esc(m.meta.model_version)}</b></div>
+      <button class="btn-mini" data-back-form type="button">修改信息重新生成</button>
+    </div>
+  </header>
+  ${m.warnings.map(w=>`<div class="warn-strip"><b>提示 · ${esc(w.code)}：</b>${esc(w.message)}</div>`).join('')}`;
+}
+
+function renderProfile(m){
+  const s = m.st;
+  const goals = (s.goals||[]).map(g=>`<span class="goal-chip">${GOAL_LABEL[g]||g}</span>`).join('');
+  const dirText = {INVEST:'投资规划为主', INSURANCE:'保险规划为主', BOTH:'两者兼顾'}[s.direction];
+  return `<section class="profile">
+    <div class="pf pf-age"><div class="pf-k">年龄</div><div><b>${esc(s.age)}</b><span>岁</span></div></div>
+    <div class="pf pf-money"><div class="pf-k">需要配置的资产（我行 + 他行）</div><div><b>${fmt(m.cur.total)}</b></div><div class="pf-sub">我行 ${fmt(s.bank)} · 他行 ${fmt(s.other)}${m.cur.source==='HOLDINGS' ? ' · 以持仓市值合计为准' : ''}</div></div>
+    <div class="pf"><div class="pf-k">风险偏好</div><div><b style="font-size:19px">${PROFILE_LABEL[s.riskLevel]}</b><span style="font-size:12px;color:var(--muted);margin-left:6px">风险等级 ${s.riskLevel}</span></div></div>
+    <div class="pf"><div class="pf-k">配置目标 · 财富检视方向</div><div class="goal-chips">${goals}</div><div style="margin-top:8px"><span class="dir-pill">${dirText}</span></div></div>
+  </section>`;
+}
+
+function renderBacktestTable(bt, curBt, opts={}){
+  const hasCur = Array.isArray(curBt) && curBt.length > 0;
+  const showDelta = opts.showDelta && hasCur;
+  const rows = bt.map(b=>{
+    if(!b.available){
+      return `<tr>
+        <td>${b.horizon_years} 年</td><td>${b.start_month}–${b.end_month}</td>
+        ${showDelta ? '<td class="num">—</td>' : ''}
+        <td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td><td class="num">—</td>
+        <td><span class="tag">不可用</span></td>
+      </tr>`;
+    }
+    let delta = '<td class="num">—</td>';
+    if(showDelta){
+      const c = curBt.find(x=>x.horizon_years === b.horizon_years && x.available);
+      if(c){ const d = b.cumulative_return_pct - c.cumulative_return_pct; delta = `<td class="num ${d>=0?'pos':'neg'}">${signed(d,2)} pp</td>`; }
+    }
+    const src = b.demo ? '<span class="tag">演示估算</span>' : (b.used_proxy ? '<span class="tag warn" title="使用代理指数权重组合">含代理 †</span>' : '<span class="tag ok">实际序列</span>');
+    const mdd = Math.abs(Number(b.max_drawdown_pct)||0) < 1e-9 ? '0.00%' : `${(Number(b.max_drawdown_pct)).toFixed(2)}%`;
+    return `<tr>
+      <td>${b.horizon_years} 年</td>
+      <td>${b.start_month}–${b.end_month}</td>
+      ${showDelta ? delta : ''}
+      <td class="num ${b.cumulative_return_pct>=0?'pos':'neg'}">${signed(b.cumulative_return_pct,2)}%</td>
+      <td class="num">${(Number(b.annualized_return_pct)||0).toFixed(2)}%</td>
+      <td class="num">${(Number(b.annualized_volatility_pct)||0).toFixed(2)}%</td>
+      <td class="num">${mdd}</td>
+      <td class="num">${b.sharpe == null ? '—' : Number(b.sharpe).toFixed(2)}</td>
+      <td class="num">${(Number(b.positive_month_ratio_pct)||0).toFixed(2)}%</td>
+      <td>${src}</td>
+    </tr>`;
+  }).join('');
+  const proxySet = [...new Set(bt.flatMap(b=>b.proxy_indices||[]))].filter(x=>x && x !== '演示估算');
+  const proxyNote = proxySet.length ? `<div class="mini-note">† 本表使用的代理指数：${proxySet.map(k=>PROXY_NAMES[k] || k).join('；')}。</div>` : '';
+  return `<table class="tbl">
+    <thead><tr><th>期限</th><th>回测区间</th>${showDelta ? '<th class="num">较现状</th>' : ''}<th class="num">累计收益</th><th class="num">年化收益</th><th class="num">年化波动</th><th class="num">最大回撤</th><th class="num">夏普</th><th class="num">正收益月占比</th><th>数据来源</th></tr></thead>
+    <tbody>${rows}</tbody>
+  </table>
+  ${proxyNote}
+  <div class="mini-note">回测口径：月度再平衡、不计申购/赎回费与税费，无风险利率 1.5%；期限 H 年取截至回测截止月的连续 12×H 个月；实际序列优先，缺失月份按代理指数权重组合逐月替代，实际与代理皆缺的期限显示“不可用”且不造数。历史回测不代表未来表现。</div>`;
+}
+
+function renderR1(m){
+  const r1 = m.dis.r1;
+  const rows = r1.rows.map(x=>{
+    const pill = `<span class="diff-pill ${x.diff>0?'up':x.diff<0?'down':'flat'}">${signed(x.diff,2)} pp</span>`;
+    return `<tr>
+      <td><span class="lg-dot" style="background:${CLASS_COLORS[x.code]};margin-right:6px;vertical-align:-1px"></span>${x.label}</td>
+      <td class="num">${x.cur.toFixed(2)}%</td>
+      <td class="num">${x.saa.toFixed(2)}%</td>
+      <td class="num">${pill}</td>
+      <td style="width:30%">
+        <div class="cmpbar"><i style="width:${Math.min(100,x.cur)}%;background:var(--red)"></i></div>
+        <div class="cmpbar saa"><i style="width:${Math.min(100,x.saa)}%"></i></div>
+      </td>
+    </tr>`;
+  }).join('');
+  return `<div class="disc-card wide">
+    <div class="disc-head-row"><span class="disc-badge">R1</span><h3>当前配置与风险等级的差别</h3><span class="tag">风险画像：${r1.profileLabel}（风险等级 ${esc(m.st.riskLevel)}）</span></div>
+    <p class="disc-lead">${esc(r1.summary)}</p>
+    <table class="tbl">
+      <thead><tr><th>资产类别</th><th class="num">当前配置</th><th class="num">${r1.profileLabel}战略配置</th><th class="num">差异（百分点）</th><th>当前（红） vs 战略（灰）</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+    <div class="mini-note">战略配置为演示口径，参考既有 V1 的“SAA 对比”（客户风险等级 → 风险画像 → 5 类战略权重；差异 = 当前 − 战略，单位百分点）；最终规则由专家团队/投顾确认（Q11）。</div>
+  </div>`;
+}
+
+function renderR2(m){
+  const items = m.dis.r2.map(it=>`<div class="disc-item">
+    <div class="goal-b"><span>${esc(it.goal)}</span><span class="tag ${it.tone}">${esc(it.status)}</span></div>
+    <div class="d-txt">${esc(it.text)}</div>
+  </div>`).join('');
+  return `<div class="disc-card">
+    <div class="disc-head-row"><span class="disc-badge">R2</span><h3>当前配置与配置目标的关联</h3></div>
+    ${items || '<div class="mini-note">未选择配置目标</div>'}
+  </div>`;
+}
+
+function renderR3(m){
+  const items = m.dis.r3.map(r=>`<div class="risk-item">
+    <div class="r-ico">!</div>
+    <div><b>${esc(r.title)} <span class="tag">${esc(r.level)}</span></b><p>${esc(r.text)}</p></div>
+  </div>`).join('');
+  return `<div class="disc-card">
+    <div class="disc-head-row"><span class="disc-badge">R3</span><h3>结合客户信息应关注的风险</h3></div>
+    ${items || '<div class="mini-note">暂无需要特别提示的风险</div>'}
+  </div>`;
+}
+
+function renderPart1(m){
+  const cur = m.cur;
+  const acItems = cur.ac.map(a=>({label:a.label, weight_pct:a.weight_pct, color:CLASS_COLORS[a.asset_class]||'#999', amount:a.amount_cny}));
+  const legend = acItems.map(a=>`<div class="lg-row"><span class="lg-dot" style="background:${a.color}"></span><span class="lg-name">${a.label}</span><b class="lg-val">${pct(a.weight_pct,2)}</b><span class="lg-amt">${fmt0(a.amount)}</span></div>`).join('');
+  const itemRows = cur.items.map(it=>`<tr>
+    <td><b>${esc(it.name)}</b><span class="sub">${esc(it.typeLabel)}${it.code && it.code!=='—' ? ' · ' + esc(it.code) : ''}${it.theme_label ? ' · 主题：' + esc(it.theme_label) : ''}</span></td>
+    <td>${esc(it.currency||'CNY')}</td>
+    <td class="num">${fmt(it.value)}</td>
+    <td class="num">${pct(it.weight_pct,2)}</td>
+    <td>${esc(it.asset_class_label)}<span class="sub">${esc(it.valuation||'')}</span></td>
+  </tr>`).join('');
+  const currency = (cur.currency||[]).map(c=>`<span class="ccy-pill">${esc(c.currency)} ${pct(c.weight_pct,1)} · ${fmt0(c.amount_cny)}</span>`).join('');
+
+  let themeHtml = '';
+  if(cur.theme && cur.theme.items && cur.theme.items.length){
+    const maxW = Math.max(...cur.theme.items.map(x=>x.weight_pct), 0.01);
+    themeHtml = cur.theme.items.map(t=>`<div class="tm-row"><span style="width:34px;font-weight:700">${esc(t.label)}</span><div class="tm-bar"><i style="width:${(t.weight_pct/maxW*100).toFixed(1)}%"></i></div><b style="width:56px;text-align:right">${pct(t.weight_pct,2)}</b></div>`).join('')
+      + `<div class="mini-note">基金主题覆盖度 ${pct(cur.theme.total_coverage_pct,2)}（仅统计基金，分母=持仓总市值；基金覆盖率 ${pct(cur.theme.fund_coverage_pct,2)}）</div>`;
+  } else if(cur.theme && cur.theme.unclassified_fund_amount_cny > 0){
+    themeHtml = `<div class="mini-note">基金持仓 ${fmt0(cur.theme.unclassified_fund_amount_cny)} 暂无主题分类数据（未归类 100%）；行业口径沿用基金 7 大主题。</div>`;
+  } else {
+    themeHtml = `<div class="mini-note">当前无基金持仓或未录入基金明细，不参与基金主题分布。</div>`;
+  }
+
+  return `<section class="sec">
+    <div class="sec-title">
+      <span class="sec-num">01</span>
+      <div class="sec-heading"><div class="sec-en">CURRENT HOLDINGS &amp; RISK DISCLOSURE</div><h2>当前持仓与风险披露</h2></div>
+      <div class="sec-aside">数据基准日 2026-12-23 · ${esc(cur.note)}</div>
+    </div>
+    <p class="sec-desc">当前持仓以客户输入或小智反显的资产为主；没有持仓信息时默认全部为现金资产（CASH_ONLY：1 条“现金/存款”，100% 流动性资产）。先看“现在持有什么”，再看当前配置与风险等级、配置目标的关系及应关注的风险。</p>
+
+    <div class="hold-grid">
+      <div class="card">
+        <div class="card-title">当前持仓明细 <span class="hint">${cur.source === 'CASH_ONLY' ? '情景 A · 仅录入可投资资产（按现金持有处理）' : '情景 B · 已录入 / 反显当前持仓'} · ${cur.items.length} 项</span></div>
+        <table class="tbl">
+          <thead><tr><th>持仓名称 / 类型</th><th>币种</th><th class="num">市值（元）</th><th class="num">占比</th><th>资产类别 / 口径</th></tr></thead>
+          <tbody>${itemRows}</tbody>
+          <tfoot><tr><td>合计 · ${cur.items.length} 项</td><td>CNY</td><td class="num">${fmt(cur.total)}</td><td class="num">100.00%</td><td></td></tr></tfoot>
+        </table>
+        <div class="mini-note">估值/映射：基金按成本×(1+录入盈亏)×(1+录入至今复权净值涨幅)，其他按金额×汇率、保险按现金价值×汇率；基金大类按维表权重拆分（演示页简化录入的持仓以录入金额为市值）。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">现阶段的组合 <span class="hint">按大类资产汇总</span></div>
+        <div class="donut-wrap">
+          ${donut(acItems, '大类', '现状权重', 158)}
+          <div class="legend">${legend}</div>
+        </div>
+        <div class="ccy-row"><span>币种分布</span>${currency}</div>
+        <div class="theme-mini">
+          <div class="tm-title">基金主题分布（7 大主题口径）</div>
+          ${themeHtml}
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-title">现状组合 1–5 年回测 <span class="hint">作为投资方案的对比基准（“较现状”列与图表基准虚线）</span></div>
+      ${renderBacktestTable(cur.backtest, null, {showDelta:false})}
+      <div class="mini-note">${cur.source === 'CASH_ONLY' ? '未录入其他持仓，现状组合 100% 为现金/流动性资产，回测按现金代理口径演示估算。' : (cur.isSample ? '现状组合回测按既有样例：以各持仓对应代理指数权重组合逐月回测；保险现金价值默认按“中证货币基金指数 + 1%/年”近似（参考值，非实际结算利率或收益承诺）。' : '简化录入的持仓回测为演示估算（按资产类别代理口径加权）；正式版按既有 v2.2 代理指数体系计算。')}</div>
+    </div>
+
+    <div class="disc-head"><h3>风险披露</h3><span>结合客户信息的三类提示（R1 / R2 / R3）</span></div>
+    <div class="disc-grid">
+      ${renderR1(m)}
+      ${renderR2(m)}
+      ${renderR3(m)}
+    </div>
+  </section>`;
+}
+
+function renderInvestmentDetail(p, m){
+  const cur = m.cur;
+  const acLegend = p.asset_class_allocation.map(a=>`<div class="lg-row">
+      <span class="lg-dot" style="background:${CLASS_COLORS[a.asset_class]||'#999'}"></span>
+      <span class="lg-name">${a.label}</span>
+      ${a.monthly_view ? `<span class="vtag ${a.monthly_view.view_code}" title="${esc(a.monthly_view.summary)}">${esc(a.monthly_view.view_label)}</span>` : ''}
+      <b class="lg-val">${pct(a.weight_pct,1)}</b><span class="lg-amt">${fmt0(a.amount_cny)}</span>
+    </div>`).join('');
+  const acDonut = donut(p.asset_class_allocation.map(a=>({label:a.label, weight_pct:a.weight_pct, color:CLASS_COLORS[a.asset_class]||'#999'})), '大类', '配置后占比', 162);
+
+  const th = p.theme_allocation;
+  const maxW = Math.max(...th.items.map(x=>x.weight_pct), 0.01);
+  const themeBars = THEME_ORDER.map(label=>{
+    const it = th.items.find(x=>x.label === label) || {weight_pct:0};
+    return `<div class="tb-row"><span class="tb-label">${label}</span><div class="tb-track"><div class="tb-fill" style="width:${(it.weight_pct/maxW*100).toFixed(1)}%;background:${THEME_COLORS[label]}"></div></div><b class="tb-val">${it.weight_pct.toFixed(2)}%</b></div>`;
+  }).join('');
+
+  const prodRows = p.product_allocations.map(x=>`<tr>
+    <td><b>${esc(x.product_name)}</b><span class="sub">${esc(x.product_code)} · ${PTYPE_LABEL[x.product_type]||x.product_type}</span></td>
+    <td><span class="risk">R${x.risk_level}</span></td>
+    <td>${esc(x.asset_class_label)}</td>
+    <td class="num">${pct(x.weight_pct,1)}</td>
+    <td class="num">${fmt(x.amount_cny)}</td>
+  </tr>`).join('');
+
+  const matched = (p.matched_goal_labels && p.matched_goal_labels.length)
+    ? p.matched_goal_labels.map(g=>`<span class="tag">${esc(g)}</span>`).join('')
+    : '<span class="tag">可作为组合参考，与所选目标的直接匹配度较低</span>';
+
+  return `<div class="inv-detail">
+    <div class="card">
+      <div class="inv-top">
+        <div><h3>${esc(p.label)} <span style="font-size:13px;font-weight:600;color:var(--muted)">风险等级 R${p.risk_level} · 最高可配产品风险 R${p.max_product_risk}</span></h3></div>
+        <div class="inv-amt"><span>方案金额（按需要配置的资产全额模拟，方案间为并列备选）</span><b>${fmt(p.plan_amount_cny)}</b></div>
+      </div>
+      <p class="purpose" style="margin-top:8px">${esc(p.purpose)}</p>
+      <div class="meta-row" style="margin-top:10px">
+        <span>针对您的目标：</span>${matched}
+        <span class="sep">·</span>
+        <span>专家团队月度更新（2026-12）· 比例与以下主题分布为演示样例</span>
+      </div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">按新组合配置后 · 大类资产占比 <span class="hint">观点已标注在资产类别行</span></div>
+        <div class="donut-wrap">${acDonut}<div class="legend">${acLegend}</div></div>
+        <div class="mini-note">大类权重来自配置模型；金额 = 该大类下产品分摊金额之和。观点仅展示标注，不改变权重与回测口径。</div>
+      </div>
+      <div class="card">
+        <div class="card-title">按新组合配置后 · 行业（主题）配置占比 <span class="hint">基金 7 大主题</span></div>
+        <div class="theme-bars">${themeBars}</div>
+        <div class="mini-note">主题覆盖度 ${th.total_coverage_pct.toFixed(2)}%（主题金额 ÷ 方案金额；仅统计基金产品，每只基金单一主题标签）；其余 ${Math.max(0,100-th.total_coverage_pct).toFixed(2)}% 为非基金 / 非主题资产。<br>口径（Q7 已确认）：行业配置占比沿用基金 7 大主题，主要行业配置来自基金，不做严格行业披露；本块为演示数据。</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">产品清单 <span class="hint">具体比例由专家团队按月更新</span></div>
+      <table class="tbl">
+        <thead><tr><th>产品名称 / 代码</th><th>风险等级</th><th>资产类别</th><th class="num">权重</th><th class="num">金额（元）</th></tr></thead>
+        <tbody>${prodRows}</tbody>
+        <tfoot><tr><td>合计</td><td></td><td></td><td class="num">100.0%</td><td class="num">${fmt(p.plan_amount_cny)}</td></tr></tfoot>
+      </table>
+      ${!p.executable ? '<div class="warn-strip" style="margin:12px 0 0">部分产品金额低于起购门槛，可作为配置比例参考（BELOW_MIN_PURCHASE）。</div>' : ''}
+      <div class="mini-note">金额分摊按槽位权重计算、ROUND_HALF_UP 到分，尾差归原始金额最大槽位，保证产品金额合计 = 方案金额；产品风险等级、起购金额、在售状态以行内系统为准。</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">1–5 年历史回溯 <span class="hint">方式与原有资产配置报告一致</span></div>
+      ${renderBacktestTable(p.backtest, cur.backtest, {showDelta:true})}
+    </div>
+  </div>`;
+}
+
+function renderInvestmentBlock(m){
+  const s = m.st;
+  const plans = m.plans;
+  const matchedType = m.matchedType;
+  const active = plans.find(p=>p.risk_type === m.selectedPlanType) || plans[0];
+  const tabs = plans.map(p=>`<button type="button" class="plan-tab ${p.risk_type === active.risk_type ? 'active' : ''}" data-plan-tab="${p.risk_type}">
+      <span class="pt-name">${esc(p.label)}${p.risk_type === matchedType ? ' <span class="tag red">偏好匹配</span>' : ''}</span>
+      <span class="pt-sub">风险等级 R${p.risk_level} · ${fmt0(p.plan_amount_cny)} · ${p.matched_goal_labels.length ? '匹配：'+p.matched_goal_labels.join('、') : '组合参考'}</span>
+    </button>`).join('');
+  return `<div class="inv-wrap">
+    <div class="meta-row" style="margin-bottom:10px">
+      <span>系统按您的风险偏好「${PROFILE_LABEL[s.riskLevel]}」优先匹配 <b style="color:var(--ink)">${esc((plans.find(p=>p.risk_type===matchedType)||plans[0]).label)}</b>；可切换查看其他风险类型方案。</span>
+      <span class="sep">·</span><span>方案数量按既有规则筛选（稳健 / 平衡必有，积极满足条件时展示）</span>
+    </div>
+    <div class="plan-tabs">${tabs}</div>
+    <div id="inv-detail">${renderInvestmentDetail(active, m)}</div>
+  </div>`;
+}
+
+function renderInsuranceBlock(m){
+  const ins = m.ins, s = m.st;
+  const stagesBar = STAGES.map(st=>`<span class="stage-chip ${st.code === ins.stage.code ? 'on' : ''}">${st.label} ${st.min}–${st.max}</span>`).join('');
+  const prioHtml = ins.directions.map((d,i)=>`<div class="prio ${i===0?'first':''}">
+      <span class="prio-n">${i+1}</span><b>${esc(d.label)}</b>${i===0 ? '<span class="tag red">当下最重要</span>' : ''}
+      <span class="sub">${esc(d.core)}</span>
+    </div>`).join('');
+  const candRows = ins.candidates.map(c=>`<tr><td><b>${esc(c.product_name)}</b><span class="sub">${esc(c.product_code)}</span></td><td>${esc(c.insurance_type_label)}</td><td><span class="risk">R${c.risk_level}</span></td></tr>`).join('');
+  return `<div class="ins-wrap">
+    <div class="ins-hero">
+      <div class="card">
+        <div class="ins-k">一个主题</div>
+        <div class="ins-big">${esc(ins.arch.theme)}</div>
+        <div class="meta-row" style="margin-top:8px"><span class="tag ink">生命周期：${ins.stage.label}（${ins.stage.min}–${ins.stage.max} 岁）</span></div>
+        <p class="ins-core">${esc(ins.stage.summary)}</p>
+      </div>
+      <div class="card">
+        <div class="ins-k">一个配置方向</div>
+        <div class="ins-big" style="color:var(--red-deep)">${esc(ins.primary.label)}</div>
+        <p class="ins-core">${esc(ins.core_role)}</p>
+        <div class="meta-row" style="margin-top:8px"><span>推荐保险类别：</span>${ins.types.map(t=>`<span class="tag">${esc(t.label)}</span>`).join('')}</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-title">一个保险架构设计 <span class="hint">投保人 · 被保险人 · 受益人（Q8 已确认定义）</span></div>
+      <div class="arch-grid">
+        <div class="arch-role"><div class="ar-k">投保人</div><b>${esc(ins.arch.owner)}</b></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-role"><div class="ar-k">被保险人</div><b>${esc(ins.arch.insured)}</b></div>
+        <div class="arch-arrow">→</div>
+        <div class="arch-role"><div class="ar-k">受益人</div><b>${esc(ins.arch.beneficiary)}</b></div>
+      </div>
+      <div class="reason-card"><b>配置理由：</b>${esc(ins.reason)}<br><span style="color:var(--muted)">架构说明：${esc(ins.arch.note)}</span></div>
+      <div class="mini-note">架构设计为演示示例，具体设计规则与输出形式待专家团队提供；实际投保需结合健康状况、家庭责任、现有保单、预算与核保结果确定。</div>
+    </div>
+
+    <div class="two-col" style="margin-top:14px">
+      <div class="card">
+        <div class="card-title">优先配置方向 <span class="hint">按生命周期阶段顺序与目标触发排序</span></div>
+        <div class="prio-list">${prioHtml}</div>
+      </div>
+      <div class="card">
+        <div class="card-title">生命周期阶段 <span class="hint">18–80 岁连续覆盖</span></div>
+        <div class="stage-bar">${stagesBar}</div>
+        <div class="mini-note">第一顺位方向 = 当下最重要的配置方向；投连险默认不纳入任何方向；本期不计算保费与保额缺口。所选目标：${(s.goals||[]).map(g=>GOAL_LABEL[g]).join('、')}。</div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:14px">
+      <div class="card-title">行内保险候选产品 <span class="hint">每类最多 2 个、合计最多 8 个；仅供了解，不构成推荐或投保建议</span></div>
+      <table class="tbl"><thead><tr><th>产品名称 / 代码</th><th>保险类别</th><th>风险等级</th></tr></thead><tbody>${candRows || '<tr><td colspan="3">暂无候选产品</td></tr>'}</tbody></table>
+    </div>
+    <div class="mini-note" style="margin-top:12px">${esc(ins.disclaimer)}</div>
+  </div>`;
+}
+
+function renderPart2(m){
+  const dir = m.st.direction;
+  const map = {
+    INVEST:{h2:'投资规划', en:'INVESTMENT ALLOCATION', aside:'财富检视方向：投资规划为主', desc:'依据您的风险偏好，从专家团队维护的配置模型中匹配产品组合：具体比例与大类观点由专家团队按月更新（本期 2026-12）；组合 1–5 年回溯方式与原有资产配置报告一致；并展示按新组合配置后的大类资产占比与行业（7 大主题）配置占比。'},
+    INSURANCE:{h2:'保险规划', en:'PROTECTION PLANNING', aside:'财富检视方向：保险规划为主', desc:'结合所选配置目标匹配保险产品配置，采用“一个主题 → 一个配置方向 → 一个保险架构设计（投保人、被保险人、受益人）”，并把配置理由写清楚、写明白。'},
+    BOTH:{h2:'投资规划 + 保险规划', en:'INVESTMENT &amp; PROTECTION', aside:'财富检视方向：两者兼顾', desc:'两者兼顾：按“投资规划先行、保险规划放后”在同一部分内完整呈现；本方向无第 3 部分（补充模块），下一部分直接为 04 月度观点。'}
+  }[dir];
+  let body = '';
+  if(dir === 'INVEST') body = renderInvestmentBlock(m);
+  else if(dir === 'INSURANCE') body = renderInsuranceBlock(m);
+  else body = `<div class="subpart"><div class="subpart-head"><span class="tag red">2A</span><h3>投资规划（先行）</h3></div>${renderInvestmentBlock(m)}</div>
+               <div class="subpart"><div class="subpart-head"><span class="tag ink">2B</span><h3>保险规划（放后）</h3></div>${renderInsuranceBlock(m)}</div>`;
+  return `<section class="sec sec-tint" id="sec-part2">
+    <div class="sec-title"><span class="sec-num">02</span>
+      <div class="sec-heading"><div class="sec-en">${map.en}</div><h2>${map.h2}</h2></div>
+      <div class="sec-aside">${map.aside}</div>
+    </div>
+    <p class="sec-desc">${map.desc}</p>
+    ${body}
+  </section>`;
+}
+
+function renderPart3(m){
+  const s = m.st;
+  if(s.direction === 'BOTH') return '';
+  if(s.direction === 'INVEST'){
+    const ins = m.ins;
+    return `<section class="sec">
+      <div class="sec-title"><span class="sec-num">03</span>
+        <div class="sec-heading"><div class="sec-en">SUPPLEMENT · LITE PROTECTION</div><h2>补充规划 · 轻量版保险规划</h2></div>
+        <div class="sec-aside">第 2 部分的补充</div>
+      </div>
+      <p class="sec-desc">第 2 部分以投资规划为主，本部分以轻量方式补充保险规划要点（不展开完整保险架构设计与候选产品）；如需完整内容，可将财富检视方向改为“保险规划为主”或“两者兼顾”。</p>
+      <div class="light-grid" style="margin-top:16px">
+        <div class="card">
+          <div class="card-title">生命周期阶段 <span class="light-flag">轻量版</span></div>
+          <div class="ins-big" style="font-size:18px">${ins.stage.label}（${ins.stage.min}–${ins.stage.max} 岁）</div>
+          <p class="ins-core">${esc(ins.stage.summary)}</p>
+        </div>
+        <div class="card">
+          <div class="card-title">第一配置方向与核心作用 <span class="light-flag">轻量版</span></div>
+          <div class="ins-big" style="font-size:18px;color:var(--red-deep)">${esc(ins.primary.label)}</div>
+          <p class="ins-core">${esc(ins.core_role)}</p>
+          <div class="meta-row" style="margin-top:8px"><span>推荐类别：</span>${ins.types.map(t=>`<span class="tag">${esc(t.label)}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="reason-card" style="margin-top:14px"><b>与配置目标的关系：</b>您所选目标为「${(s.goals||[]).map(g=>GOAL_LABEL[g]).join('、')}」，结合 ${s.age} 岁所处的「${ins.stage.label}」，系统将「${ins.primary.label}」列为当下最重要的配置方向。${ins.arch.theme ? `对应主题：${esc(ins.arch.theme)}。` : ''}如需要完整的投保人 / 被保险人 / 受益人架构设计，请切换检视方向为“保险规划为主”。</div>
+    </section>`;
+  }
+  /* INSURANCE → 轻量版投资规划 */
+  const plans = m.plans;
+  const p = plans.find(x=>x.risk_type === m.matchedType) || plans[0];
+  const acBar = p.asset_class_allocation.map(a=>`<i style="width:${a.weight_pct}%;background:${CLASS_COLORS[a.asset_class]||'#999'}" title="${esc(a.label)} ${a.weight_pct}%"></i>`).join('');
+  const acLegend = p.asset_class_allocation.map(a=>`<span class="lg-inline"><span class="lg-dot" style="background:${CLASS_COLORS[a.asset_class]||'#999'}"></span>${esc(a.label)} ${a.weight_pct.toFixed(1)}%</span>`).join('');
+  const btRows = [1,3,5].map(h=>{
+    const b = p.backtest.find(x=>x.horizon_years === h);
+    if(!b || !b.available) return '';
+    return `<tr><td>${h} 年</td><td class="num ${b.cumulative_return_pct>=0?'pos':'neg'}">${signed(b.cumulative_return_pct,2)}%</td><td class="num">${b.annualized_return_pct.toFixed(2)}%</td><td class="num">${(Number(b.max_drawdown_pct)||0).toFixed(2)}%</td></tr>`;
+  }).join('');
+  return `<section class="sec">
+    <div class="sec-title"><span class="sec-num">03</span>
+      <div class="sec-heading"><div class="sec-en">SUPPLEMENT · LITE INVESTMENT</div><h2>补充规划 · 轻量版投资规划</h2></div>
+      <div class="sec-aside">第 2 部分的补充</div>
+    </div>
+    <p class="sec-desc">第 2 部分以保险规划为主，本部分以轻量方式补充投资规划要点（不展开完整产品清单与金额分摊）；如需完整内容，可将财富检视方向改为“投资规划为主”或“两者兼顾”。</p>
+    <div class="card" style="margin-top:16px">
+      <div class="inv-top">
+        <div><h3 style="margin:0;font-size:19px">${esc(p.label)} <span class="tag red">偏好匹配</span> <span class="light-flag">轻量版</span></h3></div>
+        <div class="inv-amt"><span>参考方案金额</span><b>${fmt(p.plan_amount_cny)}</b></div>
+      </div>
+      <p class="purpose" style="margin-top:8px">${esc(p.purpose)}</p>
+      <div style="margin-top:12px">
+        <div class="card-title" style="margin-bottom:6px">大类资产占比</div>
+        <div class="stackbar">${acBar}</div>
+        <div class="lg-inline-wrap">${acLegend}</div>
+      </div>
+      <table class="tbl" style="margin-top:14px">
+        <thead><tr><th>回溯期限</th><th class="num">累计收益</th><th class="num">年化收益</th><th class="num">最大回撤</th></tr></thead>
+        <tbody>${btRows}</tbody>
+      </table>
+      <div class="mini-note">回测口径同既有资产配置报告（月度再平衡、不计费税）；完整产品清单、产品金额与 1–5 年完整指标请见“投资规划为主”方向。</div>
+    </div>
+  </section>`;
+}
+
+function renderPart4(m){
+  const mv = m.views || {available:false, items:[]};
+  const scopeLabel = {ASSET_CLASS:'资产类别', INDUSTRY:'行业（7大主题）', REGION:'地区', MACRO:'宏观'};
+  const items = (mv.items||[]).map(v=>`<div class="view-item">
+      <span class="scope-tag">${scopeLabel[v.scope] || v.scope}</span>
+      <b>${esc(v.target_label)}</b>
+      <span class="vtag ${v.view_code}">${esc(v.view_label)}</span>
+      <p>${esc(v.summary)}</p>
+    </div>`).join('');
+  return `<section class="sec sec-tint">
+    <div class="sec-title"><span class="sec-num">04</span>
+      <div class="sec-heading"><div class="sec-en">MONTHLY HOUSE VIEW</div><h2>月度观点</h2></div>
+      <div class="sec-aside">观点月份：${esc(mv.view_month || '—')} · 专家团队每月维护</div>
+    </div>
+    <p class="sec-desc">每月维护一张「月度观点映射表」，按资产类别、行业（7 大主题）、地区与宏观主题给出看好 / 中性 / 谨慎的判断及一句话说明。当月资产类别观点已同步标注在第 2 部分投资方案的资产类别行。</p>
+    <div class="view-meta">
+      <span class="tag ink">${esc(mv.view_month || '—')} 月度观点</span>
+      ${mv.fallback ? '<span class="tag warn">当月未发布，已回退最近月份</span>' : ''}
+      <span>观点仅作展示与标注，不改变方案权重与回测口径。</span>
+    </div>
+    <div class="view-list">${items || '<div class="card">暂无本月观点</div>'}</div>
+    <div class="mini-note" style="margin-top:12px">月度观点为投研观点摘要，不构成任何投资承诺；演示数据来自既有样例。</div>
+  </section>`;
+}
+
+function renderFooter(m){
+  return `<footer class="pfoot">
+    <div>
+      <h5>口径与脚注</h5>
+      <ol>
+        <li>报告日期 <b>2026-12-23</b>；回测截止月 <b>${esc(m.meta.backtest_as_of_month)}</b>（报告日之前最近一个完整自然月）；期限 H 年取连续 12×H 个月月度序列。</li>
+        <li>当前持仓：未录入持仓时按需要配置的资产 100% 现金展示（CASH_ONLY）；基金市值 = 成本 ×(1+录入盈亏)×(1+录入日至最新净值涨幅)，其他按金额×汇率、保险按现金价值×汇率（演示页简化录入的持仓以录入金额为市值）。</li>
+        <li>现状组合与投资方案回测均采用月度再平衡，不计申购赎回费与税费，无风险利率 1.5%；实际序列不足月份用代理指数逐月替代并标注“含代理 †”，实际与代理皆缺标注“不可用”，不构造数据。</li>
+        <li>每个投资方案按客户需要配置的资产全额模拟，方案之间为并列备选；保险配置仅给方向、作用与架构示例，不占用投资金额；月度观点仅展示与标注，不改变配置权重与回测口径。</li>
+        <li>行业（主题）配置占比沿用基金 7 大主题口径（科技、周期、消费、制造、基建、金融、医药），仅统计基金产品、每只基金单一主题，非严格行业暴露；演示页主题占比为示例数据。</li>
+        <li>本页为演示原型：持仓、方案、回测、保险与观点数据基于“模拟资配（财富检视）”既有样例整理，仅用于展示流程与页面结构。</li>
+      </ol>
+    </div>
+    <div>
+      <h5>合规声明</h5>
+      <ul>
+        <li>财富检视结果基于客户提供的信息、行内产品池与历史公开数据测算，<b>不构成投资建议、收益承诺或产品推荐</b>；历史回测不代表未来表现。</li>
+        <li>回测使用月度再平衡、未扣除申购/赎回费与税费；使用代理指数的区段已标注；现状组合回测完全基于指数代理，不代表客户实际持仓历史收益。</li>
+        <li>产品风险等级、起购金额、在售状态以行内系统为准；起购不足仅供比例参考。</li>
+        <li>保险配置仅提供生命周期下的保障方向、作用与架构示例，<b>不构成投保建议</b>；实际投保需结合健康状况、家庭责任、现有保单、预算、核保与条款。</li>
+        <li>月度观点为投研观点摘要，不构成任何投资承诺。</li>
+      </ul>
+    </div>
+    <div class="foot-bar"><span>小智 · 财富检视 · 模拟页面</span><span>模型版本 ${esc(m.meta.model_version)} · 演示原型 · 仅用于需求评审</span></div>
+  </footer>`;
+}
+
+function renderReport(m){
+  return `<div class="paper report-paper">
+    ${renderHead(m)}
+    ${renderProfile(m)}
+    ${renderPart1(m)}
+    ${renderPart2(m)}
+    ${renderPart3(m)}
+    ${renderPart4(m)}
+    ${renderFooter(m)}
+  </div>`;
+}
+
+function bindReportEvents(m){
+  const root = $('#report-root');
+  root.querySelectorAll('[data-plan-tab]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const code = btn.getAttribute('data-plan-tab');
+      const p = m.plans.find(x=>x.risk_type === code);
+      if(!p) return;
+      m.selectedPlanType = code; state.selectedPlanType = code;
+      root.querySelectorAll('[data-plan-tab]').forEach(b=>b.classList.toggle('active', b.getAttribute('data-plan-tab') === code));
+      const detail = root.querySelector('#inv-detail');
+      if(detail) detail.innerHTML = renderInvestmentDetail(p, m);
+    });
+  });
+  root.querySelectorAll('[data-back-form]').forEach(b=>b.addEventListener('click', ()=>showScreen('form')));
+}
+
+function generateReport(){
+  currentModel = buildModel();
+  $('#report-root').innerHTML = renderReport(currentModel);
+  bindReportEvents(currentModel);
+  showScreen('report');
+}
+
+/* ======================= 初始化与事件 ======================= */
+function resetAll(){
+  state = {entry:null, name:'', age:'', bank:'', other:'', riskLevel:3, holdings:[], goals:[], direction:'INVEST', extra:{}, selectedPlanType:null};
+  currentModel = null;
+  ['f-name','f-age','f-bank','f-other'].forEach(id=>{ $(id).value = ''; });
+  $('#f-risk').value = '3';
+  syncGoalCards(); syncDirCards(); renderHoldings(); updateTotal(); hideFormError();
+  $('#report-root').innerHTML = '';
+  showScreen('entry');
+}
+
+function init(){
+  $('#btn-entry1').addEventListener('click', ()=>{ fillPreset(); showScreen('form'); });
+  $('#btn-entry2').addEventListener('click', ()=>{ fillManual(); showScreen('form'); });
+  $('#btn-demo-fill').addEventListener('click', fillManualDemo);
+  $('#btn-back-entry').addEventListener('click', ()=>showScreen('entry'));
+  $('#btn-restart').addEventListener('click', resetAll);
+  $('#btn-add-holding').addEventListener('click', ()=>{ state.holdings.push({type:'CASH', amount:''}); renderHoldings(); });
+  $('#btn-generate').addEventListener('click', handleGenerateClick);
+  $('#modal-x').addEventListener('click', closeModal);
+  $('#modal-cancel').addEventListener('click', closeModal);
+  $('#modal-confirm').addEventListener('click', confirmModal);
+
+  $('#f-name').addEventListener('input', e=>{ state.name = e.target.value; });
+  $('#f-age').addEventListener('input', e=>{ state.age = e.target.value; });
+  $('#f-bank').addEventListener('input', e=>{ state.bank = Number(e.target.value)||0; updateTotal(); });
+  $('#f-other').addEventListener('input', e=>{ state.other = Number(e.target.value)||0; updateTotal(); });
+  $('#f-risk').addEventListener('change', e=>{ state.riskLevel = Number(e.target.value)||3; });
+
+  $('#holdings-rows').addEventListener('input', e=>{
+    const i = Number(e.target.dataset.i);
+    if(e.target.classList.contains('h-amount') && state.holdings[i]){
+      state.holdings[i].amount = e.target.value === '' ? '' : Number(e.target.value);
+      updateHoldingsNote();
+    }
+  });
+  $('#holdings-rows').addEventListener('change', e=>{
+    const i = Number(e.target.dataset.i);
+    if(e.target.classList.contains('h-type') && state.holdings[i]) state.holdings[i].type = e.target.value;
+  });
+  $('#holdings-rows').addEventListener('click', e=>{
+    if(e.target.classList.contains('h-del')){
+      const i = Number(e.target.dataset.i);
+      state.holdings.splice(i,1);
+      renderHoldings();
+      updateHoldingsNote();
+    }
+  });
+
+  $('#goal-grid').addEventListener('click', e=>{
+    const card = e.target.closest('.goal-card'); if(!card) return;
+    const g = card.dataset.goal;
+    const idx = state.goals.indexOf(g);
+    if(idx >= 0) state.goals.splice(idx,1);
+    else { if(state.goals.length >= 5) return; state.goals.push(g); }
+    state.goals = GOAL_CODES.filter(x=>state.goals.includes(x));
+    syncGoalCards(); hideFormError();
+  });
+  $('#dir-grid').addEventListener('click', e=>{
+    const card = e.target.closest('.dir-card'); if(!card) return;
+    state.direction = card.dataset.dir;
+    syncDirCards();
+  });
+  $('#modal').addEventListener('click', e=>{ if(e.target === $('#modal')) closeModal(); });
+
+  renderHoldings();
+  showScreen('entry');
+}
+init();
+</script>
+</body>
+</html>
